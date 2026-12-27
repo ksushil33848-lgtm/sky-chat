@@ -223,7 +223,9 @@
     }).catch(e=>alert("Google Login Error: "+e.message));
   }
   function guestLogin(){currentUser={isGuest:true};try{const s=localStorage.getItem('skychat_guest');if(s)userData=JSON.parse(s)}catch(e){}$('loginScreen').style.display='none';updateUI();}
-  function logoutUser(){if(currentUser&&!currentUser.isGuest&&auth)auth.signOut();currentUser=null;$('loginScreen').style.display='flex';}
+  function logoutUser(){if(currentUser&&!currentUser.isGuest&&auth)auth.signOut();currentUser=null;localStorage.removeItem('skychat_mode');$('loginScreen').style.display='flex';}
+if(auth){auth.onAuthStateChanged(u=>{if(u){currentUser=u;$('loginScreen').style.display='none';if(db){db.ref('users/'+u.uid).once('value').then(s=>{if(s.exists())userData=s.val();updateUI();});}else updateUI();}else if(localStorage.getItem('skychat_mode')==='guest'){guestLogin();}});}
+  
   function switchTab(id,i){document.querySelectorAll('.page').forEach(p=>p.classList.remove('show'));$(id).classList.add('show');document.querySelectorAll('nav div').forEach((b,idx)=>b.classList.toggle('sel',idx===i));}
   function openRoom(name,id){
     activeRoomId=id;$('vrTitle').innerText=name;$('vrId').innerText='Room ID: '+id;$('voiceRoom').classList.add('open');
@@ -232,7 +234,7 @@
   }
   function closeRoom(){if(roomMsgRef)roomMsgRef.off();if(roomSeatsRef)roomSeatsRef.off();roomMsgRef=null;roomSeatsRef=null;activeRoomId=null;$('chatInputBar').classList.remove('open');$('voiceRoom').classList.remove('open');}
   function renderSeats(){const g=$('seatGrid');g.innerHTML='';for(let i=1;i<=8;i++){const d=currentSeats['seat'+i];g.innerHTML+=d&&d.name?`<div class="seat" onclick="toggleSeat(${i})"><div class="av">${d.photo?`<img src="${d.photo}">`:'😊'}</div><b>${d.name}</b></div>`:`<div class="seat empty" onclick="toggleSeat(${i})"><div class="av">＋</div><b>Empty</b></div>`;}}
-  function toggleSeat(n){if(!activeRoomId)return;const k='seat'+n,ex=currentSeats[k];if(ex&&ex.uid===userData.uid){delete currentSeats[k];if(db)db.ref('rooms/'+activeRoomId+'/seats/'+k).remove();}else if(!ex){currentSeats[k]={uid:userData.uid,name:userData.name,photo:userData.photo||''};if(db)db.ref('rooms/'+activeRoomId+'/seats/'+k).set(currentSeats[k]);}else alert('Seat '+ex.name+' ke paas hai!');renderSeats();}
+  function toggleSeat(n){if(!activeRoomId)return;const k='seat'+n,ex=currentSeats[k];if(ex&&ex.uid===userData.uid){delete currentSeats[k];if(db)db.ref('rooms/'+activeRoomId+'/seats/'+k).remove();}else if(!ex){for(const oldK in currentSeats){if(currentSeats[oldK]&&currentSeats[oldK].uid===userData.uid){delete currentSeats[oldK];if(db)db.ref('rooms/'+activeRoomId+'/seats/'+oldK).remove();}}currentSeats[k]={uid:userData.uid,name:userData.name,photo:userData.photo||''};if(db)db.ref('rooms/'+activeRoomId+'/seats/'+k).set(currentSeats[k]);}else{alert('Seat '+ex.name+' ke paas hai!');}renderSeats();}
   function toggleChatInput(){$('chatInputBar').classList.toggle('open');if($('chatInputBar').classList.contains('open'))$('chatInput').focus();}
   function sendChatMessage(){const t=$('chatInput').value.trim();if(!t||!activeRoomId)return;if(db)db.ref('rooms/'+activeRoomId+'/messages').push({name:userData.name,text:t,type:'text',time:Date.now()});else appendMsg(userData.name,t,false);$('chatInput').value='';}
   function appendMsg(n,t,g){const b=$('roomChatBox'),d=document.createElement('div');d.className='cm'+(g?' ga':'');d.innerHTML=g?t:`<b>${n}:</b> ${t}`;b.appendChild(d);b.scrollTop=b.scrollHeight;}
