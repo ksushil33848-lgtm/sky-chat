@@ -2,91 +2,148 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SKY CHAT</title>
 <style>
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  background: #100b0d;
-  color: white;
-  font-family: Arial, sans-serif;
-}
-header {
-  padding: 24px 18px;
-  background: #1d1014;
-  border-bottom: 1px solid #a51f35;
-}
-.logo {
-  color: #ff304d;
-  font-size: 27px;
-  font-weight: 900;
-  letter-spacing: 2px;
-}
-.tagline { color: #aaa; margin-top: 6px; }
-main { padding: 20px; }
-h2 { color: #ff4058; }
-.room {
-  background: #24151a;
-  border: 1px solid #54212d;
-  border-radius: 16px;
-  padding: 18px;
-  margin: 14px 0;
-}
-.room h3 { margin: 0 0 8px; }
-.room p { color: #bbb; }
-button {
-  background: #e52542;
-  color: white;
-  border: 0;
-  border-radius: 10px;
-  padding: 12px 20px;
-  font-weight: bold;
-}
-nav {
-  position: fixed;
-  bottom: 0;
-  width: 100%;
-  background: #1d1014;
-  display: flex;
-  justify-content: space-around;
-  padding: 17px 5px;
-  border-top: 1px solid #54212d;
-  color: #ddd;
-}
+*{box-sizing:border-box}
+body{margin:0;background:#10090d;color:white;font-family:Arial,sans-serif;padding-bottom:100px}
+header{padding:22px 16px;background:linear-gradient(120deg,#18080f,#54101f)}
+.top{display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:25px;font-weight:900;color:#ff405b}
+.actions{font-size:23px}
+.tabs{display:flex;gap:25px;margin-top:25px;font-size:20px;font-weight:bold}
+.active{color:white;border-bottom:3px solid #ff405b;padding-bottom:8px}
+.inactive{color:#9b8189}
+.banner{margin:16px;height:155px;border-radius:20px;background:linear-gradient(120deg,#74152d,#e52b4c,#290b18);display:flex;flex-direction:column;justify-content:center;padding:20px;border:1px solid #ff5369}
+.banner h1{font-size:28px;margin:0 0 8px}
+.banner p{font-size:13px;color:#ffe0e5}
+.categories{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:16px}
+.cat{padding:15px 8px;border-radius:17px;font-weight:bold;font-size:14px;min-height:80px}
+.cat span{display:block;font-size:24px;margin-top:8px}
+.wealth{background:linear-gradient(120deg,#83152b,#35101b)}
+.charm{background:linear-gradient(120deg,#a42c45,#42121f)}
+.couple{background:linear-gradient(120deg,#67142b,#260d19)}
+.heading{margin:22px 16px 12px;display:flex;justify-content:space-between;align-items:center}
+.heading h2{font-size:19px;margin:0}
+.heading span{color:#ff6277;font-size:12px}
+.rooms{display:grid;grid-template-columns:1fr 1fr;gap:13px;padding:0 12px}
+.room{min-width:0}
+.cover{height:205px;border-radius:19px;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:12px;background:linear-gradient(145deg,#792039,#21101b 60%,#c12d4a);border:1px solid #572030}
+.cover.music{background:linear-gradient(145deg,#3d174e,#8c2861,#1c101e)}
+.cover.friends{background:linear-gradient(145deg,#174b55,#176e70,#17212c)}
+.cover.vip{background:linear-gradient(145deg,#754d19,#a52e45,#241019)}
+.cover.games{background:linear-gradient(145deg,#273b75,#6d225b,#180e20)}
+.cover.party{background:linear-gradient(145deg,#9c2c40,#52134d,#21101a)}
+.cover:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 70% 25%,#ffffff33,transparent 35%)}
+.covericon{position:absolute;top:35%;left:50%;transform:translate(-50%,-50%);font-size:62px}
+.live{position:absolute;top:10px;right:10px;background:#160b0dcc;padding:6px 9px;border-radius:20px;font-size:11px}
+.new{position:absolute;top:10px;left:10px;background:#e52b4c;padding:5px 9px;border-radius:15px;font-size:11px;font-weight:bold}
+.roomname{position:relative;font-size:14px;font-weight:bold;text-shadow:0 1px 5px black}
+.owner{font-size:12px;color:#cbbdc1;padding:8px 3px 5px}
+nav{position:fixed;bottom:0;left:0;width:100%;display:flex;justify-content:space-around;background:linear-gradient(100deg,#35101e,#74132e);border-top:1px solid #9c2942;padding:13px 2px 17px;z-index:5}
+nav div{text-align:center;color:#e8cbd1;font-size:11px}
+nav b{display:block;font-size:21px;margin-bottom:5px}
+nav .selected{color:#ff7185}
 </style>
 </head>
 <body>
-<header>
-  <div class="logo">💎 SKY CHAT</div>
-  <div class="tagline">Talk • Connect • Enjoy</div>
-</header>
-<main>
-  <h2>Welcome to Sky Chat</h2>
-  <p>Your world. Your people. Your voice.</p>
 
-  <h2>Voice Rooms</h2>
-  <div class="room">
-    <h3>🎤 Friendship Room</h3>
-    <p>Meet new friends and talk together.</p>
-    <button onclick="alert('Voice rooms coming soon!')">Join Room</button>
+<header>
+ <div class="top">
+  <div class="logo">💎 SKY CHAT</div>
+  <div class="actions">＋　♧</div>
+ </div>
+ <div class="tabs">
+  <div class="active">Popular</div>
+  <div class="inactive">Following</div>
+ </div>
+</header>
+
+<div class="banner">
+ <h1>❤️ Welcome to Sky Chat</h1>
+ <p>Meet new friends • Share happiness • Enjoy voice rooms</p>
+ <b>YOUR WORLD, YOUR VOICE 💎</b>
+</div>
+
+<div class="categories">
+ <div class="cat wealth">Wealth<span>💎</span></div>
+ <div class="cat charm">Charm<span>🎁</span></div>
+ <div class="cat couple">Couple<span>❤️</span></div>
+</div>
+
+<div class="heading">
+ <h2>🎤 Popular Rooms</h2>
+ <span>View All ›</span>
+</div>
+
+<div class="rooms">
+
+ <div class="room">
+  <div class="cover">
+   <div class="new">NEW</div>
+   <div class="live">🎙 12</div>
+   <div class="covericon">🎉</div>
+   <div class="roomname">Friendship Room</div>
   </div>
-  <div class="room">
-    <h3>🎵 Music Room</h3>
-    <p>Enjoy music and conversations.</p>
-    <button onclick="alert('Voice rooms coming soon!')">Join Room</button>
+  <div class="owner">👤 Sky Friends</div>
+ </div>
+
+ <div class="room">
+  <div class="cover music">
+   <div class="new">NEW</div>
+   <div class="live">🎙 8</div>
+   <div class="covericon">🎵</div>
+   <div class="roomname">Music Lovers</div>
   </div>
-  <div class="room">
-    <h3>❤️ Love & Friends</h3>
-    <p>Make new connections.</p>
-    <button onclick="alert('Voice rooms coming soon!')">Join Room</button>
+  <div class="owner">👤 Music World</div>
+ </div>
+
+ <div class="room">
+  <div class="cover friends">
+   <div class="live">🎙 21</div>
+   <div class="covericon">❤️</div>
+   <div class="roomname">Love & Friends</div>
   </div>
-</main>
+  <div class="owner">👤 Love Club</div>
+ </div>
+
+ <div class="room">
+  <div class="cover vip">
+   <div class="new">NEW</div>
+   <div class="live">🎙 15</div>
+   <div class="covericon">👑</div>
+   <div class="roomname">VIP Lounge</div>
+  </div>
+  <div class="owner">👤 Royal Club</div>
+ </div>
+
+ <div class="room">
+  <div class="cover games">
+   <div class="live">🎙 9</div>
+   <div class="covericon">🎮</div>
+   <div class="roomname">Gaming Zone</div>
+  </div>
+  <div class="owner">👤 Gamers</div>
+ </div>
+
+ <div class="room">
+  <div class="cover party">
+   <div class="live">🎙 18</div>
+   <div class="covericon">🥳</div>
+   <div class="roomname">Party Time</div>
+  </div>
+  <div class="owner">👤 Party Club</div>
+ </div>
+
+</div>
+
 <nav>
-  <span>🏠 Home</span>
-  <span>🎤 Rooms</span>
-  <span>💬 Chat</span>
-  <span>👤 Profile</span>
+ <div class="selected"><b>🏠</b>Home</div>
+ <div><b>🔍</b>Discover</div>
+ <div><b>🎉</b>Events</div>
+ <div><b>💬</b>Messages</div>
+ <div><b>👤</b>Me</div>
 </nav>
+
 </body>
 </html>
