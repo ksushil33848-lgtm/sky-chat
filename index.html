@@ -145,5 +145,173 @@ nav .selected{color:#ff7185}
  <div><b>👤</b>Me</div>
 </nav>
 
+ 
+<!-- SKY CHAT VOICE ROOM -->
+<style>
+.voice-room {
+  background:linear-gradient(160deg,#240006,#090909 65%);
+  color:white;
+  padding:16px;
+  border-radius:18px;
+  font-family:Arial,sans-serif;
+  min-height:650px;
+}
+.room-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.room-head h2 {color:#ff334f;}
+.room-info {
+  text-align:center;
+  margin:22px 0;
+  color:#ffccd2;
+}
+.host-seat {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:7px;
+  margin:25px auto 30px;
+  font-size:13px;
+}
+.host-avatar {
+  width:63px;
+  height:63px;
+  border-radius:50%;
+  background:linear-gradient(145deg,#ffd76a,#a85c00);
+  border:2px solid #ffe7a0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:28px;
+  box-shadow:0 0 18px #ffbd3b99;
+}
+.member-grid {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:24px 8px;
+  text-align:center;
+}
+.seat {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:7px;
+  font-size:12px;
+}
+.avatar {
+  width:57px;
+  height:57px;
+  border-radius:50%;
+  background:linear-gradient(145deg,#ff3855,#590013);
+  border:2px solid #ff8798;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:24px;
+  box-shadow:0 0 12px #ff234955;
+}
+.empty .avatar {
+  background:#191919;
+  border:2px dashed #ff647d;
+  color:#ff647d;
+  font-size:30px;
+}
+.room-message {
+  background:#351018;
+  padding:12px;
+  border-radius:12px;
+  color:#ffc5cd;
+  font-size:13px;
+  margin-top:28px;
+}
+.room-buttons {
+  display:flex;
+  justify-content:space-around;
+  gap:7px;
+  margin-top:25px;
+  flex-wrap:wrap;
+}
+.room-buttons button {
+  background:#a90024;
+  color:white;
+  border:1px solid #ff647d;
+  border-radius:25px;
+  padding:12px;
+  font-size:13px;
+}
+</style>
+
+<div class="voice-room">
+  <div class="room-head">
+    <span>✕ Exit</span>
+    <h2>💎 SKY CHAT</h2>
+    <span>⋮</span>
+  </div>
+
+  <div class="room-info">
+    <h3>❤️ Friendship Room</h3>
+    <p>Room ID: 888888</p>
+  </div>
+
+  <!-- HOST: TOP CENTER -->
+  <div class="host-seat">
+    <div class="host-avatar">👑</div>
+    <b>HOST</b>
+    <span>🎤 Level 10</span>
+  </div>
+
+  <!-- 8 MEMBER SEATS -->
+  <div class="member-grid">
+    <div class="seat">
+      <div class="avatar">😊</div>
+      <b>Member 1</b>
+    </div>
+    <div class="seat">
+      <div class="avatar">🌸</div>
+      <b>Member 2</b>
+    </div>
+    <div class="seat">
+      <div class="avatar">🎧</div>
+      <b>Member 3</b>
+    </div>
+    <div class="seat">
+      <div class="avatar">🐺</div>
+      <b>Member 4</b>
+    </div>
+    <div class="seat">
+      <div class="avatar">😎</div>
+      <b>Member 5</b>
+    </div>
+    <div class="seat empty">
+      <div class="avatar">＋</div>
+      <b>Empty</b>
+    </div>
+    <div class="seat empty">
+      <div class="avatar">＋</div>
+      <b>Empty</b>
+    </div>
+    <div class="seat empty">
+      <div class="avatar">＋</div>
+      <b>Empty</b>
+    </div>
+  </div>
+
+  <div class="room-message">
+    📢 Welcome to SKY CHAT! Have fun with friends ❤️
+  </div>
+
+  <div class="room-buttons">
+    <button>🎤 Mic</button>
+    <button>🎁 Gift</button>
+    <button>💬 Chat</button>
+    <button>🎵 Music</button>
+    <button>🚪 Exit</button>
+  </div>
+</div>
+<!-- END SKY CHAT VOICE ROOM -->
+
+
 </body>
 </html>
