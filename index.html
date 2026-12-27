@@ -133,7 +133,22 @@
   </div>
 </div>
 
-<div id="pageEvent" class="page"><header><div class="logo">🎉 Events</div></header><div class="card" style="text-align:center"><h2 style="color:var(--gl)">Weekly Events</h2><p style="color:var(--mut);font-size:13px">Rankings & SVIP events jald judenge.</p></div></div>
+ <div id="pageEvent" class="page">
+  <header>
+    <div class="logo">🎉 Events & Rankings</div>
+    <div class="tabs" style="margin-top:12px">
+      <div id="rtWealth" class="active" onclick="showRank('wealth')">💎 Wealth</div>
+      <div id="rtCharm" class="inactive" onclick="showRank('charm')">🎁 Charm</div>
+      <div id="rtCouple" class="inactive" onclick="showRank('couple')">❤️ Couple</div>
+    </div>
+  </header>
+  <div class="banner" style="padding:14px 16px">
+    <h1 style="font-size:18px;margin:0 0 4px">🏆 Weekly Leaderboard</h1>
+    <p style="margin:0;font-size:12px">Top 3 players ko milta hai Royal SVIP Frame & Coins!</p>
+  </div>
+  <div id="rankList" style="padding:0 14px 16px"></div>
+</div>
+
 <div id="pageMessages" class="page"><header><div class="logo">💬 Messages</div></header><div class="card" style="text-align:center"><h2 style="color:var(--gl)">Message Center</h2><p style="color:var(--mut);font-size:13px">Private chat jald judega.</p></div></div>
 
 <div id="pageMe" class="page">
@@ -232,6 +247,33 @@
   function renderCheckin(){$('checkinGrid').innerHTML=dailyRewards.map((r,i)=>`<div class="db ${i<userData.checkinDay?'cl':''}">Day ${i+1}<b>+${r}</b></div>`).join('');}
   function claimDaily(){const td=new Date().toISOString().slice(0,10);if(userData.lastCheckin===td){alert("Aaj ka reward mil chuka!");return;}const d=userData.checkinDay%7,r=dailyRewards[d];userData.coins+=r;userData.checkinDay=d+1;userData.lastCheckin=td;saveUserData();updateUI();alert(`🎉 +${r} Coins mile!`);}
   function addCoins(a){userData.coins+=a;saveUserData();updateUI();alert(`✅ +${a.toLocaleString()} Coins add hue!`);closeModal('walletModal');}
-</script>
+  const rankData={
+    wealth:[
+      {n:"Royal King",v:"125,000 🪙",e:"👑"},
+      {n:"Sky Prince",v:"98,500 🪙",e:"🦁"},
+      {n:"Aarav",v:"76,200 🪙",e:"🔥"},
+      {n:"Simran",v:"54,000 🪙",e:"💎"},
+      {n:"Kabir",v:"41,800 🪙",e:"⭐"}
+    ],
+    charm:[
+      {n:"Ananya",v:"89,400 💖",e:"🌹"},
+      {n:"Priya",v:"67,100 💖",e:"🦋"},
+      {n:"Zoya",v:"52,300 💖",e:"✨"},
+      {n:"Riya",v:"39,900 💖",e:"🎀"},
+      {n:"Neha",v:"28,500 💖",e:"💫"}
+    ],
+    couple:[
+      {n:"King ❤️ Ananya",v:"210,000 CP",e:"💍"},
+      {n:"Aarav ❤️ Priya",v:"145,000 CP",e:"💞"},
+      {n:"Kabir ❤️ Zoya",v:"98,000 CP",e:"💘"}
+    ]
+  };
+  function showRank(type){
+    ['Wealth','Charm','Couple'].forEach(t=>{$('rt'+t).className=t.toLowerCase()===type?'active':'inactive';});
+    $('rankList').innerHTML=rankData[type].map((x,i)=>`<div class="card" style="margin:0 0 10px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;border-color:${i<3?'var(--gold)':'var(--bd)'}"><div style="display:flex;align-items:center;gap:12px"><b style="color:var(--gl);font-size:17px;width:22px">#${i+1}</b><div style="width:42px;height:42px;border-radius:50%;background:var(--mid);border:1.5px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:20px">${x.e}</div><div><b style="font-size:14px">${x.n}</b><div style="font-size:11px;color:var(--mut)">LV.${15-i}</div></div></div><b style="color:var(--gl);font-size:13px">${x.v}</b></div>`).join('');
+  }
+  showRank('wealth');
+
+</script> 
 </body>
 </html>
