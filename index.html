@@ -106,7 +106,8 @@
 #seatGrid .st:nth-child(3){grid-column:1}
 #seatGrid .sa{width:54px;height:54px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:0;
  background:#0007 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 60' fill='white'%3E%3Cpath d='M13 22v-8C13 7 18 3 25 3h14c7 0 12 4 12 11v8c-5 0-8 4-8 9v4H21v-4c0-5-3-9-8-9z'/%3E%3Cpath d='M9 25c4 0 8 3 8 7v7h30v-7c0-4 4-7 8-7s7 3 7 7v12c0 4-3 7-7 7H9c-4 0-7-3-7-7V32c0-4 3-7 7-7zM11 50h6v7a3 3 0 0 1-6 0zM47 50h6v7a3 3 0 0 1-6 0z'/%3E%3C/svg%3E") center/26px no-repeat}
-#seatGrid .st.on .sa{background:#12875a;border:2px solid #f3d97c;font-size:22px}
+#seatGrid .st.on .sa{background-color:#12875a;border:2px solid #f3d97c}
+#seatGrid .st.on .sa:has(img){background-image:none}
 #roomChatBox{min-height:0;margin-right:74px;background:none;border:none;padding:0;color:#3ee0b8}
 #roomChatBox .cm{background:#0006;border-radius:14px;padding:8px 12px}
 #voiceRoom .rb{background:#000c!important;border-top:1px solid #d4af3755!important}
@@ -215,7 +216,6 @@
   </div>
 </div>
   <div class="sk-pill" onclick="closeRoom();switchTab('pageEvent',1)">🏆 Top 50+</div>
- <div class="hs" id="hostSeat" onclick="toggleOwnerSeat()" style="cursor:pointer"><div class="ha">👑</div><b>OWNER</b></div>
   
   <div class="sg" id="seatGrid"></div>
   <div class="cb" id="roomChatBox"></div>
@@ -399,20 +399,26 @@ function openRoom(name,id,ownerUid){
     roomMsgRef=db.ref('rooms/'+activeRoomId+'/messages');
     roomMsgRef.limitToLast(50).on('child_added',s=>{const m=s.val();if(m)appendMsg(m.n,m.t,m.g);});
     roomSeatsRef=db.ref('rooms/'+activeRoomId+'/seats');
+    let firstLoad=true;
     roomSeatsRef.on('value',s=>{
       currentSeats=s.val()||{};
-      if(String(userData.uid)===activeRoomOwner&&!currentSeats['owner']){
-        currentSeats['owner']={uid:userData.uid,name:userData.name,photo:userData.photo||''};
-        db.ref('rooms/'+activeRoomId+'/seats/owner').set(currentSeats['owner']);
-      }
+      if(firstLoad){firstLoad=false;seatOwner();}
       renderSeats();
     });
   }else{
-    if(String(userData.uid)===activeRoomOwner){
-      currentSeats['owner']={uid:userData.uid,name:userData.name,photo:userData.photo||''};
-    }
+    seatOwner();
     renderSeats();
   }
+}
+
+// Room owner khud seat 1 par baithta hai
+function seatOwner(){
+  if(String(userData.uid)!==activeRoomOwner)return;
+  for(const k in currentSeats){
+    if(k!=='owner'&&currentSeats[k]&&currentSeats[k].uid===userData.uid)return;
+  }
+  currentSeats['seat1']={uid:userData.uid,name:userData.name,photo:userData.photo||''};
+  if(db)db.ref('rooms/'+activeRoomId+'/seats/seat1').set(currentSeats['seat1']);
 }
 
 function closeRoom(){if(roomMsgRef)roomMsgRef.off();if(roomSeatsRef)roomSeatsRef.off();$('voiceRoom').style.display='none';activeRoomId=null;}
@@ -445,43 +451,15 @@ function restoreRoom(){
   $('voiceRoom').style.display='flex';
 }
 
-function toggleOwnerSeat(){
-  if(!activeRoomId)return;
-  if(String(userData.uid)!==activeRoomOwner){
-    alert('Yeh seat sirf Room Owner ke liye hai!');
-    return;
-  }
-  const ex=currentSeats['owner'];
-  if(ex&&ex.uid===userData.uid){
-    delete currentSeats['owner'];
-    if(db)db.ref('rooms/'+activeRoomId+'/seats/owner').remove();
-  }else{
-    for(const oldK in currentSeats){
-      if(currentSeats[oldK]&&currentSeats[oldK].uid===userData.uid){
-        delete currentSeats[oldK];
-        if(db)db.ref('rooms/'+activeRoomId+'/seats/'+oldK).remove();
-      }
-    }
-    currentSeats['owner']={uid:userData.uid,name:userData.name,photo:userData.photo||''};
-    if(db)db.ref('rooms/'+activeRoomId+'/seats/owner').set(currentSeats['owner']);
-  }
-  renderSeats();
-}
-
 function renderSeats(){
-  const hs=$('hostSeat');
-  if(hs){
-    const h=currentSeats['owner'];
-    hs.innerHTML=h?`<div class="ha" style="border:2px solid var(--gold);overflow:hidden">${h.photo?`<img src="${h.photo}" style="width:100%;height:100%;object-fit:cover">`:'👑'}</div><b>${h.name} <span style="color:var(--gold);font-size:10px">(OWNER)</span></b>`:`<div class="ha">👑</div><b>OWNER</b>`;
-  }
   const g=$('seatGrid');g.innerHTML='';
   for(let i=1;i<=10;i++){
     const s=currentSeats['seat'+i];
-    g.innerHTML+=`<div class="st ${s?'on':''}" onclick="toggleSeat(${i})"><div class="sa">${s?(s.photo?`<img src="${s.photo}" style="width:100%;height:100%;object-fit:cover">`:'🎤'):'＋'}</div><span>${s?s.name:'Seat '+i}</span></div>`;
+    g.innerHTML+=`<div class="st ${s?'on':''}" onclick="toggleSeat(${i})"><div class="sa">${s?(s.photo?`<img src="${s.photo}" style="width:100%;height:100%;object-fit:cover">`:''):''}</div><span>${s?s.name:'Seat '+i}</span></div>`;
   }
 }
 
-  function toggleSeat(n){if(!activeRoomId)return;const k='seat'+n,ex=currentSeats[k];if(ex&&ex.uid===userData.uid){delete currentSeats[k];if(db)db.ref('rooms/'+activeRoomId+'/seats/'+k).remove();}else if(!ex){for(const oldK in currentSeats){if(currentSeats[oldK]&&currentSeats[oldK].uid===userData.uid){delete currentSeats[oldK];if(db)db.ref('rooms/'+activeRoomId+'/seats/'+oldK).remove();}}currentSeats[k]={uid:userData.uid,name:userData.name,photo:userData.photo||''};if(db)db.ref('rooms/'+activeRoomId+'/seats/'+k).set(currentSeats[k]);}else{alert('Seat '+ex.name+' ke paas hai!');}renderSeats();}
+  function toggleSeat(n){if(!activeRoomId)return;const k='seat'+n,ex=currentSeats[k];if(n===1&&String(userData.uid)!==activeRoomOwner){alert('Seat 1 sirf Room Owner ke liye hai!');return;}if(ex&&ex.uid===userData.uid){delete currentSeats[k];if(db)db.ref('rooms/'+activeRoomId+'/seats/'+k).remove();}else if(!ex){for(const oldK in currentSeats){if(currentSeats[oldK]&&currentSeats[oldK].uid===userData.uid){delete currentSeats[oldK];if(db)db.ref('rooms/'+activeRoomId+'/seats/'+oldK).remove();}}currentSeats[k]={uid:userData.uid,name:userData.name,photo:userData.photo||''};if(db)db.ref('rooms/'+activeRoomId+'/seats/'+k).set(currentSeats[k]);}else{alert('Seat '+ex.name+' ke paas hai!');}renderSeats();}
   function toggleChatInput(){$('chatInputBar').classList.toggle('open');if($('chatInputBar').classList.contains('open'))$('chatInput').focus();}
   function sendChatMessage(){const t=$('chatInput').value.trim();if(!t||!activeRoomId)return;if(db)db.ref('rooms/'+activeRoomId+'/messages').push({name:userData.name,text:t,type:'text',time:Date.now()});else appendMsg(userData.name,t,false);$('chatInput').value='';}
   function appendMsg(n,t,g){const b=$('roomChatBox'),d=document.createElement('div');d.className='cm'+(g?' ga':'');d.innerHTML=g?t:`<b>${n}:</b> ${t}`;b.appendChild(d);b.scrollTop=b.scrollHeight;}
