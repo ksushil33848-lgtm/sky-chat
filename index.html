@@ -712,13 +712,15 @@ function sendRoomMsg() {
 
   if (!db || !activeRoomId) return alert('Pehle room mein jao!');
   db.ref('rooms/' + activeRoomId + '/messages').push({
+    n: userData.name,
+    t: text,
+    p: userData.photo || '',
     uid: userData.uid,
-    name: userData.name,
-    text: text,
     time: Date.now()
   });
   input.value = '';
 }
+  
   
 
 </script> 
