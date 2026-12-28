@@ -207,7 +207,11 @@
   <button id="micBtn" onclick="toggleMic()" style="width:42px;height:42px;border-radius:50%;background:rgba(255,215,0,0.12);border:1px solid #ffd700;display:flex;align-items:center;justify-content:center;cursor:pointer">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffd700" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
   </button>
-  <button onclick="$('chatInput').focus()" style="flex:1;height:40px;border-radius:20px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,215,0,0.25);color:#bbb;font-size:13px;text-align:left;padding:0 14px;cursor:pointer">Say something...</button>
+    <div style="flex:1;display:flex;align-items:center;background:rgba(255,255,255,0.08);border:1px solid rgba(255,215,0,0.3);border-radius:20px;padding:0 6px 0 12px;height:40px">
+    <input id="roomMsgInput" type="text" placeholder="Say something..." onkeypress="if(event.key==='Enter')sendRoomMsg()" style="flex:1;background:none;border:none;color:#fff;font-size:13px;outline:none;min-width:0">
+    <button onclick="sendRoomMsg()" style="background:#ffd700;color:#12061c;border:none;border-radius:14px;padding:5px 12px;font-size:12px;font-weight:bold;cursor:pointer">Send</button>
+  </div>
+
   <button onclick="openGamePanel()" style="width:42px;height:42px;border-radius:50%;background:rgba(255,215,0,0.12);border:1px solid rgba(255,215,0,0.4);display:flex;align-items:center;justify-content:center;cursor:pointer">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffd700" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
   </button>
@@ -700,6 +704,22 @@ function sendGift() {
   layer.style.display = 'flex';
   setTimeout(() => { layer.style.display = 'none'; }, 2200);
 }
+function sendRoomMsg() {
+  const input = $('roomMsgInput');
+  if (!input) return;
+  const text = input.value.trim();
+  if (!text) return;
+
+  if (!db || !activeRoomId) return alert('Pehle room mein jao!');
+  db.ref('rooms/' + activeRoomId + '/messages').push({
+    uid: userData.uid,
+    name: userData.name,
+    text: text,
+    time: Date.now()
+  });
+  input.value = '';
+}
+  
 
 </script> 
 </body>
