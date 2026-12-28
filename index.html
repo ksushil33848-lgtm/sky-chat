@@ -730,18 +730,27 @@ const firebaseConfig = {
   storageBucket: "sky-chat-fc55b.firebasestorage.app",
   messagingSenderId: "231171225153",
   appId: "1:231171225153:web:eda6d6e5013739bbddb8c0"
-};firebase.initializeApp(firebaseConfig);  
-const client = AgoraRTC.createClient({ mode: 'rtc', codec: 'vp8' });
-client.join('0007eJxTYOCIKSzIf50yuXlj3MT3Xw1OnI73ONcdOIfZf6+SzPPja7sUGFKSDBONUxNNDJNSjU0sjc0tTYws00wtkxJT0hJTzc0T2xuNshsCGRlEfyoyMTEwgiGIz8ZgZGRuYWzMwMAEF2NhMDQwMAQA3a0hbw==', '227833', null);
-const APP_ID = "db1a3ea41be349379429f59badfae77a";
-const TOKEN = "007eJxTYOCIKSzIf50yuXlj3MT3Xw1OnI73ONcdOIfZf6+SzPPja7sUGFKSDBONUxNNDJNSjU0sjc0tTYws00wtkxJT0hJTzc0T2xuNshsCGRlEfyoyMTEwgiGIz8ZgZGRuYWzMwMAEF2NhMDQwMAQA3a0hbw==";
+};
+<script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
 
-// URL के हैश (#) से कमरे का नाम अपने आप ले लेगा
-const CHANNEL_NAME = window.location.hash.substring(1) || "general_room";
+  // Your web app's Firebase configuration
+  const firebaseConfig = {
+    apiKey: "AIzaSyBp7iRIL51f2zUTRG42q5psK4tT_UBcuP0",
+    authDomain: "sky-chat-fc55b.firebaseapp.com",
+    databaseURL: "https://sky-chat-fc55b-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "sky-chat-fc55b",
+    storageBucket: "sky-chat-fc55b.firebasestorage.app",
+    messagingSenderId: "231171225153",
+    appId: "1:231171225153:web:eda6d6e5013739bbddb8c0"
+  };
 
-const client = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
-client.join(APP_ID, CHANNEL_NAME, TOKEN, null);
-  
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);  
+
 </script> 
 </body>
 </html>
