@@ -185,7 +185,17 @@
 </nav>
 
 <div class="vr" id="voiceRoom">
-  <div class="rh"><span onclick="closeRoom()">✕ Exit</span><h2 style="margin:0;color:var(--gl);font-size:16px">💎 SKY CHAT</h2><span onclick="alert('Room Settings')">⋮</span></div>
+  <div class="rh" style="position:relative">
+  <div style="width:32px"></div>
+  <h2 style="margin:0;color:var(--gl);font-size:16px">💎 Voice Room</h2>
+  <button onclick="toggleRoomMenu()" style="background:none;border:none;color:var(--gold);font-size:22px;cursor:pointer;padding:2px 8px">⋮</button>
+  <div id="roomMenu" style="display:none;position:absolute;top:44px;right:10px;background:#0b5d45;border:1px solid var(--gold);border-radius:12px;padding:6px;z-index:99;min-width:155px;box-shadow:0 4px 12px rgba(0,0,0,0.5)">
+    <div onclick="shareRoom()" style="padding:10px 12px;cursor:pointer;color:#fff;font-size:13px;border-bottom:1px solid rgba(255,255,255,0.12)">📤 Share Room</div>
+    <div onclick="minimizeRoom()" style="padding:10px 12px;cursor:pointer;color:#fff;font-size:13px;border-bottom:1px solid rgba(255,255,255,0.12)">➖ Minimize</div>
+    <div onclick="closeRoom();toggleRoomMenu()" style="padding:10px 12px;cursor:pointer;color:#ff6b6b;font-size:13px">✕ Exit Room</div>
+  </div>
+</div>
+
   <div style="text-align:center;margin:6px 0"><b id="vrTitle">Room</b><div id="vrId" style="font-size:11px;color:var(--mut)">ID: 888888</div></div>
  <div class="hs" id="hostSeat" onclick="toggleOwnerSeat()" style="cursor:pointer"><div class="ha">👑</div><b>OWNER</b></div>
   
@@ -194,7 +204,8 @@
   <div class="cib" id="chatInputBar"><input id="chatInput" placeholder="Kuch likhein..." onkeydown="if(event.key==='Enter')sendChatMessage()"><button class="sb" onclick="sendChatMessage()">Send</button></div>
   <div class="rb"><button id="micBtn" onclick="toggleMic()">🎤 On</button><button onclick="openGiftPanel()">🎁 Gift</button><button onclick="toggleChatInput()">💬 Chat</button><button onclick="closeRoom()">🚪 Exit</button></div>
 </div>
-
+<div id="miniRoom" onclick="restoreRoom()" style="display:none;position:fixed;bottom:78px;right:14px;background:linear-gradient(145deg,#0b5d45,#042b20);border:2px solid var(--gold);color:var(--gl);padding:10px 14px;border-radius:30px;font-size:12px;font-weight:bold;z-index:999;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,0.5)">🎤 <span id="miniRoomTitle">Room</span></div>
+  
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -277,6 +288,34 @@ function openRoom(name,id,ownerUid){
 }
 
 function closeRoom(){if(roomMsgRef)roomMsgRef.off();if(roomSeatsRef)roomSeatsRef.off();$('voiceRoom').style.display='none';activeRoomId=null;}
+function toggleRoomMenu(){
+  const m=$('roomMenu');
+  if(m)m.style.display=m.style.display==='block'?'none':'block';
+}
+function shareRoom(){
+  toggleRoomMenu();
+  const id=activeRoomId||'';
+  const title=$('vrTitle').innerText||'SKY CHAT Room';
+  const url=window.location.href.split('?')[0]+'?room='+id;
+  const text=`Aao mere SKY CHAT room "${title}" mein! Room ID: ${id}\n${url}`;
+  if(navigator.share){
+    navigator.share({title:'SKY CHAT',text:text}).catch(()=>{});
+  }else if(navigator.clipboard){
+    navigator.clipboard.writeText(text).then(()=>alert('Room link & ID copy ho gaya!')).catch(()=>prompt('Yeh link copy karo:',text));
+  }else{
+    prompt('Yeh link copy karo:',text);
+  }
+}
+function minimizeRoom(){
+  toggleRoomMenu();
+  $('voiceRoom').style.display='none';
+  $('miniRoomTitle').innerText=$('vrTitle').innerText||'Room';
+  $('miniRoom').style.display='block';
+}
+function restoreRoom(){
+  $('miniRoom').style.display='none';
+  $('voiceRoom').style.display='flex';
+}
 
 function toggleOwnerSeat(){
   if(!activeRoomId)return;
