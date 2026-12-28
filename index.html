@@ -253,6 +253,31 @@ function openRoom(name,id,ownerUid){
   $('vrTitle').innerText=name;
   $('vrId').innerText='Room ID: '+activeRoomId;
   $('voiceRoom').style.display='flex';
+  $('roomChatBox').innerHTML='<div class="cm">💎 Welcome to '+name+'!</div>';
+  currentSeats={};
+  if(db){
+    try{if(roomMsgRef)roomMsgRef.off();if(roomSeatsRef)roomSeatsRef.off();}catch(e){}
+    roomMsgRef=db.ref('rooms/'+activeRoomId+'/messages');
+    roomMsgRef.limitToLast(50).on('child_added',s=>{const m=s.val();if(m)appendMsg(m.n,m.t,m.g);});
+    roomSeatsRef=db.ref('rooms/'+activeRoomId+'/seats');
+    roomSeatsRef.on('value',s=>{
+      currentSeats=s.val()||{};
+      if(String(userData.uid)===activeRoomOwner&&!currentSeats['owner']){
+        currentSeats['owner']={uid:userData.uid,name:userData.name,photo:userData.photo||''};
+        db.ref('rooms/'+activeRoomId+'/seats/owner').set(currentSeats['owner']);
+      }
+      renderSeats();
+    });
+  }else{
+    if(String(userData.uid)===activeRoomOwner){
+      currentSeats['owner']={uid:userData.uid,name:userData.name,photo:userData.photo||''};
+    }
+    renderSeats();
+  }
+}
+
+function closeRoom(){if(roomMsgRef)roomMsgRef.off();if(roomSeatsRef)roomSeatsRef.off();$('voiceRoom').style.display='none';activeRoomId=null;}
+
 function toggleOwnerSeat(){
   if(!activeRoomId)return;
   if(String(userData.uid)!==activeRoomOwner){
