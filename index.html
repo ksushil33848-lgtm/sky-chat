@@ -95,6 +95,32 @@
   .cib input{flex:1;background:#042b20;border:1px solid var(--gold);color:#fff;border-radius:20px;padding:8px 13px;font-size:13px;outline:none}
   .rb{display:flex;justify-content:space-around;gap:5px;padding:9px 2px 14px;border-top:1px solid var(--bd)}
   .rb button{background:#0b5d45;color:var(--gl);border:1px solid var(--gold);border-radius:20px;padding:8px 10px;font-size:12px;font-weight:700;cursor:pointer}
+/* ===== SKY ROOM NEW DESIGN ===== */
+#voiceRoom{height:100dvh;padding:12px 12px 66px;background:
+ radial-gradient(ellipse at 50% -5%,#5fbf9555,transparent 45%),
+ repeating-linear-gradient(90deg,#0000 0 34px,#ffffff0b 40px,#0000 48px),
+ linear-gradient(#063b28,#021a12 55%,#000)}
+#seatGrid{grid-template-columns:repeat(4,1fr);gap:12px 0;justify-items:center;margin:0 -12px 8px}
+#seatGrid .st{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:600;cursor:pointer}
+#seatGrid .st:nth-child(1){grid-column:2}
+#seatGrid .st:nth-child(3){grid-column:1}
+#seatGrid .sa{width:54px;height:54px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:0;
+ background:#0007 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 60' fill='white'%3E%3Cpath d='M13 22v-8C13 7 18 3 25 3h14c7 0 12 4 12 11v8c-5 0-8 4-8 9v4H21v-4c0-5-3-9-8-9z'/%3E%3Cpath d='M9 25c4 0 8 3 8 7v7h30v-7c0-4 4-7 8-7s7 3 7 7v12c0 4-3 7-7 7H9c-4 0-7-3-7-7V32c0-4 3-7 7-7zM11 50h6v7a3 3 0 0 1-6 0zM47 50h6v7a3 3 0 0 1-6 0z'/%3E%3C/svg%3E") center/26px no-repeat}
+#seatGrid .st.on .sa{background:#12875a;border:2px solid #f3d97c;font-size:22px}
+#roomChatBox{min-height:0;margin-right:74px;background:none;border:none;padding:0;color:#3ee0b8}
+#roomChatBox .cm{background:#0006;border-radius:14px;padding:8px 12px}
+#voiceRoom .rb{background:#000c!important;border-top:1px solid #d4af3755!important}
+#voiceRoom .rb>div{min-width:0}
+#voiceRoom .rb button{box-shadow:inset 0 2px 2px #fff5,inset 0 -4px 6px #0009,0 4px 8px #000a}
+#voiceRoom .hs{margin:4px auto 12px}
+.sk-head{display:flex;align-items:center;gap:10px;position:relative}
+.sk-dp{width:44px;height:44px;border-radius:12px;background:#e8f3ee;display:flex;align-items:center;justify-content:center;font-size:24px}
+.sk-pill{align-self:flex-start;background:#0006;border-radius:30px;padding:7px 12px;font-size:13px;margin:10px 0 2px;cursor:pointer}
+.sk-side{position:fixed;right:12px;bottom:80px;display:flex;flex-direction:column;align-items:center;gap:12px;z-index:20;text-align:center}
+.sk-side>div{cursor:pointer;filter:drop-shadow(0 5px 5px #000a)}
+.sk-side svg{display:block}
+.sk-side small{display:block;font-size:13px;font-weight:700;background:#000a;border:1px solid #d4af37;border-radius:20px;padding:1px 8px}
+/* ===== SKY ROOM END ===== */
 </style>
 </head>
 <body>
@@ -170,14 +196,6 @@
 <div class="mbg" id="checkinModal"><div class="mbox"><h3>📅 Weekly Check-in</h3><div class="cg" id="checkinGrid"></div><button class="sb" style="width:100%;padding:11px" onclick="claimDaily()">Claim Reward</button><button class="btn btn-o" style="margin:10px auto 0;padding:9px" onclick="closeModal('checkinModal')">Close</button></div></div>
 <div class="mbg" id="walletModal"><div class="mbox"><h3>🪙 Recharge Coins</h3><div class="ri"><span>🪙 10,000</span><button class="sb" onclick="addCoins(10000)">₹99</button></div><div class="ri"><span>🪙 50,000</span><button class="sb" onclick="addCoins(50000)">₹399</button></div><div class="ri"><span>🪙 1,00,000</span><button class="sb" onclick="addCoins(100000)">₹699</button></div><button class="btn btn-o" style="margin:12px auto 0;padding:9px" onclick="closeModal('walletModal')">Close</button></div></div>
 
-<div class="gbg" id="giftSheet" onclick="if(event.target===this)closeGiftPanel()">
-  <div class="gs">
-    <div style="display:flex;justify-content:space-between;align-items:center"><b style="color:var(--gl)">🎁 Send Gift</b><span id="giftWalletCoins" style="color:var(--gl);font-size:13px">🪙 1,000</span></div>
-    <div class="gg" id="giftGrid"></div>
-    <div style="display:flex;justify-content:space-between"><button class="sb" onclick="openWallet()">+ Recharge</button><button class="sb" onclick="sendSelectedGift()">Send 🚀</button></div>
-  </div>
-</div>
-
 <nav>
   <div class="sel" onclick="switchTab('pageHome',0)"><b>🏠</b>Home</div>
   <div onclick="switchTab('pageEvent',1)"><b>🎉</b>Event</div>
@@ -186,9 +204,9 @@
 </nav>
 
 <div class="vr" id="voiceRoom">
-  <div class="rh" style="position:relative">
-  <div style="width:32px"></div>
-  <h2 style="margin:0;color:var(--gl);font-size:16px">💎 Voice Room</h2>
+  <div class="sk-head">
+  <div class="sk-dp">💎</div>
+  <div style="flex:1;min-width:0"><b id="vrTitle">Room</b><div id="vrId" style="font-size:12px;color:var(--mut)">ID: 888888</div></div>
   <button onclick="toggleRoomMenu()" style="background:none;border:none;color:var(--gold);font-size:22px;cursor:pointer;padding:2px 8px">⋮</button>
   <div id="roomMenu" style="display:none;position:absolute;top:44px;right:10px;background:#0b5d45;border:1px solid var(--gold);border-radius:12px;padding:6px;z-index:99;min-width:155px;box-shadow:0 4px 12px rgba(0,0,0,0.5)">
     <div onclick="shareRoom()" style="padding:10px 12px;cursor:pointer;color:#fff;font-size:13px;border-bottom:1px solid rgba(255,255,255,0.12)">📤 Share Room</div>
@@ -196,8 +214,7 @@
     <div onclick="closeRoom();toggleRoomMenu()" style="padding:10px 12px;cursor:pointer;color:#ff6b6b;font-size:13px">✕ Exit Room</div>
   </div>
 </div>
-
-  <div style="text-align:center;margin:6px 0"><b id="vrTitle">Room</b><div id="vrId" style="font-size:11px;color:var(--mut)">ID: 888888</div></div>
+  <div class="sk-pill" onclick="closeRoom();switchTab('pageEvent',1)">🏆 Top 50+</div>
  <div class="hs" id="hostSeat" onclick="toggleOwnerSeat()" style="cursor:pointer"><div class="ha">👑</div><b>OWNER</b></div>
   
   <div class="sg" id="seatGrid"></div>
@@ -221,16 +238,10 @@
   </button>
 </div>
 
-<div style="position:fixed;right:12px;bottom:78px;display:flex;flex-direction:column;align-items:center;gap:12px;z-index:20">
-  <div onclick="openRocketPanel()" style="display:flex;flex-direction:column;align-items:center;cursor:pointer">
-    <div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(145deg,#2a1647,#120824);border:2px solid #ffd700;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(255,215,0,0.35)">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 2C12 2 17 6.5 17 13L19.5 16L16 17.5V20L12 18L8 20V17.5L4.5 16L7 13C7 6.5 12 2 12 2Z" fill="url(#rGrad)" stroke="#ffd700" stroke-width="1.2"/><circle cx="12" cy="10.5" r="2" fill="#fff"/><defs><linearGradient id="rGrad" x1="0" y1="0" x2="24" y2="24"><stop stop-color="#ff416c"/><stop offset="1" stop-color="#ffd700"/></linearGradient></defs></svg>
-    </div>
-    <div id="rocketPct" style="background:rgba(0,0,0,0.85);border:1px solid #ffd700;border-radius:10px;padding:1px 8px;font-size:10px;color:#ffd700;font-weight:bold;margin-top:-6px">0%</div>
-  </div>
-  <div onclick="openGamePanel()" style="width:46px;height:46px;border-radius:14px;background:linear-gradient(145deg,#ff4b2b,#a80f4a);border:2px solid #ffd700;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 14px rgba(255,65,108,0.45)">
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M6.5 7H17.5C19.43 7 21 8.57 21 10.5V14C21 16.21 19.21 18 17 18C15.9 18 14.9 17.55 14.17 16.83L13.34 16H10.66L9.83 16.83C9.1 17.55 8.1 18 7 18C4.79 18 3 16.21 3 14V10.5C3 8.57 4.57 7 6.5 7Z" fill="#1a061c" stroke="#ffd700" stroke-width="1.5"/><path d="M7.5 10.5V13.5M6 12H9" stroke="#ffd700" stroke-width="1.5" stroke-linecap="round"/><circle cx="15.5" cy="11" r="1" fill="#ffd700"/><circle cx="17.5" cy="13" r="1" fill="#00f2fe"/></svg>
-  </div>
+<div class="sk-side">
+  <div onclick="alert('Khazana box jald aayega!')"><svg viewBox="0 0 64 64" width="62" height="62" role="img" aria-label="Khazana"><defs><linearGradient id="kzwood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0442f"/><stop offset="0.5" stop-color="#a51d17"/><stop offset="1" stop-color="#56090b"/></linearGradient><linearGradient id="kzgold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6b8"/><stop offset="0.35" stop-color="#f5c33b"/><stop offset="0.7" stop-color="#b97a0c"/><stop offset="1" stop-color="#ffe27a"/></linearGradient><radialGradient id="kzcoin" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fffbd0"/><stop offset="0.45" stop-color="#ffcc33"/><stop offset="1" stop-color="#a86800"/></radialGradient></defs><ellipse cx="32" cy="60" rx="24" ry="3.5" fill="#000" opacity=".5"/><path d="M9 24C9 11 17 6 32 6s23 5 23 18z" fill="url(#kzwood)" stroke="url(#kzgold)" stroke-width="3"/><path d="M19 9v15M45 9v15" stroke="url(#kzgold)" stroke-width="4"/><path d="M9 28h46v-3H9z" fill="#2a0506"/><circle cx="17" cy="27" r="5" fill="url(#kzcoin)" stroke="#9a6200" stroke-width=".8"/><circle cx="17" cy="27" r="2.75" fill="none" stroke="#fff3b0" stroke-width=".7"/><circle cx="26" cy="24" r="6" fill="url(#kzcoin)" stroke="#9a6200" stroke-width=".8"/><circle cx="26" cy="24" r="3.3000000000000003" fill="none" stroke="#fff3b0" stroke-width=".7"/><circle cx="36" cy="25" r="6" fill="url(#kzcoin)" stroke="#9a6200" stroke-width=".8"/><circle cx="36" cy="25" r="3.3000000000000003" fill="none" stroke="#fff3b0" stroke-width=".7"/><circle cx="46" cy="27" r="5" fill="url(#kzcoin)" stroke="#9a6200" stroke-width=".8"/><circle cx="46" cy="27" r="2.75" fill="none" stroke="#fff3b0" stroke-width=".7"/><circle cx="31" cy="29" r="5" fill="url(#kzcoin)" stroke="#9a6200" stroke-width=".8"/><circle cx="31" cy="29" r="2.75" fill="none" stroke="#fff3b0" stroke-width=".7"/><path d="M8 30h48l-3 24q0 4-4 4H15q-4 0-4-4z" fill="url(#kzwood)"/><path d="M8 30h48v5H8zM11 52h42l-.6 6H11.600z" fill="url(#kzgold)"/><path d="M17 33l1 23M47 33l-1 23" stroke="url(#kzgold)" stroke-width="4"/><rect x="25" y="33" width="14" height="15" rx="4" fill="url(#kzgold)" stroke="#7a4a00"/><circle cx="32" cy="39" r="2.600" fill="#3b1800"/><path d="M31 40h2v5h-2z" fill="#3b1800"/></svg><small>3000</small></div>
+  <div onclick="openRocketPanel()"><svg viewBox="0 0 64 64" width="62" height="62" role="img" aria-label="Rocket"><defs><linearGradient id="rkbody" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8d93b8"/><stop offset="0.3" stop-color="#ffffff"/><stop offset="0.6" stop-color="#dfe3f5"/><stop offset="1" stop-color="#5f648c"/></linearGradient><linearGradient id="rkred" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8aa0"/><stop offset="0.45" stop-color="#e3174f"/><stop offset="1" stop-color="#7a0630"/></linearGradient><radialGradient id="rkglass" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#e6fbff"/><stop offset="0.4" stop-color="#35b7f5"/><stop offset="1" stop-color="#062f6e"/></radialGradient><linearGradient id="rkfire" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff7a8"/><stop offset="0.45" stop-color="#ffa41c"/><stop offset="1" stop-color="#ff3b1f00"/></linearGradient><linearGradient id="rkgold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6b8"/><stop offset="0.5" stop-color="#e8ac1e"/><stop offset="1" stop-color="#8a5600"/></linearGradient></defs><ellipse cx="32" cy="60" rx="24" ry="3.5" fill="#000" opacity=".5"/><g transform="rotate(28 32 32)"><path d="M25 46q7 4 14 0-2 12-7 17-5-5-7-17z" fill="url(#rkfire)"/><path d="M23 30Q11 36 12 52l13-9zM41 30q12 6 11 22l-13-9z" fill="url(#rkred)"/><path d="M32 1c13 10 16 27 8 45H24C16 28 19 11 32 1z" fill="url(#rkbody)"/><path d="M32 1q7 5.500 10 13H22q3-7.500 10-13z" fill="url(#rkred)"/><circle cx="32" cy="25" r="8" fill="url(#rkgold)"/><circle cx="32" cy="25" r="5.500" fill="url(#rkglass)"/><ellipse cx="30" cy="23" rx="2.200" ry="1.400" fill="#fff"/><rect x="24" y="43" width="16" height="5" rx="2" fill="url(#rkgold)"/><path d="M30.500 33h3v12h-3z" fill="url(#rkred)"/></g></svg><small id="rocketPct">0%</small></div>
+  <div onclick="openGamePanel()"><svg viewBox="0 0 64 64" width="62" height="62" role="img" aria-label="Game"><defs><linearGradient id="gmbox" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b06bff"/><stop offset="0.5" stop-color="#6a1fd0"/><stop offset="1" stop-color="#2b0866"/></linearGradient><linearGradient id="gmgold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6b8"/><stop offset="0.5" stop-color="#efb726"/><stop offset="1" stop-color="#935d00"/></linearGradient><linearGradient id="gmreel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fa3b5"/><stop offset="0.5" stop-color="#ffffff"/><stop offset="1" stop-color="#8b8fa3"/></linearGradient><radialGradient id="gmch" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ff9a9a"/><stop offset="0.4" stop-color="#e3122f"/><stop offset="1" stop-color="#66000f"/></radialGradient></defs><ellipse cx="32" cy="60" rx="24" ry="3.5" fill="#000" opacity=".5"/><rect x="4" y="9" width="56" height="49" rx="11" fill="url(#gmbox)" stroke="url(#gmgold)" stroke-width="3.500"/><ellipse cx="32" cy="16" rx="22" ry="3.500" fill="#fff" opacity=".25"/><rect x="10" y="23" width="44" height="25" rx="5" fill="url(#gmgold)"/><rect x="13" y="26" width="12" height="19" rx="2" fill="url(#gmreel)"/><path d="M15.5 31h7l-4.500 10" fill="none" stroke="#d5102e" stroke-width="3" stroke-linejoin="round"/><rect x="26" y="26" width="12" height="19" rx="2" fill="url(#gmreel)"/><path d="M28.5 31h7l-4.500 10" fill="none" stroke="#d5102e" stroke-width="3" stroke-linejoin="round"/><rect x="39" y="26" width="12" height="19" rx="2" fill="url(#gmreel)"/><path d="M41.5 31h7l-4.500 10" fill="none" stroke="#d5102e" stroke-width="3" stroke-linejoin="round"/><path d="M20 12q2-9 12-9M38 13q-2-8-6-10" fill="none" stroke="#2f9e44" stroke-width="2.400"/><circle cx="20" cy="14" r="8" fill="url(#gmch)"/><circle cx="39" cy="15" r="8" fill="url(#gmch)"/></svg></div>
 </div>
 <div id="giftModal" onclick="if(event.target===this)closeGiftPanel()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:1000;align-items:flex-end;justify-content:center">
   <div style="width:100%;max-width:440px;background:#16161e;border-radius:18px 18px 0 0;padding:12px 10px 14px;color:#fff;position:relative">
@@ -464,7 +475,7 @@ function renderSeats(){
     hs.innerHTML=h?`<div class="ha" style="border:2px solid var(--gold);overflow:hidden">${h.photo?`<img src="${h.photo}" style="width:100%;height:100%;object-fit:cover">`:'👑'}</div><b>${h.name} <span style="color:var(--gold);font-size:10px">(OWNER)</span></b>`:`<div class="ha">👑</div><b>OWNER</b>`;
   }
   const g=$('seatGrid');g.innerHTML='';
-  for(let i=1;i<=8;i++){
+  for(let i=1;i<=10;i++){
     const s=currentSeats['seat'+i];
     g.innerHTML+=`<div class="st ${s?'on':''}" onclick="toggleSeat(${i})"><div class="sa">${s?(s.photo?`<img src="${s.photo}" style="width:100%;height:100%;object-fit:cover">`:'🎤'):'＋'}</div><span>${s?s.name:'Seat '+i}</span></div>`;
   }
@@ -474,7 +485,7 @@ function renderSeats(){
   function toggleChatInput(){$('chatInputBar').classList.toggle('open');if($('chatInputBar').classList.contains('open'))$('chatInput').focus();}
   function sendChatMessage(){const t=$('chatInput').value.trim();if(!t||!activeRoomId)return;if(db)db.ref('rooms/'+activeRoomId+'/messages').push({name:userData.name,text:t,type:'text',time:Date.now()});else appendMsg(userData.name,t,false);$('chatInput').value='';}
   function appendMsg(n,t,g){const b=$('roomChatBox'),d=document.createElement('div');d.className='cm'+(g?' ga':'');d.innerHTML=g?t:`<b>${n}:</b> ${t}`;b.appendChild(d);b.scrollTop=b.scrollHeight;}
-  function toggleMic(){micOn=!micOn;$('micBtn').innerText=micOn?'🎤 On':'🔇 Mute';}
+  function toggleMic(){micOn=!micOn;$('micBtn').innerText=micOn?'🎤':'🔇';}
   function openGiftPanel(){renderGifts();$('giftWalletCoins').innerText='🪙 '+userData.coins.toLocaleString();$('giftSheet').classList.add('open');}
   function closeGiftPanel(){$('giftSheet').classList.remove('open');}
   function renderGifts(){$('giftGrid').innerHTML=gifts.map(g=>`<div class="gi ${selectedGift.id===g.id?'sel':''}" onclick="selectedGift=gifts.find(x=>x.id==='${g.id}');renderGifts()"><div style="font-size:26px">${g.icon}</div><div style="font-size:11px">${g.name}</div><div style="font-size:10px;color:var(--gl)">🪙${g.price}</div></div>`).join('');}
