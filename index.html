@@ -725,6 +725,14 @@ function sendRoomMsg() {
   
 const client = AgoraRTC.createClient({ mode: 'rtc', codec: 'vp8' });
 client.join('0007eJxTYOCIKSzIf50yuXlj3MT3Xw1OnI73ONcdOIfZf6+SzPPja7sUGFKSDBONUxNNDJNSjU0sjc0tTYws00wtkxJT0hJTzc0T2xuNshsCGRlEfyoyMTEwgiGIz8ZgZGRuYWzMwMAEF2NhMDQwMAQA3a0hbw==', '227833', null);
+const APP_ID = "db1a3ea41be349379429f59badfae77a";
+const TOKEN = "007eJxTYOCIKSzIf50yuXlj3MT3Xw1OnI73ONcdOIfZf6+SzPPja7sUGFKSDBONUxNNDJNSjU0sjc0tTYws00wtkxJT0hJTzc0T2xuNshsCGRlEfyoyMTEwgiGIz8ZgZGRuYWzMwMAEF2NhMDQwMAQA3a0hbw==";
+
+// URL के हैश (#) से कमरे का नाम अपने आप ले लेगा
+const CHANNEL_NAME = window.location.hash.substring(1) || "general_room";
+
+const client = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
+client.join(APP_ID, CHANNEL_NAME, TOKEN, null);
   
 </script> 
 </body>
