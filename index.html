@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="https://download.agora.io/sdk/release/AgoraRTC_N-4.20.2.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>SKY CHAT</title>
@@ -722,7 +723,9 @@ function sendRoomMsg() {
 }
   
   
-
+const client = AgoraRTC.createClient({ mode: 'rtc', codec: 'vp8' });
+client.join('0007eJxTYOCIKSzIf50yuXlj3MT3Xw1OnI73ONcdOIfZf6+SzPPja7sUGFKSDBONUxNNDJNSjU0sjc0tTYws00wtkxJT0hJTzc0T2xuNshsCGRlEfyoyMTEwgiGIz8ZgZGRuYWzMwMAEF2NhMDQwMAQA3a0hbw==', '227833', null);
+  
 </script> 
 </body>
 </html>
