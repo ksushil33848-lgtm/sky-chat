@@ -186,7 +186,8 @@
 <div class="vr" id="voiceRoom">
   <div class="rh"><span onclick="closeRoom()">✕ Exit</span><h2 style="margin:0;color:var(--gl);font-size:16px">💎 SKY CHAT</h2><span onclick="alert('Room Settings')">⋮</span></div>
   <div style="text-align:center;margin:6px 0"><b id="vrTitle">Room</b><div id="vrId" style="font-size:11px;color:var(--mut)">ID: 888888</div></div>
-  <div class="hs"><div class="ha">👑</div><b>HOST</b></div>
+ <div class="hs" id="hostSeat" onclick="toggleOwnerSeat()" style="cursor:pointer"><div class="ha">👑</div><b>OWNER</b></div>
+  
   <div class="sg" id="seatGrid"></div>
   <div class="cb" id="roomChatBox"></div>
   <div class="cib" id="chatInputBar"><input id="chatInput" placeholder="Kuch likhein..." onkeydown="if(event.key==='Enter')sendChatMessage()"><button class="sb" onclick="sendChatMessage()">Send</button></div>
@@ -202,6 +203,7 @@
   const firebaseConfig={apiKey:"AIzaSyBp7iRIL51f2zUTRG42q5psK4tT_UBcuP0",authDomain:"sky-chat-fc55b.firebaseapp.com",databaseURL:"https://sky-chat-fc55b-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"sky-chat-fc55b",storageBucket:"sky-chat-fc55b.firebasestorage.app",messagingSenderId:"231171225153",appId:"1:231171225153:web:eda6d6e5013739bbddb8c0"};
   try{if(typeof firebase!=='undefined'){firebase.initializeApp(firebaseConfig);auth=firebase.auth();db=firebase.database();}}catch(e){alert("Firebase Error: "+e.message);}
   let userData={name:"SKY User",uid:"100001",photo:"",coins:1000,level:1,checkinDay:0,lastCheckin:""};
+  let activeRoomOwner=null;
   const dailyRewards=[500,800,1000,1500,2000,3000,5000];
   const gifts=[{id:'rose',icon:'🌹',name:'Rose',price:10},{id:'heart',icon:'❤️',name:'Heart',price:50},{id:'mic',icon:'🎤',name:'Mic',price:100},{id:'ring',icon:'💍',name:'Ring',price:200},{id:'crown',icon:'👑',name:'Crown',price:500},{id:'car',icon:'🏎️',name:'Car',price:1000},{id:'castle',icon:'🏰',name:'Castle',price:2500},{id:'rocket',icon:'🚀',name:'Rocket',price:5000}];
   let selectedGift=gifts[0];
