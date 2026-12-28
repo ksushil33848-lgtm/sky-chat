@@ -227,6 +227,33 @@
     <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M6.5 7H17.5C19.43 7 21 8.57 21 10.5V14C21 16.21 19.21 18 17 18C15.9 18 14.9 17.55 14.17 16.83L13.34 16H10.66L9.83 16.83C9.1 17.55 8.1 18 7 18C4.79 18 3 16.21 3 14V10.5C3 8.57 4.57 7 6.5 7Z" fill="#1a061c" stroke="#ffd700" stroke-width="1.5"/><path d="M7.5 10.5V13.5M6 12H9" stroke="#ffd700" stroke-width="1.5" stroke-linecap="round"/><circle cx="15.5" cy="11" r="1" fill="#ffd700"/><circle cx="17.5" cy="13" r="1" fill="#00f2fe"/></svg>
   </div>
 </div>
+<div id="giftModal" onclick="if(event.target===this)closeGiftPanel()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:1000;align-items:flex-end;justify-content:center">
+  <div style="width:100%;max-width:440px;background:#1a0d2e;border-top:2px solid #ffd700;border-radius:20px 20px 0 0;padding:14px 12px 20px;color:#fff">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <b style="font-size:16px;color:#ffd700">Send Gift</b>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span id="giftWalletCoins" style="color:#ffd700;font-size:13px;font-weight:bold">0</span>
+        <button onclick="closeGiftPanel()" style="background:#333;border:none;color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer">✕</button>
+      </div>
+    </div>
+    <div id="giftGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-height:180px;overflow-y:auto;margin-bottom:12px"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+      <div style="display:flex;gap:4px">
+        <button class="gf-combo" onclick="setGiftCombo(1,this)" style="padding:6px 8px;border-radius:8px;border:1px solid #ffd700;background:#ffd700;color:#000;font-weight:bold;font-size:11px">1</button>
+        <button class="gf-combo" onclick="setGiftCombo(5,this)" style="padding:6px 8px;border-radius:8px;border:1px solid #ffd700;background:none;color:#ffd700;font-weight:bold;font-size:11px">5</button>
+        <button class="gf-combo" onclick="setGiftCombo(7,this)" style="padding:6px 8px;border-radius:8px;border:1px solid #ffd700;background:none;color:#ffd700;font-weight:bold;font-size:11px">7</button>
+        <button class="gf-combo" onclick="setGiftCombo(77,this)" style="padding:6px 8px;border-radius:8px;border:1px solid #ffd700;background:none;color:#ffd700;font-weight:bold;font-size:11px">77</button>
+        <button class="gf-combo" onclick="setGiftCombo(777,this)" style="padding:6px 8px;border-radius:8px;border:1px solid #ffd700;background:none;color:#ffd700;font-weight:bold;font-size:11px">777</button>
+      </div>
+      <button onclick="sendGift()" style="padding:8px 18px;border:none;border-radius:10px;background:#ffd700;color:#000;font-weight:bold;font-size:13px">Send</button>
+    </div>
+  </div>
+</div>
+
+<div id="giftAnimLayer" style="display:none;position:fixed;inset:0;pointer-events:none;z-index:2000;align-items:center;justify-content:center;flex-direction:column">
+  <div id="giftAnimIcon" style="font-size:80px;transition:transform 0.4s"></div>
+  <div id="giftAnimText" style="margin-top:8px;background:#ffd700;color:#000;padding:6px 16px;border-radius:20px;font-size:15px;font-weight:bold"></div>
+</div>
 
 </div>
 <div id="miniRoom" onclick="restoreRoom()" style="display:none;position:fixed;bottom:78px;right:14px;background:linear-gradient(145deg,#0b5d45,#042b20);border:2px solid var(--gold);color:var(--gl);padding:10px 14px;border-radius:30px;font-size:12px;font-weight:bold;z-index:999;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,0.5)">🎤 <span id="miniRoomTitle">Room</span></div>
@@ -584,6 +611,63 @@ function spinFruitGame() {
       saveUserData();
     }
   }, 110);
+}
+let selectedGiftCombo = 1;
+
+function openGiftPanel() {
+  $('giftModal').style.display = 'flex';
+  if ($('giftWalletCoins')) $('giftWalletCoins').innerText = 'Coins: ' + userData.coins;
+  renderGiftGrid();
+}
+
+function closeGiftPanel() {
+  $('giftModal').style.display = 'none';
+}
+
+function renderGiftGrid() {
+  const grid = $('giftGrid');
+  if (!grid || typeof gifts === 'undefined') return;
+  grid.innerHTML = gifts.map((g, i) => {
+    const sel = selectedGift && selectedGift.id === g.id;
+    return `<div onclick="selectGiftItem(${i})" style="cursor:pointer;border:${sel?'2px solid #ffd700':'1px solid #444'};background:${sel?'#3d2800':'#222'};border-radius:10px;padding:8px 4px;text-align:center">
+      <div style="font-size:26px">${g.icon}</div>
+      <div style="font-size:11px;color:#fff">${g.name}</div>
+      <div style="font-size:10px;color:#ffd700">${g.price}</div>
+    </div>`;
+  }).join('');
+}
+
+function selectGiftItem(i) {
+  selectedGift = gifts[i];
+  renderGiftGrid();
+}
+
+function setGiftCombo(num, btn) {
+  selectedGiftCombo = num;
+  document.querySelectorAll('.gf-combo').forEach(b => { b.style.background = 'none'; b.style.color = '#ffd700'; });
+  btn.style.background = '#ffd700';
+  btn.style.color = '#000';
+}
+
+function sendGift() {
+  if (!selectedGift) return alert('Pehle gift select karo!');
+  const total = selectedGift.price * selectedGiftCombo;
+  if (userData.coins < total) return alert('Coins kam hain! ' + total + ' chahiye.');
+  userData.coins -= total;
+  updateUI();
+  saveUserData();
+  if ($('giftWalletCoins')) $('giftWalletCoins').innerText = 'Coins: ' + userData.coins;
+  const chat = $('roomChatBox');
+  if (chat) {
+    chat.innerHTML += `<div style="margin:5px 0;padding:6px 10px;background:rgba(255,215,0,0.15);border-radius:8px;font-size:12px;color:#fff"><b>${userData.name}</b> sent ${selectedGift.icon} ${selectedGift.name} x${selectedGiftCombo} (${total} coins)</div>`;
+    chat.scrollTop = chat.scrollHeight;
+  }
+  closeGiftPanel();
+  const layer = $('giftAnimLayer');
+  $('giftAnimIcon').innerText = selectedGift.icon;
+  $('giftAnimText').innerText = `${userData.name} sent ${selectedGift.name} x${selectedGiftCombo}!`;
+  layer.style.display = 'flex';
+  setTimeout(() => { layer.style.display = 'none'; }, 2200);
 }
 
 </script> 
