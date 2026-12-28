@@ -227,27 +227,43 @@
     <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M6.5 7H17.5C19.43 7 21 8.57 21 10.5V14C21 16.21 19.21 18 17 18C15.9 18 14.9 17.55 14.17 16.83L13.34 16H10.66L9.83 16.83C9.1 17.55 8.1 18 7 18C4.79 18 3 16.21 3 14V10.5C3 8.57 4.57 7 6.5 7Z" fill="#1a061c" stroke="#ffd700" stroke-width="1.5"/><path d="M7.5 10.5V13.5M6 12H9" stroke="#ffd700" stroke-width="1.5" stroke-linecap="round"/><circle cx="15.5" cy="11" r="1" fill="#ffd700"/><circle cx="17.5" cy="13" r="1" fill="#00f2fe"/></svg>
   </div>
 </div>
-<div id="giftModal" onclick="if(event.target===this)closeGiftPanel()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:1000;align-items:flex-end;justify-content:center">
-  <div style="width:100%;max-width:440px;background:#1a0d2e;border-top:2px solid #ffd700;border-radius:20px 20px 0 0;padding:14px 12px 20px;color:#fff">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-      <b style="font-size:16px;color:#ffd700">Send Gift</b>
-      <div style="display:flex;align-items:center;gap:8px">
-        <span id="giftWalletCoins" style="color:#ffd700;font-size:13px;font-weight:bold">0</span>
-        <button onclick="closeGiftPanel()" style="background:#333;border:none;color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer">✕</button>
-      </div>
+<div id="giftModal" onclick="if(event.target===this)closeGiftPanel()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:1000;align-items:flex-end;justify-content:center">
+  <div style="width:100%;max-width:440px;background:#16161e;border-radius:18px 18px 0 0;padding:12px 10px 14px;color:#fff;position:relative">
+    <div style="display:flex;align-items:center;gap:14px;overflow-x:auto;border-bottom:1px solid #2b2b38;padding-bottom:8px;margin-bottom:10px;font-size:13px;font-weight:bold;color:#888">
+      <span class="g-tab" onclick="switchGiftTab('Gifts',this)" style="color:#fff;border-bottom:2px solid #ffd700;padding-bottom:4px;cursor:pointer;white-space:nowrap">Gifts</span>
+      <span class="g-tab" onclick="switchGiftTab('Customized',this)" style="cursor:pointer;white-space:nowrap">Customized</span>
+      <span class="g-tab" onclick="switchGiftTab('Lucky',this)" style="cursor:pointer;white-space:nowrap">Lucky</span>
+      <span class="g-tab" onclick="switchGiftTab('Friend',this)" style="cursor:pointer;white-space:nowrap">Friend</span>
+      <span class="g-tab" onclick="switchGiftTab('CP',this)" style="cursor:pointer;white-space:nowrap">CP</span>
+      <span class="g-tab" onclick="switchGiftTab('SVIP',this)" style="cursor:pointer;white-space:nowrap">SVIP</span>
     </div>
-    <div id="giftGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-height:180px;overflow-y:auto;margin-bottom:12px"></div>
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
-      <div style="display:flex;gap:4px">
-        <button class="gf-combo" onclick="setGiftCombo(1,this)" style="padding:6px 8px;border-radius:8px;border:1px solid #ffd700;background:#ffd700;color:#000;font-weight:bold;font-size:11px">1</button>
-        <button class="gf-combo" onclick="setGiftCombo(5,this)" style="padding:6px 8px;border-radius:8px;border:1px solid #ffd700;background:none;color:#ffd700;font-weight:bold;font-size:11px">5</button>
-        <button class="gf-combo" onclick="setGiftCombo(7,this)" style="padding:6px 8px;border-radius:8px;border:1px solid #ffd700;background:none;color:#ffd700;font-weight:bold;font-size:11px">7</button>
-        <button class="gf-combo" onclick="setGiftCombo(77,this)" style="padding:6px 8px;border-radius:8px;border:1px solid #ffd700;background:none;color:#ffd700;font-weight:bold;font-size:11px">77</button>
-        <button class="gf-combo" onclick="setGiftCombo(777,this)" style="padding:6px 8px;border-radius:8px;border:1px solid #ffd700;background:none;color:#ffd700;font-weight:bold;font-size:11px">777</button>
+
+    <div id="giftGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-height:210px;overflow-y:auto;margin-bottom:12px"></div>
+
+    <div id="comboMenu" style="display:none;position:absolute;right:82px;bottom:52px;background:#262632;border:1px solid #444;border-radius:10px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,0.6);z-index:1010;min-width:68px;text-align:center">
+      <div onclick="pickCombo(7777)" style="padding:8px 12px;color:#fff;font-weight:bold;font-size:13px;cursor:pointer;border-bottom:1px solid #353545">7777</div>
+      <div onclick="pickCombo(777)" style="padding:8px 12px;color:#fff;font-weight:bold;font-size:13px;cursor:pointer;border-bottom:1px solid #353545">777</div>
+      <div onclick="pickCombo(77)" style="padding:8px 12px;color:#fff;font-weight:bold;font-size:13px;cursor:pointer;border-bottom:1px solid #353545">77</div>
+      <div onclick="pickCombo(17)" style="padding:8px 12px;color:#fff;font-weight:bold;font-size:13px;cursor:pointer;border-bottom:1px solid #353545">17</div>
+      <div onclick="pickCombo(7)" style="padding:8px 12px;color:#fff;font-weight:bold;font-size:13px;cursor:pointer;border-bottom:1px solid #353545">7</div>
+      <div onclick="pickCombo(1)" style="padding:8px 12px;color:#ffd700;font-weight:bold;font-size:13px;cursor:pointer">1</div>
+    </div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;padding-top:6px;border-top:1px solid #2b2b38">
+      <div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:bold">
+        <span id="giftWalletCoins" style="color:#ffd700">🟡 0</span>
+        <span onclick="alert('Recharge option coming soon!')" style="color:#ffd700;cursor:pointer;font-size:12px">Recharge ›</span>
       </div>
-      <button onclick="sendGift()" style="padding:8px 18px;border:none;border-radius:10px;background:#ffd700;color:#000;font-weight:bold;font-size:13px">Send</button>
+      <div style="display:flex;align-items:center;background:#262632;border:1px solid #ffd700;border-radius:20px;overflow:hidden">
+        <button onclick="toggleComboMenu()" style="background:none;border:none;color:#fff;font-weight:bold;font-size:13px;padding:7px 12px;cursor:pointer;display:flex;align-items:center;gap:6px">
+          <span id="comboNum">1</span> <span style="font-size:10px">▲</span>
+        </button>
+        <button onclick="sendGift()" style="background:#ffe047;border:none;color:#111;font-weight:bold;font-size:13px;padding:7px 18px;cursor:pointer">Send</button>
+      </div>
     </div>
   </div>
+</div>
+
 </div>
 
 <div id="giftAnimLayer" style="display:none;position:fixed;inset:0;pointer-events:none;z-index:2000;align-items:center;justify-content:center;flex-direction:column">
@@ -642,11 +658,26 @@ function selectGiftItem(i) {
   renderGiftGrid();
 }
 
-function setGiftCombo(num, btn) {
+function toggleComboMenu() {
+  const m = $('comboMenu');
+  if (m) m.style.display = (m.style.display === 'block') ? 'none' : 'block';
+}
+
+function pickCombo(num) {
   selectedGiftCombo = num;
-  document.querySelectorAll('.gf-combo').forEach(b => { b.style.background = 'none'; b.style.color = '#ffd700'; });
-  btn.style.background = '#ffd700';
-  btn.style.color = '#000';
+  if ($('comboNum')) $('comboNum').innerText = num;
+  if ($('comboMenu')) $('comboMenu').style.display = 'none';
+}
+
+function switchGiftTab(tabName, el) {
+  document.querySelectorAll('.g-tab').forEach(t => {
+    t.style.color = '#888';
+    t.style.borderBottom = 'none';
+  });
+  el.style.color = '#fff';
+  el.style.borderBottom = '2px solid #ffd700';
+  el.style.paddingBottom = '4px';
+  renderGiftGrid();
 }
 
 function sendGift() {
