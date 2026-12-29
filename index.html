@@ -180,9 +180,9 @@
 .sg-item em{position:absolute;left:50%;top:-8px;transform:translateX(-50%);font-style:normal;font-size:11px;font-weight:800;background:#d4af37;color:#021f17;border-radius:10px;padding:0 6px}
 .sg-item em:empty{display:none}
 .sg-item.lit{background:radial-gradient(#fffbe0,#d4af37);box-shadow:0 0 22px 6px #f3d97c;transform:translate(-50%,-50%) scale(1.14)}
-.sg-chips{display:flex;justify-content:space-around;margin:10px 0;border:2px solid var(--gold);border-radius:18px;padding:8px;background:#021f17}
-.sg-chips button{width:52px;height:52px;border-radius:50%;border:5px dashed #fff9;font-weight:900;color:#fff;background:#12875a}
-.sg-chips button:nth-child(2){background:#1586c9}.sg-chips button:nth-child(3){background:#d6457f}.sg-chips button:nth-child(4){background:#d9661f}
+.sg-chips{display:flex;gap:10px;overflow-x:auto;margin:10px 0;border:2px solid var(--gold);border-radius:18px;padding:8px;background:#021f17}
+.sg-chips button{flex:none;font-size:13px;width:52px;height:52px;border-radius:50%;border:5px dashed #fff9;font-weight:900;color:#fff;background:#12875a}
+.sg-chips button:nth-child(2){background:#1586c9}.sg-chips button:nth-child(3){background:#d6457f}.sg-chips button:nth-child(4){background:#d9661f}.sg-chips button:nth-child(5){background:#c62839}.sg-chips button:nth-child(6){background:#7b3fc4}.sg-chips button:nth-child(7){background:#a87c14}
 .sg-chips button.sel{box-shadow:0 0 0 3px #f3d97c,0 0 16px #f3d97c;transform:scale(1.08)}
 .sg-info{display:flex;gap:8px;font-size:12px;color:var(--mut)}
 .sg-info div{flex:1;background:#021f17;border:1px solid var(--bd);border-radius:12px;padding:6px}.sg-info b{display:block;font-size:17px;color:var(--gl)}
@@ -737,9 +737,10 @@ function spinFruitGame() {
   }, 110);
 }
 // === SKY FOOD WHEEL (sirf free points, app coins se koi lena-dena nahi) ===
+const sgShort=n=>n>=100000?(n/100000)+'L':n>=1000?(n/1000)+'K':String(n);
 const sgFood=[['🍅',5],['🥬',5],['🌽',5],['🥕',5],['🌭',10],['🍢',15],['🍗',25],['🥩',45]];
-const sgChipList=[10,100,500,1000];
-let sg={won:0,day:'',history:[]}, sgBets={}, sgChip=10, sgLeft=20, sgTimer=null, sgSpinning=false, sgRun=0;
+const sgChipList=[1000,10000,50000,100000,500000,1000000,2000000];
+let sg={won:0,day:'',history:[]}, sgBets={}, sgChip=1000, sgLeft=20, sgTimer=null, sgSpinning=false, sgRun=0;
 function sgSave(){try{localStorage.setItem('skychat_wheel',JSON.stringify(sg))}catch(e){}}
 function sgLoad(){
   try{const d=localStorage.getItem('skychat_wheel');if(d)sg=JSON.parse(d)}catch(e){}
@@ -749,12 +750,12 @@ function sgLoad(){
 function sgDraw(active=-1){
   document.querySelectorAll('.sg-item').forEach((el,i)=>{
     el.classList.toggle('lit',i===active);
-    el.querySelector('em').textContent=sgBets[i]?sgBets[i]:'';
+    el.querySelector('em').textContent=sgBets[i]?sgShort(sgBets[i]):'';
   });
   $('sgWallet').innerText=userData.coins.toLocaleString();
   $('sgWon').innerText=sg.won.toLocaleString();
   $('sgRes').innerHTML=sg.history.map(i=>'<i>'+sgFood[i][0]+'</i>').join('');
-  $('sgChips').innerHTML=sgChipList.map(c=>`<button class="${c===sgChip?'sel':''}" onclick="sgChip=${c};sgDraw()">${c>=1000?c/1000+'K':c}</button>`).join('');
+  $('sgChips').innerHTML=sgChipList.map(c=>`<button class="${c===sgChip?'sel':''}" onclick="sgChip=${c};sgDraw()">${sgShort(c)}</button>`).join('');
 }
 function sgBuild(){
   if(document.querySelector('.sg-item'))return;
@@ -771,16 +772,29 @@ function sgBuild(){
 // halki melody, phone khud bajata hai (koi audio file nahi)
 let sgAudio=null, sgMusic=null, sgNote=0, sgMuted=false;
 try{sgMuted=localStorage.getItem('skychat_mute')==='1'}catch(e){}
-const sgTune=[523,659,784,659,880,784,659,587,523,587,659,784,659,587,523,0];
-function sgBeep(){
-  const f=sgTune[sgNote++%sgTune.length];
-  if(!f||!sgAudio||document.hidden)return;
+// 4 step = 1 second: har second par dhol, beech mein ghunghru, upar melody
+const sgTune=[659,0,784,880, 988,0,880,784, 659,784,880,0, 784,659,587,0,
+              659,0,784,880, 1175,0,988,880, 784,880,988,784, 659,0,0,0];
+const sgBass=[165,196,147,196];
+function sgSound(f,type,vol,len,slide){
   const o=sgAudio.createOscillator(), v=sgAudio.createGain(), t=sgAudio.currentTime;
-  o.type='sine';o.frequency.value=f;
+  o.type=type;o.frequency.setValueAtTime(f,t);
+  if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+len);
   v.gain.setValueAtTime(0.0001,t);
-  v.gain.exponentialRampToValueAtTime(0.05,t+0.03);
-  v.gain.exponentialRampToValueAtTime(0.0001,t+0.45);
-  o.connect(v);v.connect(sgAudio.destination);o.start(t);o.stop(t+0.5);
+  v.gain.exponentialRampToValueAtTime(vol,t+0.01);
+  v.gain.exponentialRampToValueAtTime(0.0001,t+len);
+  o.connect(v);v.connect(sgAudio.destination);o.start(t);o.stop(t+len+0.05);
+}
+function sgBeep(){
+  if(!sgAudio||document.hidden)return;
+  const n=sgNote++, step=n%4, f=sgTune[n%sgTune.length];
+  if(step===0){
+    sgSound(150,'sine',0.11,0.18,50);
+    sgSound(sgBass[Math.floor(n/8)%4],'triangle',0.04,0.45);
+    if(!sgSpinning&&sgLeft<=5)sgSound(1568,'square',0.02,0.08);
+  }
+  if(step===2)sgSound(3200,'square',0.008,0.04);
+  if(f)sgSound(f,'triangle',0.045,0.32);
 }
 function sgStopMusic(){clearInterval(sgMusic);sgMusic=null;}
 function sgPlayMusic(){
@@ -790,7 +804,7 @@ function sgPlayMusic(){
   if(sgMuted||!AC)return;
   if(!sgAudio)sgAudio=new AC();
   sgAudio.resume();
-  sgMusic=setInterval(sgBeep,320);
+  sgNote=0;sgMusic=setInterval(sgBeep,250);
 }
 function sgToggleMusic(){
   sgMuted=!sgMuted;
@@ -799,10 +813,10 @@ function sgToggleMusic(){
 }
 // points kam hote hi muft mein bhar do
 function sgMoney(n){userData.coins+=n;saveUserData();updateUI();}
-function sgRefill(){if(userData.coins<1000)sgMoney(10000);}
+function sgRefill(){if(userData.coins<1000)sgMoney(10000000);}
 function sgBet(i){
   if(sgSpinning)return;
-  if(userData.coins<sgChip){sgMoney(10000);$('sgPhase').innerText='Muft coins mile';}
+  if(userData.coins<sgChip){sgMoney(10000000);$('sgPhase').innerText='Muft coins mile';}
   sgMoney(-sgChip);sgBets[i]=(sgBets[i]||0)+sgChip;sgDraw();
 }
 function sgRound(){
@@ -811,6 +825,7 @@ function sgRound(){
   sgRefill();
   $('sgPop').style.display='none';
   $('sgPhase').innerText='Food chuno';$('sgTime').innerText='20s';sgDraw();
+  if(sgMusic)sgPlayMusic();
   sgTimer=setInterval(()=>{
     sgLeft--;$('sgTime').innerText=sgLeft+'s';
     if(sgLeft<=0){clearInterval(sgTimer);sgSpin();}
@@ -841,7 +856,7 @@ function sgResult(win){
   $('sgPop').style.display='block';
   setTimeout(()=>{if(run===sgRun)sgRound();},3500);
 }
-function sgHelp(){alert('Pehle chip chuno, phir food dabao. 20 second baad wheel rukta hai. Sahi food par daav × number coins milte hain. Ye sirf manoranjan ke liye hai, coins ki koi ₹ keemat nahi. Coins 1000 se kam hote hi 10,000 muft milte hain.');}
+function sgHelp(){alert('Pehle chip chuno, phir food dabao. 20 second baad wheel rukta hai. Sahi food par daav × number coins milte hain. Ye sirf manoranjan ke liye hai, coins ki koi ₹ keemat nahi. Coins kam padte hi 1 crore muft milte hain.');}
 function openWheelGame() {
   $('wheelModal').style.display = 'flex';
   sgLoad(); sgBuild(); sgRun++; sgRound(); sgPlayMusic();
