@@ -1276,38 +1276,39 @@ function renderSeats(){
   if (!activeRoomId) return;
   const k = 'seat' + n;
   const ex = currentSeats[k];
-  const myUserId = (typeof userData !== 'undefined' && userData.id) ? String(userData.id) : String(localStorage.getItem('userId') || '');
+  const myUserId = String((typeof userData !== 'undefined' && (userData.uid || userData.id)) || localStorage.getItem('skychat_uid6') || '');
 
-  // Check karein ki click karne wala Owner ya Admin hai ya nahi
-  const role = await checkUserRole(activeRoomId, myUserId);
+  // Check karein ki click karne wala Owner ya Admin hai ya nahi (sabhi rooms ke liye)
+  const isOwner = (activeRoomOwner && String(activeRoomOwner) === myUserId) || (String(activeRoomId) === myUserId);
+  const role = isOwner ? "owner" : await checkUserRole(activeRoomId, myUserId);
 
   if (role === "owner" || role === "admin") {
-    // Owner ya Admin hai to Admin Menu kholein
-    const targetUserId = ex ? (ex.id || ex.userId || null) : null;
+    const targetUserId = ex ? (ex.uid || ex.id || ex.userId || null) : null;
     openAdminMenu(activeRoomId, n - 1, targetUserId);
     return;
   }
 
   // Normal User ke liye: agar seat pehle se kisi aur se bhari hai to rokein
-  if (ex && String(ex.id || ex.userId) !== myUserId) {
+  if (ex && String(ex.uid || ex.id || ex.userId) !== myUserId) {
     alert("Yeh seat pehle se bhari hui hai!");
     return;
   }
 
   if (typeof db !== 'undefined' && db) {
-    // Single-seat rule: agar user pehle se kisi doosri seat par baitha hai to usse khali karein
+    // Single-seat rule: purani seat khali karein
     for (let i = 1; i <= 10; i++) {
       const oldKey = 'seat' + i;
       const oldSeat = currentSeats[oldKey];
-      if (oldSeat && String(oldSeat.id || oldSeat.userId) === myUserId) {
+      if (oldSeat && String(oldSeat.uid || oldSeat.id || oldSeat.userId) === myUserId) {
         await db.ref(`rooms/${activeRoomId}/seats/${oldKey}`).remove();
       }
     }
 
-    // Agar user apni hi seat par click kar raha tha to utar jayega, warna nayi seat par baithega
-    if (!ex || String(ex.id || ex.userId) !== myUserId) {
+    // Nayi seat par baithein ya apni seat se utrein
+    if (!ex || String(ex.uid || ex.id || ex.userId) !== myUserId) {
       db.ref(`rooms/${activeRoomId}/seats/${k}`).set({
         id: myUserId,
+        uid: myUserId,
         name: (typeof userData !== 'undefined' && (userData.name || userData.displayName)) ? (userData.name || userData.displayName) : 'User',
         photo: (typeof userData !== 'undefined' && userData.photo) ? userData.photo : ''
       });
