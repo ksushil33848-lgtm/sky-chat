@@ -263,7 +263,7 @@
 </div>
 
 <div class="mbg" id="checkinModal"><div class="mbox"><h3>📅 Weekly Check-in</h3><div class="cg" id="checkinGrid"></div><button class="sb" style="width:100%;padding:11px" onclick="claimDaily()">Claim Reward</button><button class="btn btn-o" style="margin:10px auto 0;padding:9px" onclick="closeModal('checkinModal')">Close</button></div></div>
-<div class="mbg" id="walletModal"><div class="mbox"><h3>🪙 Recharge Coins</h3><div class="ri"><span>🪙 10,000</span><button class="sb" onclick="addCoins(10000)">₹99</button></div><div class="ri"><span>🪙 50,000</span><button class="sb" onclick="addCoins(50000)">₹399</button></div><div class="ri"><span>🪙 1,00,000</span><button class="sb" onclick="addCoins(100000)">₹699</button></div><button class="btn btn-o" style="margin:12px auto 0;padding:9px" onclick="closeModal('walletModal')">Close</button></div></div>
+<div class="mbg" id="walletModal"><div class="mbox"><h3>🪙 Free Coins</h3><div class="ri"><span>🪙 10,000</span><button class="sb" onclick="addCoins(10000)">FREE</button></div><div class="ri"><span>🪙 50,000</span><button class="sb" onclick="addCoins(50000)">FREE</button></div><div class="ri"><span>🪙 1,00,000</span><button class="sb" onclick="addCoins(100000)">FREE</button></div><button class="btn btn-o" style="margin:12px auto 0;padding:9px" onclick="closeModal('walletModal')">Close</button></div></div>
 
 <nav>
   <div class="sel" onclick="switchTab('pageHome',0)"><b>🏠</b>Home</div>
@@ -422,10 +422,10 @@
 <div id="wheelModal">
   <div class="sg-box">
     <div class="sg-top"><button class="rr-round sg-b" onclick="closeWheelGame()" aria-label="Band karo">✕</button><button class="rr-round sg-b" onclick="sgHelp()" aria-label="Help">?</button><button class="rr-round sg-b" id="sgMusicBtn" onclick="sgToggleMusic()" aria-label="Music">🔊</button><b>SKY FOOD WHEEL</b></div>
-    <div class="sg-free">Free game • Points kharide, beche ya coins mein badle nahi ja sakte</div>
+    <div class="sg-free">Sirf manoranjan • Coins muft hain, inki koi ₹ keemat nahi</div>
     <div class="sg-wheel" id="sgWheel"><div class="sg-center"><div style="font-size:46px">👨‍🍳</div><div id="sgPhase">Food chuno</div><b id="sgTime">20s</b></div></div>
     <div class="sg-chips" id="sgChips"></div>
-    <div class="sg-info"><div>Bache points<b id="sgWallet">0</b></div><div>Aaj jeete<b id="sgWon">0</b></div></div>
+    <div class="sg-info"><div>Wallet coins<b id="sgWallet">0</b></div><div>Aaj jeete<b id="sgWon">0</b></div></div>
     <div class="sg-res">Result: <span id="sgRes"></span></div>
     <div class="sg-pop" id="sgPop"></div>
   </div>
@@ -739,19 +739,19 @@ function spinFruitGame() {
 // === SKY FOOD WHEEL (sirf free points, app coins se koi lena-dena nahi) ===
 const sgFood=[['🍅',5],['🥬',5],['🌽',5],['🥕',5],['🌭',10],['🍢',15],['🍗',25],['🥩',45]];
 const sgChipList=[10,100,500,1000];
-let sg={points:10000,won:0,day:'',history:[]}, sgBets={}, sgChip=10, sgLeft=20, sgTimer=null, sgSpinning=false, sgRun=0;
+let sg={won:0,day:'',history:[]}, sgBets={}, sgChip=10, sgLeft=20, sgTimer=null, sgSpinning=false, sgRun=0;
 function sgSave(){try{localStorage.setItem('skychat_wheel',JSON.stringify(sg))}catch(e){}}
 function sgLoad(){
   try{const d=localStorage.getItem('skychat_wheel');if(d)sg=JSON.parse(d)}catch(e){}
   const today=new Date().toDateString();
-  if(sg.day!==today){sg.day=today;sg.won=0;sg.points=Math.max(sg.points,10000);sgSave();}
+  if(sg.day!==today){sg.day=today;sg.won=0;sgSave();}
 }
 function sgDraw(active=-1){
   document.querySelectorAll('.sg-item').forEach((el,i)=>{
     el.classList.toggle('lit',i===active);
     el.querySelector('em').textContent=sgBets[i]?sgBets[i]:'';
   });
-  $('sgWallet').innerText=sg.points.toLocaleString();
+  $('sgWallet').innerText=userData.coins.toLocaleString();
   $('sgWon').innerText=sg.won.toLocaleString();
   $('sgRes').innerHTML=sg.history.map(i=>'<i>'+sgFood[i][0]+'</i>').join('');
   $('sgChips').innerHTML=sgChipList.map(c=>`<button class="${c===sgChip?'sel':''}" onclick="sgChip=${c};sgDraw()">${c>=1000?c/1000+'K':c}</button>`).join('');
@@ -798,11 +798,12 @@ function sgToggleMusic(){
   sgPlayMusic();
 }
 // points kam hote hi muft mein bhar do
-function sgRefill(){if(sg.points<1000){sg.points=10000;sgSave();}}
+function sgMoney(n){userData.coins+=n;saveUserData();updateUI();}
+function sgRefill(){if(userData.coins<1000)sgMoney(10000);}
 function sgBet(i){
   if(sgSpinning)return;
-  if(sg.points<sgChip){sg.points+=10000;$('sgPhase').innerText='Muft points mile';}
-  sg.points-=sgChip;sgBets[i]=(sgBets[i]||0)+sgChip;sgDraw();
+  if(userData.coins<sgChip){sgMoney(10000);$('sgPhase').innerText='Muft coins mile';}
+  sgMoney(-sgChip);sgBets[i]=(sgBets[i]||0)+sgChip;sgDraw();
 }
 function sgRound(){
   clearInterval(sgTimer);
@@ -833,21 +834,22 @@ function sgSpin(){
 }
 function sgResult(win){
   const run=sgRun, bet=Object.values(sgBets).reduce((a,b)=>a+b,0), prize=(sgBets[win]||0)*sgFood[win][1];
-  sg.points+=prize;sg.won+=prize;
+  if(prize)sgMoney(prize);sg.won+=prize;
   sg.history=[win,...sg.history].slice(0,7);
   sgBets={};sgSave();sgDraw(win);
   $('sgPop').innerHTML=`<div>${sgFood[win][0]}</div><b>${prize?'Aap jeete +'+prize.toLocaleString():bet?'Is baar nahi mila':'Aapne is round mein hissa nahi liya'}</b><p>Aapka daav: ${bet.toLocaleString()}</p>`;
   $('sgPop').style.display='block';
   setTimeout(()=>{if(run===sgRun)sgRound();},3500);
 }
-function sgHelp(){alert('Pehle chip chuno, phir food dabao. 20 second baad wheel rukta hai. Sahi food par daav × number points milte hain. Ye sirf free khel hai, points ki koi keemat nahi. Points kam hote hi muft mein bhar jate hain.');}
+function sgHelp(){alert('Pehle chip chuno, phir food dabao. 20 second baad wheel rukta hai. Sahi food par daav × number coins milte hain. Ye sirf manoranjan ke liye hai, coins ki koi ₹ keemat nahi. Coins 1000 se kam hote hi 10,000 muft milte hain.');}
 function openWheelGame() {
   $('wheelModal').style.display = 'flex';
   sgLoad(); sgBuild(); sgRun++; sgRound(); sgPlayMusic();
 }
 function closeWheelGame() {
   // adhoore round ke points wapas
-  sg.points+=Object.values(sgBets).reduce((a,b)=>a+b,0);
+  const back=Object.values(sgBets).reduce((a,b)=>a+b,0);
+  if(back)sgMoney(back);
   sgBets={};sgRun++;clearInterval(sgTimer);sgSave();sgStopMusic();
   $('wheelModal').style.display = 'none';
 }
