@@ -2405,6 +2405,71 @@ async function adminKickUser(duration) {
     </div>
   </div>
 </div>
+<style>
+.admin-modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 6, 20, 0.72);
+  backdrop-filter: blur(4px);
+  z-index: 99999;
+  align-items: flex-end;
+  justify-content: center;
+}
+.admin-modal-overlay.show { display: flex; }
+.admin-sheet {
+  width: 100%;
+  max-width: 440px;
+  background: linear-gradient(180deg, #24133d 0%, #150a26 100%);
+  border-top: 1px solid rgba(185, 130, 255, 0.35);
+  border-radius: 22px 22px 0 0;
+  padding: 18px 16px 24px;
+  color: #fff;
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.55);
+}
+.admin-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.admin-sheet-title { font-size: 16px; font-weight: 700; color: #f3e8ff; }
+.admin-close-btn {
+  background: rgba(255, 255, 255, 0.12);
+  border: none;
+  color: #fff;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 16px;
+  cursor: pointer;
+}
+.admin-actions-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.admin-btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 12px 10px; border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.admin-btn.lock { background: rgba(139, 92, 246, 0.28); border-color: rgba(167, 139, 250, 0.5); }
+.admin-btn.mute { background: rgba(245, 158, 11, 0.24); border-color: rgba(251, 191, 36, 0.45); }
+.admin-btn.open { background: rgba(16, 185, 129, 0.24); border-color: rgba(52, 211, 153, 0.45); }
+.admin-btn.invite { background: rgba(59, 130, 246, 0.24); border-color: rgba(96, 165, 250, 0.45); }
+.admin-btn.kick { background: rgba(239, 68, 68, 0.28); border-color: rgba(248, 113, 113, 0.55); grid-column: span 2; }
+.kick-options {
+  display: none; margin-top: 12px; padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  grid-template-columns: repeat(3, 1fr); gap: 8px;
+}
+.kick-options.show { display: grid; }
+.kick-time-btn {
+  padding: 9px 6px; border-radius: 10px;
+  border: 1px solid rgba(248, 113, 113, 0.45);
+  background: rgba(239, 68, 68, 0.2);
+  color: #fecaca; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+</style>
 
 </body>
 </html>
