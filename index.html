@@ -2221,13 +2221,14 @@ async function checkUserRole(roomId, userId) {
     const roomData = snap.val();
 
     if (!roomData) return "user";
-
-    // Owner check
-    if (roomData.ownerId === userId) {
-      currentRoomRole = "owner";
-      return "owner";
-    }
-
+    
+      // Owner check (Sabhi rooms ke liye dynamic)
+  const ownerId = roomData.ownerId || roomData.owner || roomData.creatorId || roomData.hostId || activeRoomOwner || "";
+  if (String(ownerId) === String(userId) || String(roomId) === String(userId)) {
+    currentRoomRole = "owner";
+    return "owner";
+  }
+    
     // Admin check
     if (roomData.admins && roomData.admins[userId] === true) {
       currentRoomRole = "admin";
@@ -2261,9 +2262,9 @@ let activeAdminRoomId = null;
 
 // Admin control menu kholne ke liye
 async function openAdminMenu(roomId, seatIndex, targetUserId) {
-  const myUserId = (typeof currentUser !== 'undefined' && currentUser.uid) ? currentUser.uid : localStorage.getItem('userId');
-  const role = await checkUserRole(roomId, myUserId);
-
+    const myUserId = String((typeof userData !== 'undefined' && (userData.uid || userData.id)) || (typeof currentUser !== 'undefined' && currentUser.uid) || localStorage.getItem('skychat_uid6') || '');
+  const role = (currentRoomRole === "owner" || currentRoomRole === "admin") ? currentRoomRole : await checkUserRole(roomId, myUserId);
+  
   if (role === "user") {
     alert("Sirf Room Owner ya Admin ye controls use kar sakte hain!");
     return;
