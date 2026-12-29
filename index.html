@@ -2167,7 +2167,202 @@ window.openFamily = function() {
 window.joinRoom = function(id) {
   if (typeof openRoom === 'function') openRoom('Live Room', id);
 };
+// Step 1: Room Role &amp; Permission Check
+let currentRoomRole = "user"; // "owner" | "admin" | "user"
+
+// 1. Firebase se user ka role check karein
+async function checkUserRole(roomId, userId) {
+  try {
+    const snap = await db.ref("rooms/" + roomId).once("value");
+    const roomData = snap.val();
+
+    if (!roomData) return "user";
+
+    // Owner check
+    if (roomData.ownerId === userId) {
+      currentRoomRole = "owner";
+      return "owner";
+    }
+
+    // Admin check
+    if (roomData.admins && roomData.admins[userId] === true) {
+      currentRoomRole = "admin";
+      return "admin";
+    }
+
+    currentRoomRole = "user";
+    return "user";
+  } catch (err) {
+    console.error("Role check error:", err);
+    currentRoomRole = "user";
+    return "user";
+  }
+}
+
+// 2. Permission helper (Owner vs Admin)
+function canPerformAction(role, action) {
+  const permissions = {
+    owner: ["lock_seat", "mute_seat", "open_seat", "invite_user", "kick_user", "manage_admins"],
+    admin: ["lock_seat", "mute_seat", "open_seat", "invite_user", "kick_user"],
+    user: []
+  };
+
+  return (permissions[role] || []).includes(action);
+}
+
+// ===== Step 2 & 3: Seat Controls & Time-Based Kick Logic =====
+let selectedSeatIndex = null;
+let selectedTargetUserId = null;
+let activeAdminRoomId = null;
+
+// Admin control menu kholne ke liye
+async function openAdminMenu(roomId, seatIndex, targetUserId) {
+  const myUserId = (typeof currentUser !== 'undefined' && currentUser.uid) ? currentUser.uid : localStorage.getItem('userId');
+  const role = await checkUserRole(roomId, myUserId);
+
+  if (role === "user") {
+    alert("Sirf Room Owner ya Admin ye controls use kar sakte hain!");
+    return;
+  }
+
+  activeAdminRoomId = roomId;
+  selectedSeatIndex = seatIndex;
+  selectedTargetUserId = targetUserId || null;
+
+  const titleEl = document.getElementById("adminSheetTitle");
+  if (titleEl) {
+    titleEl.textContent = `Seat #${seatIndex + 1} Controls (${role.toUpperCase()})`;
+  }
+
+  document.getElementById("kickOptions").classList.remove("show");
+  document.getElementById("adminModalOverlay").classList.add("show");
+}
+
+// Menu band karne ke liye
+function closeAdminMenu() {
+  document.getElementById("adminModalOverlay").classList.remove("show");
+  document.getElementById("kickOptions").classList.remove("show");
+}
+
+// Kick time options (1 Hour, 1 Week, Permanent) dikhane/chhupane ke liye
+function toggleKickOptions() {
+  if (!canPerformAction(currentRoomRole, "kick_user")) {
+    alert("Aapko kick karne ki permission nahi hai!");
+    return;
+  }
+  document.getElementById("kickOptions").classList.toggle("show");
+}
+
+// Seat Lock, Open, Mute, aur Invite ka main function
+async function adminSeatAction(action) {
+  if (!canPerformAction(currentRoomRole, action)) {
+    alert("Aapko is action ki permission nahi hai!");
+    return;
+  }
+
+  if (!activeAdminRoomId || selectedSeatIndex === null) return;
+  const seatRef = db.ref(`rooms/${activeAdminRoomId}/seats/${selectedSeatIndex}`);
+
+  try {
+    if (action === "lock_seat") {
+      await seatRef.update({ locked: true, status: "locked" });
+      alert(`Seat #${selectedSeatIndex + 1} lock ho gayi.`);
+    } else if (action === "open_seat") {
+      await seatRef.update({ locked: false, muted: false, status: "open" });
+      alert(`Seat #${selectedSeatIndex + 1} open ho gayi.`);
+    } else if (action === "mute_seat") {
+      await seatRef.update({ muted: true });
+      alert(`Seat #${selectedSeatIndex + 1} mute ho gayi.`);
+    } else if (action === "invite_user") {
+      const inviteUid = selectedTargetUserId || prompt("Jis user ko invite karna hai uska User ID daalein:");
+      if (!inviteUid) return;
+      await db.ref(`rooms/${activeAdminRoomId}/invites/${inviteUid}`).set({
+        seatIndex: selectedSeatIndex,
+        invitedBy: currentRoomRole,
+        time: Date.now()
+      });
+      alert(`User (${inviteUid}) ko Seat #${selectedSeatIndex + 1} par invite bhej diya gaya!`);
+    }
+    closeAdminMenu();
+  } catch (err) {
+    console.error("Seat action error:", err);
+    alert("Action fail ho gaya, console check karein.");
+  }
+}
+
+// Time-based Kick Function (1h, 1w, perm)
+async function adminKickUser(duration) {
+  if (!canPerformAction(currentRoomRole, "kick_user")) {
+    alert("Aapko kick karne ki permission nahi hai!");
+    return;
+  }
+
+  const targetUid = selectedTargetUserId || prompt("Kick karne ke liye User ID daalein:");
+  if (!targetUid || !activeAdminRoomId) return;
+
+  let expiresAt = null;
+  let label = "Permanent";
+
+  if (duration === "1h") {
+    expiresAt = Date.now() + 60 * 60 * 1000;
+    label = "1 Hour";
+  } else if (duration === "1w") {
+    expiresAt = Date.now() + 7 * 24 * 60 * 60 * 1000;
+    label = "1 Week";
+  } else if (duration === "perm") {
+    expiresAt = "permanent";
+    label = "Permanent";
+  }
+
+  try {
+    await db.ref(`rooms/${activeAdminRoomId}/kicked/${targetUid}`).set({
+      reason: "Kicked by " + currentRoomRole,
+      duration: label,
+      expiresAt: expiresAt,
+      kickedAt: Date.now()
+    });
+
+    // Agar user seat par tha to seat khali kar dein
+    if (selectedSeatIndex !== null) {
+      await db.ref(`rooms/${activeAdminRoomId}/seats/${selectedSeatIndex}`).update({
+        userId: null,
+        occupied: false
+      });
+    }
+
+    alert(`User ko ${label} ke liye room se kick kar diya gaya!`);
+    closeAdminMenu();
+  } catch (err) {
+    console.error("Kick error:", err);
+    alert("User kick karne me error aaya.");
+  }
+}
 
 </script>
+  <!-- ===== Admin & Owner Seat Control Menu HTML ===== -->
+<div id="adminModalOverlay" class="admin-modal-overlay" onclick="if(event.target === this) closeAdminMenu()">
+  <div class="admin-sheet">
+    <div class="admin-sheet-header">
+      <div class="admin-sheet-title" id="adminSheetTitle">Seat Controls</div>
+      <button class="admin-close-btn" onclick="closeAdminMenu()">×</button>
+    </div>
+
+    <div class="admin-actions-grid">
+      <button class="admin-btn lock" onclick="adminSeatAction('lock_seat')">🔒 Lock Seat</button>
+      <button class="admin-btn open" onclick="adminSeatAction('open_seat')">🔓 Open Seat</button>
+      <button class="admin-btn mute" onclick="adminSeatAction('mute_seat')">🔇 Mute Seat</button>
+      <button class="admin-btn invite" onclick="adminSeatAction('invite_user')">📩 Invite User</button>
+      <button class="admin-btn kick" onclick="toggleKickOptions()">🚫 Kick User</button>
+    </div>
+
+    <!-- Time-based Kick Options -->
+    <div id="kickOptions" class="kick-options">
+      <button class="kick-time-btn" onclick="adminKickUser('1h')">1 Hour</button>
+      <button class="kick-time-btn" onclick="adminKickUser('1w')">1 Week</button>
+      <button class="kick-time-btn" onclick="adminKickUser('perm')">Permanent</button>
+    </div>
+  </div>
+</div>
+
 </body>
 </html>
