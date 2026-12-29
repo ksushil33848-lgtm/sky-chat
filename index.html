@@ -860,19 +860,112 @@
 
 <div id="pageMessages" class="page"><header><div class="logo">💬 Messages</div></header><div class="card" style="text-align:center"><h2 style="color:var(--gl)">Message Center</h2><p style="color:var(--mut);font-size:13px">Private chat jald judega.</p></div></div>
 
-<div id="pageMe" class="page">
-  <div class="ph"><div class="pa" id="meAvatar">👤</div><div><h2 id="meName" style="margin:0;color:var(--gl)">SKY User</h2><p id="meId" style="margin:2px 0;font-size:12px;color:var(--mut)">ID: 100001</p><span class="lv" id="meLevel">LV.1</span></div></div>
-  <div class="card wb"><div><div style="font-size:12px;color:var(--mut)">My Coins</div><div class="wc" id="meCoins">🪙 1,000</div></div><button class="sb" onclick="openWallet()">+ Recharge</button></div>
-  <div class="mg">
-    <div class="mi" onclick="openCheckin()"><span>📅</span>Check-in</div>
-    <div class="mi" onclick="alert('SVIP jald judega!')"><span>👑</span>SVIP</div>
-    <div class="mi" onclick="alert('Items jald judega!')"><span>🎒</span>Items</div>
-    <div class="mi" onclick="alert('Couple jald judega!')"><span>💞</span>Couple</div>
-    <div class="mi" onclick="alert('Family jald judega!')"><span>🏰</span>Family</div>
-    <div class="mi" onclick="alert('Medals jald judega!')"><span>🏅</span>Medals</div>
+<div id="pageMe" class="page me-screen">
+  <!-- Top Header Bar -->
+  <div class="me-topbar">
+    <div class="me-username" id="meName">USER NAME</div>
+    <div class="me-top-actions">
+      <div class="me-userid" onclick="alert('ID copy ho gaya!')">ID <span id="meId">000000</span></div>
+      <button class="me-settings-btn" onclick="alert('Settings jald judega!')">⚙️</button>
+    </div>
   </div>
-  <div class="card" style="text-align:center"><button class="btn btn-o" style="margin:0 auto" onclick="logoutUser()">Log Out</button></div>
+
+  <!-- Purple Gradient Profile Banner -->
+  <div class="me-banner">
+    <div class="me-profile-top">
+      <div class="me-avatar-wrapper">
+        <div class="me-avatar" id="meAvatar" style="display:flex;align-items:center;justify-content:center;font-size:34px;background:#2a114d;">👤</div>
+        <span class="me-level-badge">Lv.1</span>
+      </div>
+      <div class="me-profile-info">
+        <div class="me-title">SKY CHAT Member</div>
+        <button class="me-edit-btn" onclick="alert('Edit Profile jald judega!')">Edit Profile ›</button>
+        <div class="me-progress-track">
+          <div class="me-progress-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="me-stats-row">
+      <div class="me-stat-item" onclick="alert('Followers jald judega!')">
+        <span class="me-stat-value">0</span>
+        <span class="me-stat-label">Followers</span>
+      </div>
+      <div class="me-stat-item" onclick="alert('Following jald judega!')">
+        <span class="me-stat-value">0</span>
+        <span class="me-stat-label">Following</span>
+      </div>
+      <div class="me-stat-item" onclick="alert('Visitors jald judega!')">
+        <span class="me-stat-value">0</span>
+        <span class="me-stat-label">Visitors</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- White Menu Cards List -->
+  <div class="me-menu-list">
+    <div class="me-menu-item" onclick="openCheckin()">
+      <div class="me-menu-left">
+        <span class="me-menu-icon">📅</span>
+        <span class="me-menu-label">Daily Check-in</span>
+      </div>
+      <div class="me-menu-right"><span class="me-arrow">›</span></div>
+    </div>
+
+    <div class="me-menu-item" onclick="document.getElementById('walletModal').style.display='flex'">
+      <div class="me-menu-left">
+        <span class="me-menu-icon">🪙</span>
+        <span class="me-menu-label">Wallet / My Coins</span>
+      </div>
+      <div class="me-menu-right"><span class="me-arrow">›</span></div>
+    </div>
+
+    <div class="me-menu-item" onclick="alert('SVIP jald judega!')">
+      <div class="me-menu-left">
+        <span class="me-menu-icon">👑</span>
+        <span class="me-menu-label">SVIP</span>
+      </div>
+      <div class="me-menu-right">
+        <button class="me-svip-btn" type="button">SVIP</button>
+        <span class="me-arrow">›</span>
+      </div>
+    </div>
+
+    <div class="me-menu-item" onclick="alert('Items jald judega!')">
+      <div class="me-menu-left">
+        <span class="me-menu-icon">🎒</span>
+        <span class="me-menu-label">My Items</span>
+      </div>
+      <div class="me-menu-right"><span class="me-arrow">›</span></div>
+    </div>
+
+    <div class="me-menu-item" onclick="alert('Couple jald judega!')">
+      <div class="me-menu-left">
+        <span class="me-menu-icon">💕</span>
+        <span class="me-menu-label">Couple</span>
+      </div>
+      <div class="me-menu-right"><span class="me-arrow">›</span></div>
+    </div>
+
+    <div class="me-menu-item" onclick="alert('Family jald judega!')">
+      <div class="me-menu-left">
+        <span class="me-menu-icon">🏰</span>
+        <span class="me-menu-label">Family</span>
+      </div>
+      <div class="me-menu-right"><span class="me-arrow">›</span></div>
+    </div>
+
+    <div class="me-menu-item" onclick="alert('Medals jald judega!')">
+      <div class="me-menu-left">
+        <span class="me-menu-icon">🏅</span>
+        <span class="me-menu-label">Medals & Badges</span>
+      </div>
+      <div class="me-menu-right"><span class="me-arrow">›</span></div>
+    </div>
+  </div>
 </div>
+
 
 <div class="mbg" id="checkinModal"><div class="mbox"><h3>📅 Weekly Check-in</h3><div class="cg" id="checkinGrid"></div><button class="sb" style="width:100%;padding:11px" onclick="claimDaily()">Claim Reward</button><button class="btn btn-o" style="margin:10px auto 0;padding:9px" onclick="closeModal('checkinModal')">Close</button></div></div>
 <div class="mbg" id="walletModal"><div class="mbox"><h3>🪙 Free Coins</h3><div class="ri"><span>🪙 10,000</span><button class="sb" onclick="addCoins(10000)">FREE</button></div><div class="ri"><span>🪙 50,000</span><button class="sb" onclick="addCoins(50000)">FREE</button></div><div class="ri"><span>🪙 10,00,00,00,000</span><button class="sb" onclick="addCoins(10000000000)">FREE</button></div><button class="btn btn-o" style="margin:12px auto 0;padding:9px" onclick="closeModal('walletModal')">Close</button></div></div>
