@@ -190,6 +190,282 @@
 .sg-pop{display:none;position:absolute;left:0;right:0;bottom:0;padding:24px 16px 34px;border-radius:30px 30px 0 0;border-top:2px solid var(--gold);background:linear-gradient(#147a5b,#031a12);animation:rrUp .35s}
 .sg-pop div{font-size:70px;animation:rrFloat 1.2s ease-in-out infinite}.sg-pop b{font-size:20px;color:var(--gl)}
 /* ===== SKY ROOM END ===== */
+/* ===== NEW HOME UI THEME ===== */
+.new-home-screen {
+  background: radial-gradient(circle at top, #1f0a4d 0%, #0b031d 70%);
+  color: #fff;
+  min-height: 100vh;
+  padding: 12px 12px 95px;
+  font-family: 'Segoe UI', sans-serif;
+  box-sizing: border-box;
+}
+
+/* Top Header */
+.nh-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.nh-icon-btn {
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 22px;
+  cursor: pointer;
+  padding: 6px;
+}
+.nh-tabs {
+  display: flex;
+  gap: 10px;
+  flex: 1;
+  justify-content: center;
+}
+.nh-tab {
+  flex: 1;
+  max-width: 145px;
+  padding: 9px 12px;
+  border-radius: 25px;
+  border: 1px solid rgba(180, 120, 255, 0.35);
+  background: rgba(25, 10, 55, 0.7);
+  color: #e0d4ff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: 0.25s;
+}
+.nh-tab.active {
+  background: linear-gradient(90deg, #9d00ff, #c837ff);
+  color: #fff;
+  border-color: #e29dff;
+  box-shadow: 0 0 14px rgba(185, 55, 255, 0.75);
+}
+
+/* Hero Banner */
+.nh-banner {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  padding: 22px 16px;
+  margin-bottom: 14px;
+  background: linear-gradient(135deg, #2b0f6b 0%, #5e1785 50%, #ff8c69 100%);
+  border: 1px solid rgba(200, 130, 255, 0.4);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  text-align: left;
+  /* Agar apni banner image lagani ho toh niche wali line uncomment karein: */
+  /* background: url('YOUR_BANNER_IMAGE_URL') center/cover no-repeat; */
+}
+.nh-banner h2 {
+  margin: 0;
+  font-size: 20px;
+  font-style: italic;
+  color: #fff;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+}
+.nh-banner .nh-year {
+  font-size: 42px;
+  font-weight: 900;
+  background: linear-gradient(180deg, #fff5b8, #ffb700);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  line-height: 1.05;
+  margin: 2px 0 8px;
+}
+.nh-banner .nh-sub {
+  display: inline-block;
+  background: rgba(88, 12, 138, 0.85);
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-style: italic;
+  border: 1px solid rgba(255,255,255,0.25);
+}
+
+/* 3 Category Cards */
+.nh-cats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.nh-cat-card {
+  border-radius: 18px;
+  padding: 12px 6px;
+  text-align: center;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+}
+.nh-cat-ranking { background: linear-gradient(180deg, #9c6a3c, #5c3118); border-color: #d99b52; }
+.nh-cat-media   { background: linear-gradient(180deg, #4f46a5, #1e1660); border-color: #7c73e6; }
+.nh-cat-family  { background: linear-gradient(180deg, #b8298c, #5e0d4d); border-color: #f065c8; }
+.nh-cat-icon { font-size: 28px; display: block; margin-bottom: 4px; }
+.nh-cat-title { font-size: 12px; font-weight: 600; color: #fff; }
+
+/* 2x2 Room Grid */
+.nh-room-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+.nh-room-card {
+  position: relative;
+  height: 195px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: linear-gradient(160deg, #270e5c, #0f0726);
+  border: 1.5px solid rgba(168, 85, 247, 0.55);
+  box-shadow: 0 0 12px rgba(139, 92, 246, 0.25);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 10px;
+  background-size: cover;
+  background-position: center;
+}
+.nh-badge {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 15px;
+  font-size: 11px;
+  font-weight: 600;
+  background: linear-gradient(90deg, #8b2cf5, #b833ff);
+  color: #fff;
+}
+.nh-badge.live { background: rgba(0, 0, 0, 0.55); border: 1px solid rgba(255,255,255,0.2); }
+.nh-room-info {
+  text-align: center;
+  margin: auto 0 6px;
+}
+.nh-room-title {
+  font-size: 17px;
+  font-weight: 800;
+  color: #ffe600;
+  text-shadow: 0 2px 6px rgba(0,0,0,0.8);
+}
+.nh-room-sub {
+  font-size: 11px;
+  color: #e9d5ff;
+  font-style: italic;
+}
+.nh-room-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(10, 4, 28, 0.65);
+  backdrop-filter: blur(4px);
+  padding: 5px 6px;
+  border-radius: 14px;
+}
+.nh-online { font-size: 10px; color: #ddd; }
+.nh-join-btn {
+  background: linear-gradient(90deg, #9d00ff, #c026d3);
+  border: none;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+/* Bottom Navigation Bar */
+.nh-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 70px;
+  background: rgba(20, 7, 46, 0.96);
+  border-top: 1px solid rgba(180, 100, 255, 0.45);
+  border-radius: 26px 26px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  z-index: 999;
+  box-shadow: 0 -4px 20px rgba(130, 40, 255, 0.25);
+}
+.nh-nav-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #c4b5fd;
+  font-size: 11px;
+  cursor: pointer;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  transition: 0.25s;
+}
+.nh-nav-item span.nh-ico { font-size: 22px; margin-bottom: 2px; }
+.nh-nav-item.active {
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.5), rgba(88, 28, 135, 0.9));
+  border: 2px solid #d8b4fe;
+  color: #fff;
+  box-shadow: 0 0 18px rgba(192, 38, 211, 0.85);
+}
+.nh-msg-badge {
+  position: absolute;
+  top: 4px;
+  right: 8px;
+  background: #ff1e42;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 10px;
+}
+
+/* Search ID Popup Modal */
+.nh-search-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  z-index: 9999;
+  align-items: center;
+  justify-content: center;
+}
+.nh-search-box {
+  width: 86%;
+  max-width: 340px;
+  background: #1a0938;
+  border: 1.5px solid #a855f7;
+  border-radius: 20px;
+  padding: 18px;
+  color: #fff;
+}
+.nh-search-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.nh-search-row input {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid #6b21a8;
+  background: #0d0420;
+  color: #fff;
+  outline: none;
+}
+.nh-search-row button {
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(90deg, #9d00ff, #c837ff);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 </style>
 </head>
 <body>
@@ -203,32 +479,126 @@
   <div style="font-size:11px;color:var(--mut);margin-top:14px">Powered by Firebase • Safe Login</div>
 </div>
 
-<div id="pageHome" class="page show">
-  <header>
-    <div class="top">
-      <div class="logo">💎 SKY CHAT</div>
-      <div class="acts">
-        <button class="ib" onclick="openMyRoom()">+</button> 
-        
-        <button class="ib" onclick="openCheckin()">📅</button>
+<div id="home-screen" class="new-home-screen">
+  <!-- Top Bar -->
+  <div class="nh-topbar">
+    <button class="nh-icon-btn" onclick="openSidebar()">☰</button>
+    <div class="nh-tabs">
+      <button class="nh-tab active" onclick="switchHomeTab('popular', this)">👥 Popular</button>
+      <button class="nh-tab" onclick="switchHomeTab('following', this)">👤 Following</button>
+    </div>
+    <button class="nh-icon-btn" onclick="openSearchModal()">🔍</button>
+  </div>
+
+  <!-- New Year Banner -->
+  <div class="nh-banner">
+    <h2>Happy New Year</h2>
+    <div class="nh-year">2027</div>
+    <div class="nh-sub">New Year... New Friends...</div>
+  </div>
+
+  <!-- 3 Quick Category Cards -->
+  <div class="nh-cats">
+    <div class="nh-cat-card nh-cat-ranking" onclick="openRanking()">
+      <span class="nh-cat-icon">🏆</span>
+      <span class="nh-cat-title">Ranking ›</span>
+    </div>
+    <div class="nh-cat-card nh-cat-media" onclick="openVideoMusic()">
+      <span class="nh-cat-icon">🎬</span>
+      <span class="nh-cat-title">Video/Music ›</span>
+    </div>
+    <div class="nh-cat-card nh-cat-family" onclick="openFamily()">
+      <span class="nh-cat-icon">🏠</span>
+      <span class="nh-cat-title">Family ›</span>
+    </div>
+  </div>
+
+  <!-- 2x2 Room Grid -->
+  <div id="room-list" class="nh-room-grid">
+    <div class="nh-room-card">
+      <span class="nh-badge">🔥 Trending</span>
+      <div class="nh-room-info">
+        <div class="nh-room-title">Music Room</div>
+        <div class="nh-room-sub">Feel The Music ♪</div>
+      </div>
+      <div class="nh-room-footer">
+        <span class="nh-online">12.8K Online</span>
+        <button class="nh-join-btn" onclick="joinRoom('music1')">🎙️ Join</button>
       </div>
     </div>
-    <div class="tabs"><div class="active">Popular</div><div class="inactive">Following</div></div>
-  </header>
-  <div class="banner"><h1>👑 Welcome to Sky Chat</h1><p>Voice rooms • Friends • Daily rewards</p><b>YOUR WORLD, YOUR VOICE 💎</b></div>
-  <div class="cats">
-    <div class="cat" onclick="switchTab('pageEvent',1)">Wealth<span>💎</span></div>
-    <div class="cat" onclick="switchTab('pageEvent',1)">Charm<span>🎁</span></div>
-    <div class="cat" onclick="switchTab('pageEvent',1)">Couple<span>❤️</span></div>
-  </div>
-  <div class="head"><h2>🎤 Popular Rooms</h2><span>Tap to Join ›</span></div>
-  <div class="rooms">
-    <div class="room" onclick="openRoom('Friendship Room','888888')"><div class="cover"><div class="new">NEW</div><div class="live">🎙 12</div><div class="ci">🎉</div><div class="rname">Friendship Room</div></div><div class="owner">👤 Sky Friends</div></div>
-    <div class="room" onclick="openRoom('Music Lovers','888889')"><div class="cover"><div class="live">🎙 8</div><div class="ci">🎵</div><div class="rname">Music Lovers</div></div><div class="owner">👤 Music World</div></div>
-    <div class="room" onclick="openRoom('VIP Lounge','888891')"><div class="cover vip"><div class="new">VIP</div><div class="live">🎙 15</div><div class="ci">👑</div><div class="rname">VIP Lounge</div></div><div class="owner">👤 Royal Club</div></div>
-    <div class="room" onclick="openRoom('Party Time','888893')"><div class="cover"><div class="live">🎙 18</div><div class="ci">🥳</div><div class="rname">Party Time</div></div><div class="owner">👤 Party Club</div></div>
+
+    <div class="nh-room-card">
+      <span class="nh-badge live">🔴 Live</span>
+      <div class="nh-room-info">
+        <div class="nh-room-title" style="color:#fff;">Let's Chat 💗</div>
+      </div>
+      <div class="nh-room-footer">
+        <span class="nh-online">8.5K Online</span>
+        <button class="nh-join-btn" onclick="joinRoom('chat1')">🎙️ Join</button>
+      </div>
+    </div>
+
+    <div class="nh-room-card">
+      <span class="nh-badge">🎮 Game</span>
+      <div class="nh-room-info">
+        <div class="nh-room-title">BGMI Room</div>
+        <div class="nh-room-sub">Squad Up!</div>
+      </div>
+      <div class="nh-room-footer">
+        <span class="nh-online">7.1K Online</span>
+        <button class="nh-join-btn" onclick="joinRoom('game1')">🎙️ Join</button>
+      </div>
+    </div>
+
+    <div class="nh-room-card">
+      <span class="nh-badge">🎵 Music</span>
+      <div class="nh-room-info">
+        <div class="nh-room-title">Chill Vibes</div>
+        <div class="nh-room-sub">Feel The Music ♪</div>
+      </div>
+      <div class="nh-room-footer">
+        <span class="nh-online">5.7K Online</span>
+        <button class="nh-join-btn" onclick="joinRoom('music2')">🎙️ Join</button>
+      </div>
+    </div>
   </div>
 </div>
+
+<!-- Bottom Navigation -->
+<div class="nh-bottom-nav">
+  <div class="nh-nav-item active" onclick="selectNav(this, 'home')">
+    <span class="nh-ico">🏠</span><span>Home</span>
+  </div>
+  <div class="nh-nav-item" onclick="selectNav(this, 'family')">
+    <span class="nh-ico">👥</span><span>Family</span>
+  </div>
+  <div class="nh-nav-item" onclick="selectNav(this, 'room')">
+    <span class="nh-ico">🚪</span><span>Room</span>
+  </div>
+  <div class="nh-nav-item" onclick="selectNav(this, 'messages')">
+    <span class="nh-msg-badge">15</span>
+    <span class="nh-ico">💬</span><span>Messages</span>
+  </div>
+  <div class="nh-nav-item" onclick="selectNav(this, 'me')">
+    <span class="nh-ico">👤</span><span>Me</span>
+  </div>
+</div>
+
+<!-- Search by User ID Popup -->
+<div id="nh-search-modal" class="nh-search-modal" onclick="if(event.target===this) closeSearchModal()">
+  <div class="nh-search-box">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <strong>🔍 User ID Search</strong>
+      <span style="cursor:pointer; font-size:18px;" onclick="closeSearchModal()">✖</span>
+    </div>
+    <div class="nh-search-row">
+      <input type="number" id="search-user-id" placeholder="ID Number dalein...">
+      <button onclick="searchUserById()">Search</button>
+    </div>
+    <div id="search-result" style="margin-top:12px; font-size:13px; color:#d8b4fe;"></div>
+  </div>
+</div>
+
 
  <div id="pageEvent" class="page">
   <header>
@@ -1389,6 +1759,37 @@ const AGORA_APP_ID = 'db1a3ea41be349379429f59badfae77a';
   };
   if (window.AgoraRTC) AgoraRTC.onAutoplayFailed = () => alert('Awaaz sunne ke liye OK dabayein.');
 })();
+  /* ===== NEW HOME UI & ID SEARCH ===== */
+window.switchHomeTab = function(tab, btn) {
+  document.querySelectorAll('.nh-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+};
+
+window.openSearchModal = function() {
+  document.getElementById('nh-search-modal').style.display = 'flex';
+  document.getElementById('search-user-id').value = '';
+  document.getElementById('search-result').innerHTML = '';
+};
+
+window.closeSearchModal = function() {
+  document.getElementById('nh-search-modal').style.display = 'none';
+};
+
+window.searchUserById = function() {
+  const id = document.getElementById('search-user-id').value.trim();
+  const res = document.getElementById('search-result');
+  if (!id) {
+    res.innerHTML = '⚠️ Kripya koi ID number dalein.';
+    return;
+  }
+  res.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; background:#2b0f5e; padding:10px; border-radius:12px; margin-top:8px;">
+      <span>🆔 Room / User ID: <b>${id}</b></span>
+      <button onclick="closeSearchModal(); openRoom('Room ' + '${id}', '${id}')" style="background:#9d00ff; color:#fff; border:none; padding:6px 12px; border-radius:10px; font-weight:bold; cursor:pointer;">Join</button>
+    </div>
+  `;
+};
+
 </script>
 </body>
 </html>
