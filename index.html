@@ -1283,6 +1283,7 @@ function renderSeats(){
   const role = isOwner ? "owner" : await checkUserRole(activeRoomId, myUserId);
 
   if (role === "owner" || role === "admin") {
+      currentRoomRole = role;  
     const targetUserId = ex ? (ex.uid || ex.id || ex.userId || null) : null;
     openAdminMenu(activeRoomId, n - 1, targetUserId);
     return;
