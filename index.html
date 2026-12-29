@@ -929,7 +929,7 @@ function renderSeats(){
       : (s ? (s.name || s.displayName || (i - 1)) : (i - 1));
     const avatar = s
       ? (s.photo ? `<img src="${s.photo}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">` : (s.name || 'U').charAt(0).toUpperCase())
-      : '💺';
+      : `<svg viewBox="0 0 24 24" width="22" height="22" fill="#fff"><path d="M4 11V7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v4a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1h-2v2h-2v-2H7v2H5v-2H3a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2zm2-4v4h12V7a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/></svg>`;
     g.innerHTML += `<div class="st ${s ? 'on' : ''}" onclick="toggleSeat(${i})"><div class="av">${avatar}</div><span>${label}</span></div>`;
   }
 }
