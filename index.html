@@ -873,109 +873,281 @@
 
 <div id="me-screen" class="app-page">
   
-  <!-- Top Header Bar -->
-  <div class="me-topbar">
-    <div class="me-username" id="meName">USER NAME</div>
-    <div class="me-top-actions">
-      <div class="me-userid" onclick="alert('ID copy ho gaya!')">ID <span id="meId">000000</span></div>
-      <button class="me-settings-btn" onclick="alert('Settings jald judega!')">⚙️</button>
-    </div>
+  <!-- 1. Top White Header -->
+<header class="top-header">
+  <div class="top-user-name">USER NAME</div>
+  <div class="top-right">
+    <span>ID 000000</span>
+    <button class="icon-btn" id="copyBtn" title="Copy ID" aria-label="Copy ID">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#333333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="9" y="9" width="11" height="11" rx="2" ry="2"></rect>
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+      </svg>
+    </button>
+    <button class="icon-btn" onclick="showToast('Opening Settings')" title="Settings" aria-label="Settings">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#222222" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="4" y1="6" x2="20" y2="6"></line>
+        <circle cx="9" cy="6" r="2" fill="#fff"></circle>
+        <line x1="4" y1="12" x2="20" y2="12"></line>
+        <circle cx="15" cy="12" r="2" fill="#fff"></circle>
+        <line x1="4" y1="18" x2="20" y2="18"></line>
+        <circle cx="10" cy="18" r="2" fill="#fff"></circle>
+      </svg>
+    </button>
   </div>
+</header>
 
-  <!-- Purple Gradient Profile Banner -->
-  <div class="me-banner">
-    <div class="me-profile-top">
-      <div class="me-avatar-wrapper">
-        <div class="me-avatar" id="meAvatar" style="display:flex;align-items:center;justify-content:center;font-size:34px;background:#2a114d;">👤</div>
-        <span class="me-level-badge">Lv.1</span>
-      </div>
-      <div class="me-profile-info">
-        <div class="me-title">SKY CHAT Member</div>
-        <button class="me-edit-btn" onclick="alert('Edit Profile jald judega!')">Edit Profile ›</button>
-        <div class="me-progress-track">
-          <div class="me-progress-fill"></div>
+<!-- 2. Purple Profile Card -->
+<section class="profile-card">
+  <div class="profile-top">
+    <div class="avatar-wrap">
+      <div class="avatar-frame">
+        <div class="avatar-inner">
+          <img src="https://i.pravatar.cc/240?img=11" alt="User Profile" onerror="this.src='https://placehold.co/200x220/d8b4fe/4c1d95?text=USER'" />
         </div>
       </div>
+      <div class="level-badge">LV. 0</div>
     </div>
 
-    <!-- Stats Row -->
-    <div class="me-stats-row">
-      <div class="me-stat-item" onclick="alert('Followers jald judega!')">
-        <span class="me-stat-value">0</span>
-        <span class="me-stat-label">Followers</span>
-      </div>
-      <div class="me-stat-item" onclick="alert('Following jald judega!')">
-        <span class="me-stat-value">0</span>
-        <span class="me-stat-label">Following</span>
-      </div>
-      <div class="me-stat-item" onclick="alert('Visitors jald judega!')">
-        <span class="me-stat-value">0</span>
-        <span class="me-stat-label">Visitors</span>
+    <div class="profile-info">
+      <div class="profile-title">PROFILE</div>
+      <button class="edit-now" onclick="showToast('Edit Profile')">
+        <span>Edit now</span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#f3e8ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+        </svg>
+      </button>
+      <div class="progress-bar">
+        <div class="progress-fill"></div>
       </div>
     </div>
   </div>
 
-  <!-- White Menu Cards List -->
-  <div class="me-menu-list">
-    <div class="me-menu-item" onclick="openCheckin()">
-      <div class="me-menu-left">
-        <span class="me-menu-icon">📅</span>
-        <span class="me-menu-label">Daily Check-in</span>
+  <!-- 3 Stats Pills -->
+  <div class="stats-row">
+    <div class="stat-pill" onclick="showToast('Followers: 0')">
+      <div class="stat-value">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6d28d9" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="3.5"></circle>
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+        <span>0</span>
       </div>
-      <div class="me-menu-right"><span class="me-arrow">›</span></div>
+      <div class="stat-label">Followers</div>
     </div>
 
-    <div class="me-menu-item" onclick="document.getElementById('walletModal').style.display='flex'">
-      <div class="me-menu-left">
-        <span class="me-menu-icon">🪙</span>
-        <span class="me-menu-label">Wallet / My Coins</span>
+    <div class="stat-pill" onclick="showToast('Following: 0')">
+      <div class="stat-value">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#3b2f63" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 2l4 4-4 4"></path>
+          <path d="M3 6h18"></path>
+          <path d="M7 22l-4-4 4-4"></path>
+          <path d="M21 18H3"></path>
+        </svg>
+        <span>0</span>
       </div>
-      <div class="me-menu-right"><span class="me-arrow">›</span></div>
+      <div class="stat-label">Following</div>
     </div>
 
-    <div class="me-menu-item" onclick="alert('SVIP jald judega!')">
-      <div class="me-menu-left">
-        <span class="me-menu-icon">👑</span>
-        <span class="me-menu-label">SVIP</span>
+    <div class="stat-pill" onclick="showToast('Visitors: 0')">
+      <div class="stat-value">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#7e22ce" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="9" cy="7" r="3.5"></circle>
+          <path d="M3 20v-1a5 5 0 0 1 5-5h2"></path>
+          <path d="M13.5 17.5s1.8-3 4.2-3 4.3 3 4.3 3-1.9 3-4.3 3-4.2-3-4.2-3z"></path>
+          <circle cx="17.7" cy="17.5" r="1.2" fill="#7e22ce"></circle>
+        </svg>
+        <span>0</span>
       </div>
-      <div class="me-menu-right">
-        <button class="me-svip-btn" type="button">SVIP</button>
-        <span class="me-arrow">›</span>
-      </div>
-    </div>
-
-    <div class="me-menu-item" onclick="alert('Items jald judega!')">
-      <div class="me-menu-left">
-        <span class="me-menu-icon">🎒</span>
-        <span class="me-menu-label">My Items</span>
-      </div>
-      <div class="me-menu-right"><span class="me-arrow">›</span></div>
-    </div>
-
-    <div class="me-menu-item" onclick="alert('Couple jald judega!')">
-      <div class="me-menu-left">
-        <span class="me-menu-icon">💕</span>
-        <span class="me-menu-label">Couple</span>
-      </div>
-      <div class="me-menu-right"><span class="me-arrow">›</span></div>
-    </div>
-
-    <div class="me-menu-item" onclick="alert('Family jald judega!')">
-      <div class="me-menu-left">
-        <span class="me-menu-icon">🏰</span>
-        <span class="me-menu-label">Family</span>
-      </div>
-      <div class="me-menu-right"><span class="me-arrow">›</span></div>
-    </div>
-
-    <div class="me-menu-item" onclick="alert('Medals jald judega!')">
-      <div class="me-menu-left">
-        <span class="me-menu-icon">🏅</span>
-        <span class="me-menu-label">Medals & Badges</span>
-      </div>
-      <div class="me-menu-right"><span class="me-arrow">›</span></div>
+      <div class="stat-label">Visitors</div>
     </div>
   </div>
+</section>
+
+<!-- 3. White Menu Card -->
+<main class="menu-card">
+  <!-- Invite & Earn Coins -->
+  <div class="menu-item" onclick="showToast('Invite & Earn Coins')">
+    <div class="menu-left">
+      <div class="menu-icon">
+        <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
+          <defs>
+            <linearGradient id="invGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#c084fc"/>
+              <stop offset="100%" stop-color="#7c3aed"/>
+            </linearGradient>
+            <linearGradient id="giftGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fbbf24"/>
+              <stop offset="100%" stop-color="#d97706"/>
+            </linearGradient>
+          </defs>
+          <circle cx="13" cy="12" r="5" fill="url(#invGrad)"/>
+          <path d="M4 27c0-5 4-8 9-8s9 3 9 8" fill="url(#invGrad)"/>
+          <rect x="18" y="17" width="13" height="11" rx="2" fill="url(#giftGrad)"/>
+          <rect x="17" y="14" width="15" height="4" rx="1.5" fill="#f59e0b"/>
+          <rect x="23.2" y="14" width="2.6" height="14" fill="#ef4444"/>
+          <circle cx="23" cy="12.5" r="2" fill="#ef4444"/>
+          <circle cx="26" cy="12.5" r="2" fill="#ef4444"/>
+        </svg>
+      </div>
+      <div class="menu-title">Invite &amp; Earn Coins</div>
+    </div>
+    <div class="menu-right">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a1a1aa" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+    </div>
+  </div>
+
+  <!-- Wallet -->
+  <div class="menu-item" onclick="showToast('Wallet: 0 Coins')">
+    <div class="menu-left">
+      <div class="menu-icon">
+        <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
+          <defs>
+            <linearGradient id="walGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#b45309"/>
+              <stop offset="100%" stop-color="#78350f"/>
+            </linearGradient>
+          </defs>
+          <rect x="7" y="6" width="20" height="10" rx="2" fill="#22c55e" transform="rotate(-6 7 6)"/>
+          <rect x="9" y="8" width="18" height="9" rx="2" fill="#4ade80" transform="rotate(-2 9 8)"/>
+          <rect x="4" y="12" width="26" height="18" rx="4" fill="url(#walGrad)"/>
+          <path d="M22 18h9v6h-9a3 3 0 0 1 0-6z" fill="#92400e" stroke="#451a03" stroke-width="1"/>
+          <circle cx="24" cy="21" r="1.5" fill="#fde047"/>
+        </svg>
+      </div>
+      <div class="menu-title">Wallet</div>
+    </div>
+    <div class="menu-right">
+      <span>0 Coins</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a1a1aa" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+    </div>
+  </div>
+
+  <!-- SVIP -->
+  <div class="menu-item" onclick="showToast('Get SVIP')">
+    <div class="menu-left">
+      <div class="menu-icon">
+        <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
+          <defs>
+            <linearGradient id="crownGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="55%" stop-color="#eab308"/>
+              <stop offset="100%" stop-color="#ca8a04"/>
+            </linearGradient>
+          </defs>
+          <path d="M5 24L3 11l8 5 7-9 7 9 8-5-2 13H5z" fill="url(#crownGrad)" stroke="#a16207" stroke-width="1.2" stroke-linejoin="round"/>
+          <rect x="5" y="24" width="26" height="4" rx="2" fill="#eab308" stroke="#a16207" stroke-width="1"/>
+          <circle cx="18" cy="18" r="2.2" fill="#ef4444"/>
+          <circle cx="11" cy="20" r="1.5" fill="#38bdf8"/>
+          <circle cx="25" cy="20" r="1.5" fill="#38bdf8"/>
+        </svg>
+      </div>
+      <div class="menu-title">SVIP</div>
+    </div>
+    <div class="menu-right">
+      <span class="svip-btn">
+        Get SVIP
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#3d2c0b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </span>
+    </div>
+  </div>
+
+  <!-- Level -->
+  <div class="menu-item" onclick="showToast('Your Level: LV. 0')">
+    <div class="menu-left">
+      <div class="menu-icon">
+        <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
+          <defs>
+            <linearGradient id="starGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="50%" stop-color="#facc15"/>
+              <stop offset="100%" stop-color="#d97706"/>
+            </linearGradient>
+          </defs>
+          <path d="M18 4l4.1 8.3 9.2 1.3-6.6 6.5 1.6 9.1L18 24.9 9.7 29.2l1.6-9.1-6.6-6.5 9.2-1.3L18 4z" fill="url(#starGrad)" stroke="#ca8a04" stroke-width="1.2" stroke-linejoin="round"/>
+          <path d="M18 7l2.5 5.2" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" opacity="0.7"/>
+        </svg>
+      </div>
+      <div class="menu-title">Level</div>
+    </div>
+    <div class="menu-right">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a1a1aa" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+    </div>
+  </div>
+
+  <!-- Store -->
+  <div class="menu-item" onclick="showToast('Browse Store Items')">
+    <div class="menu-left">
+      <div class="menu-icon">
+        <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
+          <rect x="6" y="15" width="24" height="15" rx="2" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.2"/>
+          <rect x="11" y="21" width="6" height="9" rx="1" fill="#38bdf8"/>
+          <rect x="20" y="20" width="7" height="6" rx="1" fill="#bae6fd"/>
+          <path d="M4 15l2.5-7h23l2.5 7H4z" fill="#ef4444"/>
+          <path d="M10 15l1.2-7h4.5l-.6 7H10zM21 15l-.6-7h4.5l1.2 7H21z" fill="#ffffff"/>
+          <path d="M4 15a3.5 3.5 0 0 0 7 0 3.5 3.5 0 0 0 7 0 3.5 3.5 0 0 0 7 0 3.5 3.5 0 0 0 7 0" fill="#dc2626"/>
+        </svg>
+      </div>
+      <div class="menu-title">Store</div>
+    </div>
+    <div class="menu-right">
+      <span>Browse Items</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a1a1aa" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+    </div>
+  </div>
+
+  <!-- My Items -->
+  <div class="menu-item" onclick="showToast('My Items: Bags & Frames')">
+    <div class="menu-left">
+      <div class="menu-icon">
+        <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
+          <defs>
+            <linearGradient id="bagGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#a78bfa"/>
+              <stop offset="100%" stop-color="#6d28d9"/>
+            </linearGradient>
+          </defs>
+          <path d="M13 10V7a4 4 0 0 1 8 0v3" stroke="#5b21b6" stroke-width="2.5" stroke-linecap="round"/>
+          <rect x="7" y="10" width="19" height="20" rx="6" fill="url(#bagGrad)"/>
+          <rect x="10" y="18" width="13" height="9" rx="3" fill="#c4b5fd"/>
+          <rect x="19" y="19" width="11" height="10" rx="2" fill="#f59e0b"/>
+          <rect x="23.5" y="19" width="2" height="10" fill="#ef4444"/>
+        </svg>
+      </div>
+      <div class="menu-title">My Items</div>
+    </div>
+    <div class="menu-right">
+      <span>Bags &amp; Frames</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a1a1aa" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+    </div>
+  </div>
+
+  <!-- Settings & Privacy -->
+  <div class="menu-item" onclick="showToast('Settings & Privacy')">
+    <div class="menu-left">
+      <div class="menu-icon">
+        <svg width="30" height="30" viewBox="0 0 36 36" fill="none">
+          <defs>
+            <linearGradient id="gearGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#cbd5e1"/>
+              <stop offset="100%" stop-color="#64748b"/>
+            </linearGradient>
+          </defs>
+          <path d="M15.4 4h5.2l.8 3.6a10 10 0 0 1 2.7 1.1l3.3-1.7 3.7 3.7-1.7 3.3a10 10 0 0 1 1.1 2.7l3.5.8v5.2l-3.5.8a10 10 0 0 1-1.1 2.7l1.7 3.3-3.7 3.7-3.3-1.7a10 10 0 0 1-2.7 1.1l-.8 3.5h-5.2l-.8-3.5a10 10 0 0 1-2.7-1.1l-3.3 1.7-3.7-3.7 1.7-3.3a10 10 0 0 1-1.1-2.7L2 20.6v-5.2l3.5-.8a10 10 0 0 1 1.1-2.7l-1.7-3.3 3.7-3.7 3.3 1.7a10 10 0 0 1 2.7-1.1L15.4 4z" fill="url(#gearGrad)" stroke="#475569" stroke-width="1.2"/>
+          <circle cx="18" cy="18" r="5" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <div class="menu-title">Settings &amp; Privacy</div>
+    </div>
+    <div class="menu-right">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a1a1aa" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+    </div>
+  </div>
+</main>
+
 </div>
 
 
@@ -2482,6 +2654,287 @@ async function adminKickUser(duration) {
   background: rgba(239, 68, 68, 0.2);
   color: #fecaca; font-size: 12px; font-weight: 600; cursor: pointer;
 }
+/* =========================================
+   SKY CHAT - NEW ME PAGE DESIGN
+   ========================================= */
+#me-screen {
+  background: #f8f7fb;
+  min-height: 100vh;
+  padding-bottom: 112px;
+  font-family: 'Inter', 'Roboto', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.top-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 18px 14px;
+  background: #ffffff;
+}
+
+.top-user-name {
+  font-size: 20px;
+  font-weight: 800;
+  color: #111111;
+  letter-spacing: 0.3px;
+}
+
+.top-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #444444;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.icon-btn {
+  background: transparent;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+}
+
+.profile-card {
+  margin: 12px 14px 16px;
+  padding: 18px 16px 16px;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.14) 0%, transparent 45%),
+    radial-gradient(circle at 85% 75%, rgba(216, 180, 254, 0.18) 0%, transparent 50%),
+    linear-gradient(135deg, #7e22ce 0%, #5b21b6 55%, #4c1d95 100%);
+  box-shadow: 0 10px 24px rgba(91, 33, 182, 0.28);
+  color: #ffffff;
+  position: relative;
+  overflow: hidden;
+}
+
+.profile-top {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  position: relative;
+  z-index: 1;
+}
+
+.avatar-wrap {
+  position: relative;
+  width: 96px;
+  height: 104px;
+  flex-shrink: 0;
+}
+
+.avatar-frame {
+  width: 100%;
+  height: 100%;
+  border-radius: 22px;
+  padding: 3.5px;
+  background: linear-gradient(145deg, #fde68a 0%, #d8b4fe 50%, #f59e0b 100%);
+  box-shadow: 0 0 16px rgba(253, 230, 138, 0.55), 0 0 6px rgba(216, 180, 254, 0.6);
+}
+
+.avatar-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 18.5px;
+  border: 2px solid #ffffff;
+  overflow: hidden;
+  background: #e9d5ff;
+}
+
+.avatar-inner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.level-badge {
+  position: absolute;
+  bottom: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #4b3556;
+  border: 1.5px solid #f5d08a;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 11px;
+  border-radius: 12px;
+  white-space: nowrap;
+}
+
+.profile-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.profile-title {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  margin-bottom: 6px;
+  color: #ffffff;
+}
+
+.edit-now {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #f3e8ff;
+  cursor: pointer;
+  margin-bottom: 12px;
+  background: transparent;
+  border: none;
+  padding: 2px 0;
+}
+
+.progress-bar {
+  width: 100%;
+  height: 9px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #fde047, #f59e0b);
+  border-radius: 10px;
+}
+
+.stats-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 22px;
+  position: relative;
+  z-index: 1;
+}
+
+.stat-pill {
+  flex: 1;
+  background: #f5f3fa;
+  border-radius: 26px;
+  padding: 8px 6px;
+  text-align: center;
+  color: #1f1f29;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+}
+
+.stat-value {
+  font-size: 16px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: #111118;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: #555566;
+  font-weight: 500;
+  margin-top: 2px;
+}
+
+.menu-card {
+  margin: 0 14px;
+  background: #ffffff;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 4px 18px rgba(30, 10, 60, 0.05);
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid #f0eef5;
+  cursor: pointer;
+}
+
+.menu-item:last-child {
+  border-bottom: none;
+}
+
+.menu-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.menu-icon {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.menu-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #18181b;
+}
+
+.menu-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #666677;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.svip-btn {
+  background: linear-gradient(180deg, #fae098 0%, #e6be6a 50%, #d4a64c 100%);
+  color: #3d2c0b;
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 7px 14px;
+  border-radius: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  box-shadow: 0 3px 10px rgba(212, 166, 76, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  border: 1px solid #d9ae55;
+}
+
+.toast {
+  position: fixed;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-20px);
+  background: rgba(24, 24, 27, 0.92);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.22s ease;
+  z-index: 200;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
 </style>
 <script>
   
