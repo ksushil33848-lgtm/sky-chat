@@ -1058,6 +1058,9 @@ window.onerror = (msg) => alert('Error: ' + msg);
       return;
     }
     gbCoins -= gbSelectedChip;
+        userData.coins = gbCoins;
+    updateUI();
+    saveUserData();
     gbBets[index] += gbSelectedChip;
     document.getElementById('gb-msg').innerText = `${gbItems[index].icon} par ${gbSelectedChip} coins lagaye!`;
     updateGbUI();
@@ -1121,8 +1124,11 @@ window.onerror = (msg) => alert('Error: ' + msg);
     const winAmt = gbBets[winIdx] * winner.mult;
     document.getElementById('gb-status').innerText = winner.icon + ' Won!';
 
-    if (winAmt > 0) {
+    if (winAmt > 0) { 
       gbCoins += winAmt;
+          userData.coins = gbCoins;
+    updateUI();
+    saveUserData();
       document.getElementById('gb-msg').innerText = `🎉 Jeet gaye! +${winAmt} coins (${winner.icon} ${winner.mult}x)`;
     } else {
       document.getElementById('gb-msg').innerText = `Winner: ${winner.icon} ${winner.name} (${winner.mult}x)`;
@@ -1138,6 +1144,9 @@ window.onerror = (msg) => alert('Error: ' + msg);
   }
 
   window.openGreedyGame = function() {
+   gbCoins = userData.coins;
+    
+    updateGbUI(); 
     document.getElementById('greedy-modal').style.display = 'flex';
     if (!gbInterval && !gbSpinning) startGbRound();
   };
