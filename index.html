@@ -2367,13 +2367,11 @@ async function adminKickUser(duration) {
       kickedAt: Date.now()
     });
 
-    // Agar user seat par tha to seat khali kar dein
-    if (selectedSeatIndex !== null) {
-      await db.ref(`rooms/${activeAdminRoomId}/seats/${selectedSeatIndex}`).update({
-        userId: null,
-        occupied: false
-      });
-    }
+        if (selectedSeatIndex !== null) {
+      const seatKey = 'seat' + (selectedSeatIndex + 1);
+      await db.ref(`rooms/${activeAdminRoomId}/seats/${seatKey}`).remove();
+        }
+    
 
     alert(`User ko ${label} ke liye room se kick kar diya gaya!`);
     closeAdminMenu();
