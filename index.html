@@ -1276,7 +1276,7 @@ function renderSeats(){
   if (!activeRoomId) return;
   const k = 'seat' + n;
   const ex = currentSeats[k];
-  const myUserId = (typeof userData !== 'undefined' && userData.id) ? String(userData.id) : localStorage.getItem('userId');
+  const myUserId = (typeof userData !== 'undefined' && userData.id) ? String(userData.id) : String(localStorage.getItem('userId') || '');
 
   // Check karein ki click karne wala Owner ya Admin hai ya nahi
   const role = await checkUserRole(activeRoomId, myUserId);
@@ -1288,17 +1288,30 @@ function renderSeats(){
     return;
   }
 
-  // Normal User ke liye purana seat logic
-  if (ex) {
+  // Normal User ke liye: agar seat pehle se kisi aur se bhari hai to rokein
+  if (ex && String(ex.id || ex.userId) !== myUserId) {
     alert("Yeh seat pehle se bhari hui hai!");
     return;
   }
+
   if (typeof db !== 'undefined' && db) {
-    db.ref(`rooms/${activeRoomId}/seats/${k}`).set({
-      id: myUserId,
-      name: (typeof userData !== 'undefined' && (userData.name || userData.displayName)) ? (userData.name || userData.displayName) : 'User',
-      photo: (typeof userData !== 'undefined' && userData.photo) ? userData.photo : ''
-    });
+    // Single-seat rule: agar user pehle se kisi doosri seat par baitha hai to usse khali karein
+    for (let i = 1; i <= 10; i++) {
+      const oldKey = 'seat' + i;
+      const oldSeat = currentSeats[oldKey];
+      if (oldSeat && String(oldSeat.id || oldSeat.userId) === myUserId) {
+        await db.ref(`rooms/${activeRoomId}/seats/${oldKey}`).remove();
+      }
+    }
+
+    // Agar user apni hi seat par click kar raha tha to utar jayega, warna nayi seat par baithega
+    if (!ex || String(ex.id || ex.userId) !== myUserId) {
+      db.ref(`rooms/${activeRoomId}/seats/${k}`).set({
+        id: myUserId,
+        name: (typeof userData !== 'undefined' && (userData.name || userData.displayName)) ? (userData.name || userData.displayName) : 'User',
+        photo: (typeof userData !== 'undefined' && userData.photo) ? userData.photo : ''
+      });
+    }
   }
 }
 
