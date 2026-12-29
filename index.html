@@ -1789,6 +1789,38 @@ window.searchUserById = function() {
     </div>
   `;
 };
+window.selectNav = function(el, page) {
+  document.querySelectorAll('.nh-nav-item').forEach(i => i.classList.remove('active'));
+  if (el) el.classList.add('active');
+  if (page === 'home' && typeof switchTab === 'function') switchTab('pageHome', 0);
+  else if (page === 'family' && typeof switchTab === 'function') switchTab('pageEvent', 1);
+  else if (page === 'room' && typeof openMyRoom === 'function') openMyRoom();
+  else if (page === 'messages' && typeof switchTab === 'function') {
+    if (document.getElementById('pageMsg')) switchTab('pageMsg', 2);
+    else if (document.getElementById('pageChat')) switchTab('pageChat', 2);
+    else alert('Messages jald hi aayenge!');
+  }
+  else if (page === 'me' && typeof switchTab === 'function') {
+    if (document.getElementById('pageMe')) switchTab('pageMe', 3);
+    else if (document.getElementById('pageProfile')) switchTab('pageProfile', 3);
+  }
+};
+
+window.openSidebar = function() {
+  if (typeof openCheckin === 'function') openCheckin();
+};
+window.openRanking = function() {
+  if (typeof switchTab === 'function') switchTab('pageEvent', 1);
+};
+window.openVideoMusic = function() {
+  if (typeof openMyRoom === 'function') openMyRoom();
+};
+window.openFamily = function() {
+  if (typeof switchTab === 'function') switchTab('pageEvent', 1);
+};
+window.joinRoom = function(id) {
+  if (typeof openRoom === 'function') openRoom('Live Room', id);
+};
 
 </script>
 </body>
