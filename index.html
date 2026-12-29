@@ -708,6 +708,16 @@
   color: #c7c7cc;
 }
   
+/* Pages ko alag-alag rakhne ke liye */
+.app-page {
+  display: none;
+  width: 100%;
+  min-height: 100vh;
+}
+.app-page.active-page {
+  display: block;
+}
+
 </style>
 </head>
 <body>
@@ -721,7 +731,8 @@
   <div style="font-size:11px;color:var(--mut);margin-top:14px">Powered by Firebase • Safe Login</div>
 </div>
 
-<div id="home-screen" class="new-home-screen">
+<div id="home-screen" class="new-home-screen app-page active-page">
+  
   <!-- Top Bar -->
   <div class="nh-topbar">
     <button class="nh-icon-btn" onclick="openSidebar()">☰</button>
@@ -860,7 +871,8 @@
 
 <div id="pageMessages" class="page"><header><div class="logo">💬 Messages</div></header><div class="card" style="text-align:center"><h2 style="color:var(--gl)">Message Center</h2><p style="color:var(--mut);font-size:13px">Private chat jald judega.</p></div></div>
 
-<div id="pageMe" class="page me-screen">
+<div id="me-screen" class="app-page">
+  
   <!-- Top Header Bar -->
   <div class="me-topbar">
     <div class="me-username" id="meName">USER NAME</div>
@@ -2471,6 +2483,40 @@ async function adminKickUser(duration) {
   color: #fecaca; font-size: 12px; font-weight: 600; cursor: pointer;
 }
 </style>
+<script>
+  
+function selectNav(btn, tabName) {
+  // 1. Bottom bar ka active button badlo
+  document.querySelectorAll('.nh-nav-item').forEach(function (el) {
+    el.classList.remove('active');
+  });
+  if (btn) {
+    btn.classList.add('active');
+  }
+
+  // 2. Saare pages ko chhupao
+  document.querySelectorAll('.app-page, .page').forEach(function (p) {
+    p.classList.remove('active-page');
+    p.style.display = 'none';
+  });
+
+  // 3. Sirf select kiya hua page dikhao
+  var pageId = 'home-screen';
+  if (tabName === 'home') pageId = 'home-screen';
+  else if (tabName === 'me') pageId = 'me-screen';
+  else if (tabName === 'event' || tabName === 'room') pageId = 'pageEvent';
+  else if (tabName === 'messages') pageId = 'pageMessages';
+
+  var target = document.getElementById(pageId);
+  if (target) {
+    target.classList.add('active-page');
+    target.style.display = 'block';
+  }
+
+  // 4. Screen ko top se kholo
+  window.scrollTo(0, 0);
+  }
+</script>
 
 </body>
 </html>
