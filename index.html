@@ -123,7 +123,50 @@
 .sk-side small{display:block;font-size:13px;font-weight:700;background:#000a;border:1px solid #d4af37;border-radius:20px;padding:1px 8px}
 /* Rocket aur game panel room ke upar dikhe */
 #rocketModal,#gameModal,#giftAnimLayer{z-index:100000!important}
-#rocketModal>div{background:linear-gradient(180deg,#0b5d45,#021f17)!important}
+#rocketModal{display:none;position:fixed;inset:0;background:#000b;align-items:flex-end;justify-content:center}
+.rr-box{width:100%;max-width:440px;max-height:96dvh;display:flex;flex-direction:column;animation:rrUp .45s cubic-bezier(.2,1.2,.4,1)}
+.rr-title{text-align:center;font:900 34px/1 Georgia,serif;letter-spacing:2px;margin-bottom:-14px;position:relative;z-index:2;
+ background:linear-gradient(100deg,#d4af37 20%,#fffbe0 40%,#d4af37 60%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+ filter:drop-shadow(0 3px 0 #04291b) drop-shadow(0 0 12px #2ee59daa);animation:rrShine 3s linear infinite}
+.rr-sheet{position:relative;overflow-y:auto;min-height:0;border-radius:28px 28px 0 0;border-top:2px solid var(--gold);padding:20px 14px 16px;text-align:center;
+ background:linear-gradient(#04241a,#0b5d45 45%,#031a12);background-size:100% 160%;animation:rrSky 7s ease-in-out infinite alternate}
+.rr-sky{position:absolute;inset:0;height:420px;pointer-events:none;overflow:hidden}
+.rr-sky i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 6px 1px #bfffe0;animation:rrTwinkle 2.4s ease-in-out infinite}
+.rr-shoot{position:absolute;top:40px;left:-90px;width:80px;height:2px;background:linear-gradient(90deg,#0000,#fff);animation:rrShoot 4.5s linear infinite}
+.rr-round{position:absolute;top:14px;z-index:3;width:38px;height:38px;border-radius:50%;background:#021f17;border:2px solid var(--gold);color:#fff;font-size:17px;font-weight:800}
+.rr-x{left:14px}.rr-q{right:14px}
+.rr-rank{position:absolute;right:14px;top:62px;z-index:3;background:none;border:0;font-size:30px;color:var(--gl);animation:rrPulse 1.6s ease-in-out infinite}
+.rr-rank small{display:block;font-size:11px;font-weight:900}
+.rr-stage{position:relative;height:290px;margin:0 -14px}
+.rr-land{position:absolute;inset:0;width:100%;height:100%}
+.rr-pad{position:absolute;left:50%;bottom:8px;width:230px;height:52px;margin-left:-115px;border-radius:50%;background:radial-gradient(#fffbe0,#2ee59d 45%,#063326 72%);border-bottom:5px solid var(--gold);animation:rrGlow 2s ease-in-out infinite}
+#rrRocket{position:absolute;left:50%;bottom:26px;width:130px;margin-left:-65px}
+.rr-ship{display:block;width:100%;animation:rrFloat 2.6s ease-in-out infinite;filter:drop-shadow(0 8px 12px #000a)}
+.rr-fire{transform-origin:60px 162px;animation:rrFlame .18s ease-in-out infinite alternate}
+#rrRocket.kick{animation:rrKick .5s}
+#rrRocket.launch{animation:rrLaunch 1.4s ease-in forwards}
+.rr-meter{position:absolute;right:30px;bottom:20px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.rr-tube{width:18px;height:150px;border-radius:12px;border:2px solid var(--gold);background:#0008;overflow:hidden;display:flex;align-items:flex-end}
+#rocketBarFill{width:100%;height:0;background:linear-gradient(#fff3c4,#d4af37,#ff7a45);transition:height .5s}
+#rocketModalPct{background:#021f17;border:1px solid var(--gold);border-radius:12px;padding:2px 8px;font-size:13px;font-weight:800;color:var(--gl)}
+.rr-lv{position:relative;font:italic 900 36px Georgia,serif;color:var(--gl);text-shadow:0 3px 0 #5c4300}
+.rr-prog{position:relative;font-size:15px;font-weight:700;margin:2px 0 10px}.rr-prog b{color:var(--gl);font-size:19px}
+.rr-boost{position:relative;width:100%;padding:13px;border:0;border-radius:30px;font-size:15px;font-weight:800;color:#021f17;background:linear-gradient(90deg,#d4af37,#fff0a8,#d4af37);background-size:200% 100%;animation:rrShine 2.5s linear infinite}
+.rr-rewards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px;border:2px solid var(--gold);border-radius:20px;padding:12px 10px 10px;background:#021f17cc}
+.rr-rewards h4{grid-column:1/-1;margin:0;color:var(--gl);letter-spacing:3px}
+.rr-item{border-radius:14px;background:linear-gradient(#147a5b,#063326);border:1px solid var(--bd);padding:8px 4px;font-size:12px;font-weight:700}
+.rr-item i{display:block;font-style:normal;font-size:32px;margin-bottom:4px}.rr-item small{display:block;color:var(--mut);font-weight:400}
+@keyframes rrUp{from{transform:translateY(100%)}}
+@keyframes rrShine{to{background-position:-250% 0}}
+@keyframes rrSky{to{background-position:0 100%}}
+@keyframes rrTwinkle{50%{opacity:.15;transform:scale(.5)}}
+@keyframes rrShoot{0%{transform:translate(0,0) rotate(18deg);opacity:1}30%,100%{transform:translate(560px,180px) rotate(18deg);opacity:0}}
+@keyframes rrPulse{50%{transform:scale(1.15)}}
+@keyframes rrGlow{50%{box-shadow:0 0 35px 8px #2ee59d88}}
+@keyframes rrFloat{50%{transform:translateY(-12px)}}
+@keyframes rrFlame{to{transform:scaleY(1.45)}}
+@keyframes rrKick{25%{transform:translate(-4px,-18px)}50%{transform:translate(4px,-24px)}75%{transform:translate(-3px,-10px)}}
+@keyframes rrLaunch{15%{transform:translate(-4px,4px)}30%{transform:translate(4px,0)}100%{transform:translateY(-520px)}}
 /* ===== SKY ROOM END ===== */
 </style>
 </head>
@@ -292,23 +335,40 @@
 
 </div>
 <div id="miniRoom" onclick="restoreRoom()" style="display:none;position:fixed;bottom:78px;right:14px;background:linear-gradient(145deg,#0b5d45,#042b20);border:2px solid var(--gold);color:var(--gl);padding:10px 14px;border-radius:30px;font-size:12px;font-weight:bold;z-index:999;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,0.5)">🎤 <span id="miniRoomTitle">Room</span></div>
-<div id="rocketModal" onclick="if(event.target===this)closeRocketPanel()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(4px);z-index:1000;align-items:flex-end;justify-content:center">
-  <div style="width:100%;max-width:440px;background:linear-gradient(180deg,#1a1230 0%,#0b0818 100%);border-top:2px solid #ffd700;border-radius:24px 24px 0 0;padding:18px 16px 24px;color:#fff;box-shadow:0 -10px 30px rgba(255,215,0,0.2)">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-      <b style="font-size:17px;color:#ffd700;letter-spacing:0.5px">🚀 Room Rocket</b>
-      <button onclick="closeRocketPanel()" style="background:rgba(255,255,255,0.1);border:none;color:#fff;width:30px;height:30px;border-radius:50%;font-size:16px;cursor:pointer">✕</button>
-    </div>
-    <div style="text-align:center;background:rgba(255,215,0,0.08);border:1px solid rgba(255,215,0,0.3);border-radius:16px;padding:16px;margin-bottom:14px">
-      <div style="font-size:48px;filter:drop-shadow(0 0 14px rgba(255,100,150,0.8))">🚀</div>
-      <div style="font-size:13px;color:#ddd;margin:6px 0">Gifts bhej kar Rocket fuel bharo aur <b>Mega Lucky Coins</b> jeeto!</div>
-      <div style="width:100%;height:14px;background:rgba(255,255,255,0.12);border-radius:10px;overflow:hidden;margin-top:10px;border:1px solid rgba(255,215,0,0.4)">
-        <div id="rocketBarFill" style="width:0%;height:100%;background:linear-gradient(90deg,#ff416c,#ffd700);border-radius:10px;transition:width 0.4s ease"></div>
+<div id="rocketModal" onclick="if(event.target===this)closeRocketPanel()">
+  <div class="rr-box">
+    <div class="rr-title">ROCKET<br>REWARD</div>
+    <div class="rr-sheet">
+      <div class="rr-sky"><i style="left:43%;top:21%;animation-delay:1.2s"></i><i style="left:8%;top:11%;animation-delay:2.5s"></i><i style="left:14%;top:48%;animation-delay:1.7s"></i><i style="left:66%;top:29%;animation-delay:0.1s"></i><i style="left:57%;top:55%;animation-delay:0.2s"></i><i style="left:13%;top:56%;animation-delay:0.2s"></i><i style="left:74%;top:17%;animation-delay:2.8s"></i><i style="left:82%;top:9%;animation-delay:1.7s"></i><i style="left:52%;top:8%;animation-delay:2.9s"></i><i style="left:7%;top:19%;animation-delay:0.9s"></i><i style="left:20%;top:17%;animation-delay:1.7s"></i><i style="left:73%;top:25%;animation-delay:0.3s"></i><i style="left:75%;top:26%;animation-delay:1.1s"></i><i style="left:72%;top:10%;animation-delay:1.7s"></i><i style="left:81%;top:28%;animation-delay:1.5s"></i><i style="left:70%;top:56%;animation-delay:2.3s"></i><i style="left:61%;top:60%;animation-delay:1.1s"></i><i style="left:33%;top:25%;animation-delay:2.1s"></i><i style="left:33%;top:12%;animation-delay:1.7s"></i><i style="left:69%;top:65%;animation-delay:2.6s"></i><i style="left:95%;top:59%;animation-delay:0.9s"></i><i style="left:11%;top:17%;animation-delay:1.5s"></i><i style="left:23%;top:45%;animation-delay:0.5s"></i><i style="left:64%;top:55%;animation-delay:0.1s"></i><i style="left:87%;top:11%;animation-delay:2.3s"></i><i style="left:75%;top:42%;animation-delay:1.0s"></i><i style="left:46%;top:65%;animation-delay:1.7s"></i><i style="left:60%;top:10%;animation-delay:2.5s"></i><i style="left:36%;top:62%;animation-delay:2.1s"></i><i style="left:10%;top:9%;animation-delay:2.2s"></i><i style="left:41%;top:59%;animation-delay:0.9s"></i><i style="left:51%;top:46%;animation-delay:0.1s"></i><i style="left:61%;top:47%;animation-delay:0.5s"></i><i style="left:16%;top:65%;animation-delay:0.2s"></i><i style="left:38%;top:18%;animation-delay:2.2s"></i><i style="left:52%;top:52%;animation-delay:2.8s"></i><i style="left:65%;top:12%;animation-delay:0.5s"></i><i style="left:53%;top:37%;animation-delay:2.7s"></i><b class="rr-shoot"></b></div>
+      <button class="rr-round rr-x" onclick="closeRocketPanel()" aria-label="Band karo">✕</button>
+      <button class="rr-round rr-q" aria-label="Help" onclick="alert('Har boost 100 coins ka hai aur fuel 10% badhta hai. 100% hone par rocket launch hota hai aur 500 coins milte hain.')">?</button>
+      <button class="rr-rank" onclick="closeRocketPanel();closeRoom();switchTab('pageEvent',1)">⭐<small>RANK</small></button>
+      <div class="rr-stage"><svg class="rr-land" viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><radialGradient id="rrMoon" cx=".4" cy=".35" r=".7"><stop stop-color="#fff"/><stop offset="1" stop-color="#8fd9bb"/></radialGradient></defs>
+<circle cx="200" cy="150" r="118" fill="url(#rrMoon)" opacity=".85"/>
+<path d="M0 90 45 130 80 115 140 200 0 230ZM400 80 360 125 325 108 260 200 400 230Z" fill="#06301f"/>
+<path d="M0 170 60 150 130 215 200 195 280 220 345 145 400 165V260H0Z" fill="#021a12"/>
+<g fill="#2ee59d" opacity=".85"><path d="M18 260 8 205 24 188 38 208 32 260ZM48 260 40 228 52 216 62 232 58 260ZM378 260 366 200 384 182 396 206 390 260ZM345 260 338 232 350 220 358 236 355 260Z"/></g></svg><div class="rr-pad"></div><div id="rrRocket"><svg class="rr-ship" viewBox="0 0 120 200" aria-hidden="true">
+<defs><linearGradient id="rrBody" x1="0" x2="1"><stop stop-color="#8d1247"/><stop offset=".35" stop-color="#ffb3d1"/><stop offset=".65" stop-color="#e83e82"/><stop offset="1" stop-color="#6d0b35"/></linearGradient>
+<linearGradient id="rrGold" x1="0" x2="1"><stop stop-color="#8a5600"/><stop offset=".4" stop-color="#fff0a8"/><stop offset="1" stop-color="#a87000"/></linearGradient></defs>
+<g class="rr-fire"><path d="M46 162q14 8 28 0-2 22-14 36-12-14-14-36Z" fill="#ffa41c"/><path d="M52 164q8 5 16 0-1 13-8 22-7-9-8-22Z" fill="#fff7a8"/></g>
+<path d="M36 112 14 140v18l26-14ZM84 112l22 28v18l-26-14Z" fill="url(#rrBody)"/>
+<rect x="8" y="124" width="18" height="44" rx="9" fill="url(#rrBody)"/><rect x="94" y="124" width="18" height="44" rx="9" fill="url(#rrBody)"/>
+<path d="M60 8C90 36 95 90 82 148H38C25 90 30 36 60 8Z" fill="url(#rrBody)"/>
+<path d="M60 8q15 14 21 34L60 54 39 42q6-20 21-34Z" fill="#fff" opacity=".35"/>
+<circle cx="60" cy="78" r="19" fill="url(#rrGold)"/><circle cx="60" cy="78" r="13" fill="#0b4f8f"/><ellipse cx="55" cy="72" rx="5" ry="4" fill="#cdefff"/>
+<rect x="42" y="146" width="36" height="16" rx="5" fill="url(#rrGold)"/></svg></div>
+        <div class="rr-meter"><div class="rr-tube"><div id="rocketBarFill"></div></div><span id="rocketModalPct">0%</span></div>
       </div>
-      <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:6px;color:#ffd700;font-weight:bold">
-        <span>Fuel Level</span><span id="rocketModalPct">0%</span>
+      <div class="rr-lv">LV.1</div>
+      <div class="rr-prog">Current Progress 🪙 <b id="rrNow">0</b>/1000</div>
+      <button class="rr-boost" onclick="boostRocket()">🔥 Boost Rocket (100 Coins)</button>
+      <div class="rr-rewards"><h4>REWARDS</h4>
+        <div class="rr-item"><i>🪙</i>500 Coins</div>
+        <div class="rr-item"><i>✨</i>EXP<small>Jald</small></div>
+        <div class="rr-item"><i>🖼️</i>Rocket Frame<small>Jald</small></div>
       </div>
     </div>
-    <button onclick="boostRocket()" style="width:100%;padding:12px;border:none;border-radius:14px;background:linear-gradient(90deg,#ff4b2b,#ff416c);color:#fff;font-size:15px;font-weight:bold;cursor:pointer;box-shadow:0 4px 15px rgba(255,65,108,0.45)">🔥 Boost Rocket (+10% • 100 Coins)</button>
   </div>
 </div>
 
@@ -531,19 +591,36 @@ function updateRocketUI() {
   const pct = Math.min(100, rocketLevel);
   if ($('rocketPct')) $('rocketPct').innerText = pct + '%';
   if ($('rocketModalPct')) $('rocketModalPct').innerText = pct + '%';
-  if ($('rocketBarFill')) $('rocketBarFill').style.width = pct + '%';
+  if ($('rocketBarFill')) $('rocketBarFill').style.height = pct + '%';
+  if ($('rrNow')) $('rrNow').innerText = pct * 10;
+}
+let rocketBusy = false;
+function playRocket(name) {
+  const r = $('rrRocket');
+  r.classList.remove('kick', 'launch');
+  void r.offsetWidth;
+  r.classList.add(name);
 }
 function boostRocket() {
+  if (rocketBusy) return;
   if (userData.coins < 100) return alert('Kam se kam 100 coins chahiye!');
   userData.coins -= 100;
   rocketLevel += 10;
-  if (rocketLevel >= 100) {
-    const bonus = 500;
-    userData.coins += bonus;
-    rocketLevel = 0;
-    alert('🚀 BOOM! Rocket Launch hua! Aapko ' + bonus + ' Lucky Coins mile!');
-  }
   updateRocketUI();
+  if (rocketLevel >= 100) {
+    rocketBusy = true;
+    userData.coins += 500;
+    playRocket('launch');
+    setTimeout(() => {
+      rocketLevel = 0;
+      rocketBusy = false;
+      $('rrRocket').classList.remove('launch');
+      updateRocketUI();
+      alert('🚀 BOOM! Rocket Launch hua! Aapko 500 Lucky Coins mile!');
+    }, 1500);
+  } else {
+    playRocket('kick');
+  }
   updateUI();
   saveUserData();
 }
