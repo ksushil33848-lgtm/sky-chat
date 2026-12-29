@@ -421,7 +421,7 @@
   
 <div id="wheelModal">
   <div class="sg-box">
-    <div class="sg-top"><button class="rr-round sg-b" onclick="closeWheelGame()" aria-label="Band karo">✕</button><button class="rr-round sg-b" onclick="sgHelp()" aria-label="Help">?</button><b>SKY FOOD WHEEL</b></div>
+    <div class="sg-top"><button class="rr-round sg-b" onclick="closeWheelGame()" aria-label="Band karo">✕</button><button class="rr-round sg-b" onclick="sgHelp()" aria-label="Help">?</button><button class="rr-round sg-b" id="sgMusicBtn" onclick="sgToggleMusic()" aria-label="Music">🔊</button><b>SKY FOOD WHEEL</b></div>
     <div class="sg-free">Free game • Points kharide, beche ya coins mein badle nahi ja sakte</div>
     <div class="sg-wheel" id="sgWheel"><div class="sg-center"><div style="font-size:46px">👨‍🍳</div><div id="sgPhase">Food chuno</div><b id="sgTime">20s</b></div></div>
     <div class="sg-chips" id="sgChips"></div>
@@ -768,14 +768,46 @@ function sgBuild(){
     $('sgWheel').appendChild(b);
   });
 }
+// halki melody, phone khud bajata hai (koi audio file nahi)
+let sgAudio=null, sgMusic=null, sgNote=0, sgMuted=false;
+try{sgMuted=localStorage.getItem('skychat_mute')==='1'}catch(e){}
+const sgTune=[523,659,784,659,880,784,659,587,523,587,659,784,659,587,523,0];
+function sgBeep(){
+  const f=sgTune[sgNote++%sgTune.length];
+  if(!f||!sgAudio||document.hidden)return;
+  const o=sgAudio.createOscillator(), v=sgAudio.createGain(), t=sgAudio.currentTime;
+  o.type='sine';o.frequency.value=f;
+  v.gain.setValueAtTime(0.0001,t);
+  v.gain.exponentialRampToValueAtTime(0.05,t+0.03);
+  v.gain.exponentialRampToValueAtTime(0.0001,t+0.45);
+  o.connect(v);v.connect(sgAudio.destination);o.start(t);o.stop(t+0.5);
+}
+function sgStopMusic(){clearInterval(sgMusic);sgMusic=null;}
+function sgPlayMusic(){
+  sgStopMusic();
+  $('sgMusicBtn').innerText=sgMuted?'🔇':'🔊';
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(sgMuted||!AC)return;
+  if(!sgAudio)sgAudio=new AC();
+  sgAudio.resume();
+  sgMusic=setInterval(sgBeep,320);
+}
+function sgToggleMusic(){
+  sgMuted=!sgMuted;
+  try{localStorage.setItem('skychat_mute',sgMuted?'1':'0')}catch(e){}
+  sgPlayMusic();
+}
+// points kam hote hi muft mein bhar do
+function sgRefill(){if(sg.points<1000){sg.points=10000;sgSave();}}
 function sgBet(i){
   if(sgSpinning)return;
-  if(sg.points<sgChip){$('sgPhase').innerText='Points kam hain';return;}
+  if(sg.points<sgChip){sg.points+=10000;$('sgPhase').innerText='Muft points mile';}
   sg.points-=sgChip;sgBets[i]=(sgBets[i]||0)+sgChip;sgDraw();
 }
 function sgRound(){
   clearInterval(sgTimer);
   sgBets={};sgSpinning=false;sgLeft=20;
+  sgRefill();
   $('sgPop').style.display='none';
   $('sgPhase').innerText='Food chuno';$('sgTime').innerText='20s';sgDraw();
   sgTimer=setInterval(()=>{
@@ -808,15 +840,15 @@ function sgResult(win){
   $('sgPop').style.display='block';
   setTimeout(()=>{if(run===sgRun)sgRound();},3500);
 }
-function sgHelp(){alert('Pehle chip chuno, phir food dabao. 20 second baad wheel rukta hai. Sahi food par daav × number points milte hain. Ye sirf free khel hai, points ki koi keemat nahi. Roz kam se kam 10,000 points milte hain.');}
+function sgHelp(){alert('Pehle chip chuno, phir food dabao. 20 second baad wheel rukta hai. Sahi food par daav × number points milte hain. Ye sirf free khel hai, points ki koi keemat nahi. Points kam hote hi muft mein bhar jate hain.');}
 function openWheelGame() {
   $('wheelModal').style.display = 'flex';
-  sgLoad(); sgBuild(); sgRun++; sgRound();
+  sgLoad(); sgBuild(); sgRun++; sgRound(); sgPlayMusic();
 }
 function closeWheelGame() {
   // adhoore round ke points wapas
   sg.points+=Object.values(sgBets).reduce((a,b)=>a+b,0);
-  sgBets={};sgRun++;clearInterval(sgTimer);sgSave();
+  sgBets={};sgRun++;clearInterval(sgTimer);sgSave();sgStopMusic();
   $('wheelModal').style.display = 'none';
 }
 let selectedGiftCombo = 1;
