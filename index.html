@@ -919,10 +919,18 @@ function restoreRoom(){
 }
 
 function renderSeats(){
-  const g=$('seatGrid');g.innerHTML='';
-  for(let i=1;i<=10;i++){
-    const s=currentSeats['seat'+i];
-    g.innerHTML+=`<div class="st ${s?'on':''}" onclick="toggleSeat(${i})"><div class="sa">${s?(s.photo?`<img src="${s.photo}" style="width:100%;height:100%;object-fit:cover">`:''):''}</div><span>${i===1?'Owner':(s?s.name:i-1)}</span></div>`;
+  const g = $('seatGrid');
+  g.innerHTML = '';
+  for (let i = 1; i <= 10; i++) {
+    const s = currentSeats['seat' + i];
+    const isOwner = (i === 1);
+    const label = isOwner
+      ? (s ? (s.name || s.displayName || 'Owner') : 'Owner')
+      : (s ? (s.name || s.displayName || (i - 1)) : (i - 1));
+    const avatar = s
+      ? (s.photo ? `<img src="${s.photo}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">` : (s.name || 'U').charAt(0).toUpperCase())
+      : '💺';
+    g.innerHTML += `<div class="st ${s ? 'on' : ''}" onclick="toggleSeat(${i})"><div class="av">${avatar}</div><span>${label}</span></div>`;
   }
 }
 
