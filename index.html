@@ -1152,12 +1152,15 @@
   const $=id=>document.getElementById(id);
 
   function updateUI(){
-    $('meName').innerText=userData.name;$('meId').innerText='ID: '+String(userData.uid).slice(0,8);
-    $('meLevel').innerText='LV.'+userData.level;$('meCoins').innerText='🪙 '+userData.coins.toLocaleString();
-    $('giftWalletCoins').innerText='🪙 '+userData.coins.toLocaleString();
-    if(userData.photo)$('meAvatar').innerHTML=`<img src="${userData.photo}">`;
-    renderCheckin();
-  }
+  if($('meName')) $('meName').innerText = userData.name;
+  if($('meId')) $('meId').innerText = 'ID: ' + String(userData.uid).slice(0,8);
+  if($('meLevel')) $('meLevel').innerText = 'LV. ' + userData.level;
+  if($('meCoins')) $('meCoins').innerText = userData.coins.toLocaleString() + ' Coins';
+  if($('giftWalletCoins')) $('giftWalletCoins').innerText = '🪙 ' + userData.coins.toLocaleString();
+  if(userData.photo && $('meAvatar')) $('meAvatar').innerHTML = `<img src="${userData.photo}" style="width:100%;height:100%;border-radius:20px;object-fit:cover;">`;
+  renderCheckin();
+}
+
   function saveUserData(){if(currentUser&&!currentUser.isGuest&&db)db.ref('users/'+currentUser.uid).set(userData);else try{localStorage.setItem('skychat_guest',JSON.stringify(userData))}catch(e){}}
   function googleLogin(){
     if(!auth){alert("Firebase load nahi hua! Guest button dabayein.");return;}
