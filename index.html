@@ -718,6 +718,47 @@
   display: block;
 }
 
+/* ===== SKY HOME PURPLE DESIGN ===== */
+#home-screen.new-home-screen{background:radial-gradient(circle at 18% 12%,#1d1244 0%,#090812 52%,#071229 100%);padding:18px 16px 110px;max-width:430px;margin:0 auto;font-family:Inter,'Segoe UI',sans-serif}
+#home-screen .nh-topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+#home-screen .nh-tabs{display:flex;align-items:center;gap:16px;background:none;border:0;padding:0}
+#home-screen .nh-icon-btn{background:none;border:0;color:#fff;font-size:22px;padding:0;width:auto;height:auto}
+#home-screen .nh-tab{background:none;border:0;border-radius:0;box-shadow:none;color:#94a3b8;font-size:17px;font-weight:600;padding:0 0 6px;border-bottom:3px solid transparent}
+#home-screen .nh-tab.active{background:none;box-shadow:none;color:#fff;font-size:20px;font-weight:800;border-bottom-color:#00bbf9}
+#home-screen .nh-search-pill{display:flex;align-items:center;gap:6px;padding:8px 13px;border-radius:99px;background:rgba(22,20,48,.75);border:1px solid rgba(157,78,221,.3);color:#a5f3fc;font-size:12px;font-weight:600}
+#home-screen .nh-search-pill svg{width:16px;height:16px}
+#home-screen .nh-banner{display:flex;align-items:center;justify-content:space-between;text-align:left;height:auto;min-height:0;padding:20px;margin:0 0 16px;border-radius:18px;border:1px solid rgba(192,132,252,.35);background:linear-gradient(125deg,#2e1065,#7b2cbf 46%,#3a86ff);box-shadow:0 14px 34px rgba(123,44,191,.32)}
+#home-screen .nh-banner h2{margin:8px 0 4px;font-size:18px;color:#fff;font-family:inherit;text-shadow:none}
+#home-screen .nh-banner .nh-sub{font-size:12px;color:#ede9fe;margin:0;letter-spacing:0}
+#home-screen .nh-pill{font-size:10px;font-weight:700;color:#a5f3fc;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:3px 10px}
+#home-screen .nh-banner-ico{font-size:26px;width:48px;height:48px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.15)}
+#home-screen .nh-cats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px}
+#home-screen .nh-cat-card{border-radius:16px;padding:10px 4px;text-align:center;border:1px solid rgba(255,255,255,.18)}
+#home-screen .nh-cat-w{background:linear-gradient(145deg,#1d4ed8,#0f172a)}
+#home-screen .nh-cat-c{background:linear-gradient(145deg,#6b21a8,#065f46)}
+#home-screen .nh-cat-p{background:linear-gradient(145deg,#be185d,#581c87)}
+#home-screen .nh-cat-f{background:linear-gradient(145deg,#4c1d95,#1e1b4b)}
+#home-screen .nh-cat-title{display:block;font-size:12px;font-weight:700;margin-bottom:6px}
+#home-screen .nh-cat-icon{font-size:20px;margin:0}
+#home-screen .nh-room-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#home-screen .nh-room-card{aspect-ratio:1;min-height:0;height:auto;padding:12px;border-radius:16px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid rgba(157,78,221,.3);cursor:pointer;box-sizing:border-box}
+#home-screen .r1{background:linear-gradient(160deg,#5b21b6,#1e1b4b 58%,#090812)}
+#home-screen .r2{background:linear-gradient(160deg,#1d4ed8,#0f172a 60%,#090812)}
+#home-screen .r3{background:linear-gradient(160deg,#701a75,#1e1145 58%,#090812)}
+#home-screen .r4{background:linear-gradient(160deg,#312e81,#0b1120 62%,#090812)}
+#home-screen .nh-room-top{display:flex;justify-content:space-between;align-items:center}
+#home-screen .nh-badge{position:static;font-size:9px;font-weight:700;border-radius:99px;padding:3px 8px;background:linear-gradient(90deg,#9d4edd,#3a86ff)}
+#home-screen .nh-online{font-size:10px;background:rgba(0,0,0,.45);border-radius:99px;padding:3px 8px}
+#home-screen .nh-room-title{font-size:14px;font-weight:700;color:#fff}
+#home-screen .nh-room-sub{font-size:10px;color:#ddd6fe}
+.nh-bottom-nav{left:14px;right:14px;bottom:14px;max-width:402px;margin:0 auto;height:66px;padding:0 8px;border-radius:99px;border:1px solid rgba(255,255,255,.22);background:linear-gradient(96deg,rgba(46,16,101,.95),rgba(123,44,191,.92) 48%,rgba(58,134,255,.92));box-shadow:0 14px 36px rgba(9,8,18,.9),0 0 26px rgba(123,44,191,.45)}
+.nh-bottom-nav .nh-nav-item{color:rgba(255,255,255,.7);font-size:10px;font-weight:600;padding:6px 9px;border-radius:99px;border:1px solid transparent}
+.nh-bottom-nav .nh-nav-item.active{color:#fff;background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.55)}
+.nh-bottom-nav .nh-nav-item span.nh-ico{font-size:0;line-height:0}
+.nh-bottom-nav .nh-ico svg{width:21px;height:21px}
+body:has(#home-screen.active-page) > nav{display:none}
+#home-screen .nh-banner .nh-sub{display:block;background:none;border:0;padding:0;font-style:normal;box-shadow:none}
+#home-screen .nh-banner h2,#home-screen .nh-room-sub{font-style:normal}
 </style>
 </head>
 <body>
@@ -732,87 +773,44 @@
 </div>
 
 <div id="home-screen" class="new-home-screen app-page active-page">
-  
-  <!-- Top Bar -->
+
   <div class="nh-topbar">
-    <button class="nh-icon-btn" onclick="openSidebar()">☰</button>
     <div class="nh-tabs">
-      <button class="nh-tab active" onclick="switchHomeTab('popular', this)">👥 Popular</button>
-      <button class="nh-tab" onclick="switchHomeTab('following', this)">👤 Following</button>
+      <button class="nh-icon-btn" onclick="openSidebar()">☰</button>
+      <button class="nh-tab active" onclick="switchHomeTab('popular', this)">Popular</button>
+      <button class="nh-tab" onclick="switchHomeTab('following', this)">Following</button>
     </div>
-    <button class="nh-icon-btn" onclick="openSearchModal()">🔍</button>
+    <button class="nh-search-pill" onclick="openSearchModal()"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.2-5.2m0 0A7.5 7.5 0 105.2 5.2a7.5 7.5 0 0010.6 10.6z"/></svg><span>Search</span></button>
   </div>
 
-  <!-- New Year Banner -->
-  <div class="nh-banner">
-    <h2>Happy New Year</h2>
-    <div class="nh-year">2027</div>
-    <div class="nh-sub">New Year... New Friends...</div>
+  <div class="nh-banner" onclick="openRoom('Official Lounge','000000')">
+    <div><span class="nh-pill">LIVE PARTIES</span><h2>SKY CHAT Official</h2><div class="nh-sub">Live Voice Parties • Join Now</div></div>
+    <div class="nh-banner-ico">🎙️</div>
   </div>
 
-  <!-- 3 Quick Category Cards -->
   <div class="nh-cats">
-    <div class="nh-cat-card nh-cat-ranking" onclick="openRanking()">
-      <span class="nh-cat-icon">🏆</span>
-      <span class="nh-cat-title">Ranking ›</span>
-    </div>
-    <div class="nh-cat-card nh-cat-media" onclick="openVideoMusic()">
-      <span class="nh-cat-icon">🎬</span>
-      <span class="nh-cat-title">Video/Music ›</span>
-    </div>
-    <div class="nh-cat-card nh-cat-family" onclick="openFamily()">
-      <span class="nh-cat-icon">🏠</span>
-      <span class="nh-cat-title">Family ›</span>
-    </div>
+    <div class="nh-cat-card nh-cat-w" onclick="openRanking();showRank('wealth')"><span class="nh-cat-title">Wealth</span><span class="nh-cat-icon">💎</span></div>
+    <div class="nh-cat-card nh-cat-c" onclick="openRanking();showRank('charm')"><span class="nh-cat-title">Charm</span><span class="nh-cat-icon">🎁</span></div>
+    <div class="nh-cat-card nh-cat-p" onclick="openRanking();showRank('couple')"><span class="nh-cat-title">Couple</span><span class="nh-cat-icon">❤️</span></div>
+    <div class="nh-cat-card nh-cat-f" onclick="openFamily()"><span class="nh-cat-title">Family</span><span class="nh-cat-icon">🏠</span></div>
   </div>
 
-  <!-- 2x2 Room Grid -->
   <div id="room-list" class="nh-room-grid">
-    <div class="nh-room-card">
-      <span class="nh-badge">🔥 Trending</span>
-      <div class="nh-room-info">
-        <div class="nh-room-title">Music Room</div>
-        <div class="nh-room-sub">Feel The Music ♪</div>
-      </div>
-      <div class="nh-room-footer">
-        <span class="nh-online">12.8K Online</span>
-        <button class="nh-join-btn" onclick="joinRoom('music1')">🎙️ Join</button>
-      </div>
+    <div class="nh-room-card r1" onclick="joinRoom('music1')">
+      <div class="nh-room-top"><span class="nh-badge">🔥 Trending</span><span class="nh-online">12.8K</span></div>
+      <div><div class="nh-room-title">Music Room</div><div class="nh-room-sub">Voice Party</div></div>
     </div>
-
-    <div class="nh-room-card">
-      <span class="nh-badge live">🔴 Live</span>
-      <div class="nh-room-info">
-        <div class="nh-room-title" style="color:#fff;">Let's Chat 💗</div>
-      </div>
-      <div class="nh-room-footer">
-        <span class="nh-online">8.5K Online</span>
-        <button class="nh-join-btn" onclick="joinRoom('chat1')">🎙️ Join</button>
-      </div>
+    <div class="nh-room-card r2" onclick="joinRoom('chat1')">
+      <div class="nh-room-top"><span class="nh-badge">🔴 Live</span><span class="nh-online">8.5K</span></div>
+      <div><div class="nh-room-title">Let's Chat</div><div class="nh-room-sub">Open Mic</div></div>
     </div>
-
-    <div class="nh-room-card">
-      <span class="nh-badge">🎮 Game</span>
-      <div class="nh-room-info">
-        <div class="nh-room-title">BGMI Room</div>
-        <div class="nh-room-sub">Squad Up!</div>
-      </div>
-      <div class="nh-room-footer">
-        <span class="nh-online">7.1K Online</span>
-        <button class="nh-join-btn" onclick="joinRoom('game1')">🎙️ Join</button>
-      </div>
+    <div class="nh-room-card r3" onclick="joinRoom('game1')">
+      <div class="nh-room-top"><span class="nh-badge">🎮 Game</span><span class="nh-online">7.1K</span></div>
+      <div><div class="nh-room-title">BGMI Room</div><div class="nh-room-sub">Squad Up</div></div>
     </div>
-
-    <div class="nh-room-card">
-      <span class="nh-badge">🎵 Music</span>
-      <div class="nh-room-info">
-        <div class="nh-room-title">Chill Vibes</div>
-        <div class="nh-room-sub">Feel The Music ♪</div>
-      </div>
-      <div class="nh-room-footer">
-        <span class="nh-online">5.7K Online</span>
-        <button class="nh-join-btn" onclick="joinRoom('music2')">🎙️ Join</button>
-      </div>
+    <div class="nh-room-card r4" onclick="joinRoom('music2')">
+      <div class="nh-room-top"><span class="nh-badge">🎵 Music</span><span class="nh-online">5.7K</span></div>
+      <div><div class="nh-room-title">Chill Vibes</div><div class="nh-room-sub">Live Beats</div></div>
     </div>
   </div>
 </div>
@@ -820,20 +818,20 @@
 <!-- Bottom Navigation -->
 <div class="nh-bottom-nav">
   <div class="nh-nav-item active" onclick="selectNav(this, 'home')">
-    <span class="nh-ico">🏠</span><span>Home</span>
+    <span class="nh-ico"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M11.47 3.84a.75.75 0 011.06 0l8.69 8.69a.75.75 0 101.06-1.06l-8.689-8.69a2.25 2.25 0 00-3.182 0l-8.69 8.69a.75.75 0 001.061 1.06l8.69-8.69z"/><path d="M12 5.432l8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 01-.75-.75v-4.5a.75.75 0 00-.75-.75h-3a.75.75 0 00-.75.75V21a.75.75 0 01-.75.75H5.625a1.875 1.875 0 01-1.875-1.875v-6.198a2.29 2.29 0 00.091-.086L12 5.43z"/></svg></span><span>Home</span>
   </div>
   <div class="nh-nav-item" onclick="selectNav(this, 'family')">
-    <span class="nh-ico">👥</span><span>Family</span>
+    <span class="nh-ico"><svg fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M8.25 6.75a3.75 3.75 0 117.5 0 3.75 3.75 0 01-7.5 0zM15.75 9.75a3 3 0 116 0 3 3 0 01-6 0zM2.25 9.75a3 3 0 116 0 3 3 0 01-6 0zM6.31 15.117A6.745 6.745 0 0112 12a6.745 6.745 0 016.709 7.498.75.75 0 01-.372.568A12.696 12.696 0 0112 21.75c-2.305 0-4.47-.612-6.337-1.684a.75.75 0 01-.372-.568 6.787 6.787 0 011.019-4.38z" clip-rule="evenodd"/></svg></span><span>Family</span>
   </div>
   <div class="nh-nav-item" onclick="selectNav(this, 'room')">
-    <span class="nh-ico">🚪</span><span>Room</span>
+    <span class="nh-ico"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M8.25 4.5a3.75 3.75 0 117.5 0v8.25a3.75 3.75 0 11-7.5 0V4.5z"/><path d="M6 10.5a.75.75 0 01.75.75v1.5a5.25 5.25 0 1010.5 0v-1.5a.75.75 0 011.5 0v1.5a6.751 6.751 0 01-6 6.709v2.291h3a.75.75 0 010 1.5h-7.5a.75.75 0 010-1.5h3v-2.291a6.751 6.751 0 01-6-6.709v-1.5A.75.75 0 016 10.5z"/></svg></span><span>Room</span>
   </div>
   <div class="nh-nav-item" onclick="selectNav(this, 'messages')">
     <span class="nh-msg-badge">15</span>
-    <span class="nh-ico">💬</span><span>Messages</span>
+    <span class="nh-ico"><svg fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4.848 2.771A49.144 49.144 0 0112 2.25c2.43 0 4.817.178 7.152.52 1.978.292 3.348 2.024 3.348 3.97v6.02c0 1.946-1.37 3.678-3.348 3.97a48.901 48.901 0 01-3.476.383.39.39 0 00-.297.17l-2.755 4.133a.75.75 0 01-1.248 0l-2.755-4.133a.39.39 0 00-.297-.17 48.9 48.9 0 01-3.476-.384c-1.978-.29-3.348-2.024-3.348-3.97V6.741c0-1.946 1.37-3.68 3.348-3.97z" clip-rule="evenodd"/></svg></span><span>Messages</span>
   </div>
   <div class="nh-nav-item" onclick="selectNav(this, 'me')">
-    <span class="nh-ico">👤</span><span>Me</span>
+    <span class="nh-ico"><svg fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M7.5 6a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM3.751 20.105a8.25 8.25 0 0116.498 0 .75.75 0 01-.437.695A18.683 18.683 0 0112 22.5c-2.786 0-5.433-.608-7.812-1.7a.75.75 0 01-.437-.695z" clip-rule="evenodd"/></svg></span><span>Me</span>
   </div>
 </div>
 
