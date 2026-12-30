@@ -2276,12 +2276,18 @@ window.onerror = (msg) => alert('Error: ' + msg);
 <script>
 // === ROOM VOICE (Agora) ===
 // Yahan apni Agora App ID likhein. Khali rahe to voice band rahega.
-const AGORA_APP_ID = 'db1a3ea41be349379429f59badfae77a';
+const VOICE_TOKEN_URL = 'https://curly-bread-911d.ksushil33848.workers.dev/';
 (function () {
   let client = null, track = null, channel = null, muted = false;
   let queue = Promise.resolve();
   const run = job => (queue = queue.then(job).catch(e => alert('Voice Error: ' + e.message)));
-  const ready = () => AGORA_APP_ID && window.AgoraRTC;
+  const ready = () => !!window.AgoraRTC;
+  async function getToken(id) {
+    const res = await fetch(VOICE_TOKEN_URL + '?channel=' + encodeURIComponent('room_' + id));
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.token) throw new Error(data.error || 'Token nahi mila (' + res.status + ')');
+    return data;
+  }
   const seated = () => Object.values(currentSeats || {}).some(x => x && x.uid === userData.uid);
   const micIcon = $('micBtn').innerHTML;
   const drawMic = () => { $('micBtn').innerHTML = muted ? '🔇' : micIcon; };
@@ -2304,7 +2310,9 @@ const AGORA_APP_ID = 'db1a3ea41be349379429f59badfae77a';
       await c.subscribe(user, type);
       user.audioTrack.play();
     });
-    await c.join(AGORA_APP_ID, 'room_' + id, null, null);
+    c.on('token-privilege-will-expire', () => run(async () => c.renewToken((await getToken(id)).token)));
+    const { appId, token } = await getToken(id);
+    await c.join(appId, 'room_' + id, token, null);
     client = c; channel = id;
   }
   // seat par ho to mic chalu, warna sirf suno
