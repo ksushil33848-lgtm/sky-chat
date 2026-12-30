@@ -719,16 +719,16 @@
 }
 
 /* ===== NEW DESIGN (from supplied file) ===== */
-:where(#home-screen,#bottomNavWrap),:where(#home-screen,#bottomNavWrap) *,:where(#home-screen,#bottomNavWrap) *::before,:where(#home-screen,#bottomNavWrap) *::after{box-sizing:border-box;margin:0;padding:0;border:0 solid;-webkit-tap-highlight-color:transparent}
-:is(#home-screen,#bottomNavWrap) button{font:inherit;letter-spacing:inherit;color:inherit;background:transparent;border-radius:0;cursor:pointer}
-:where(#home-screen,#bottomNavWrap) h1,:where(#home-screen,#bottomNavWrap) h2,:where(#home-screen,#bottomNavWrap) h3{font-size:inherit;font-weight:inherit}
-:where(#home-screen,#bottomNavWrap) svg{display:block;vertical-align:middle}
-:is(#home-screen,#bottomNavWrap){font-family:Inter,sans-serif;color:#F8FAFC;line-height:1.5;font-style:normal;text-align:left}
+:where(#home-screen,#family-screen,#bottomNavWrap),:where(#home-screen,#family-screen,#bottomNavWrap) *,:where(#home-screen,#family-screen,#bottomNavWrap) *::before,:where(#home-screen,#family-screen,#bottomNavWrap) *::after{box-sizing:border-box;margin:0;padding:0;border:0 solid;-webkit-tap-highlight-color:transparent}
+:is(#home-screen,#family-screen,#bottomNavWrap) button{font:inherit;letter-spacing:inherit;color:inherit;background:transparent;border-radius:0;cursor:pointer}
+:where(#home-screen,#family-screen,#bottomNavWrap) h1,:where(#home-screen,#family-screen,#bottomNavWrap) h2,:where(#home-screen,#family-screen,#bottomNavWrap) h3{font-size:inherit;font-weight:inherit}
+:where(#home-screen,#family-screen,#bottomNavWrap) svg{display:block;vertical-align:middle}
+:is(#home-screen,#family-screen,#bottomNavWrap){font-family:Inter,sans-serif;color:#F8FAFC;line-height:1.5;font-style:normal;text-align:left}
 body:has(#home-screen.active-page){background:#090812;padding:0;margin:0}
 body:has(#home-screen.active-page)>nav{display:none}
 #home-screen{position:relative;max-width:430px;margin:0 auto;overflow:hidden;background:#090812;padding:0;min-height:100vh}
 #bottomNavWrap{position:fixed!important;max-width:402px;margin:0 auto;z-index:999!important}
-:is(#home-screen,#bottomNavWrap){
+:is(#home-screen,#family-screen,#bottomNavWrap){
   --color-emerald-200: oklch(90.5% 0.093 164.15);
   --color-emerald-400: oklch(76.5% 0.177 163.223);
   --color-cyan-200: oklch(91.7% 0.08 205.041);
@@ -778,520 +778,520 @@ body:has(#home-screen.active-page)>nav{display:none}
   --default-transition-duration: 150ms;
   --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 }
-:is(#home-screen,#bottomNavWrap) .absolute{
+:is(#home-screen,#family-screen,#bottomNavWrap) .absolute{
   position: absolute !important;
 }
-:is(#home-screen,#bottomNavWrap) .relative{
+:is(#home-screen,#family-screen,#bottomNavWrap) .relative{
   position: relative !important;
 }
-:is(#home-screen,#bottomNavWrap) .-top-10{
+:is(#home-screen,#family-screen,#bottomNavWrap) .-top-10{
   top: calc(var(--spacing) * -10) !important;
 }
-:is(#home-screen,#bottomNavWrap) .-right-8{
+:is(#home-screen,#family-screen,#bottomNavWrap) .-right-8{
   right: calc(var(--spacing) * -8) !important;
 }
-:is(#home-screen,#bottomNavWrap) .right-0{
+:is(#home-screen,#family-screen,#bottomNavWrap) .right-0{
   right: 0px !important;
 }
-:is(#home-screen,#bottomNavWrap) .-bottom-1{
+:is(#home-screen,#family-screen,#bottomNavWrap) .-bottom-1{
   bottom: calc(var(--spacing) * -1) !important;
 }
-:is(#home-screen,#bottomNavWrap) .left-0{
+:is(#home-screen,#family-screen,#bottomNavWrap) .left-0{
   left: 0px !important;
 }
-:is(#home-screen,#bottomNavWrap) .z-10{
+:is(#home-screen,#family-screen,#bottomNavWrap) .z-10{
   z-index: 10 !important;
 }
-:is(#home-screen,#bottomNavWrap) .mx-auto{
+:is(#home-screen,#family-screen,#bottomNavWrap) .mx-auto{
   margin-inline: auto !important;
 }
-:is(#home-screen,#bottomNavWrap) .mt-1{
+:is(#home-screen,#family-screen,#bottomNavWrap) .mt-1{
   margin-top: var(--spacing) !important;
 }
-:is(#home-screen,#bottomNavWrap) .mt-2{
+:is(#home-screen,#family-screen,#bottomNavWrap) .mt-2{
   margin-top: calc(var(--spacing) * 2) !important;
 }
-:is(#home-screen,#bottomNavWrap) .mb-2{
+:is(#home-screen,#family-screen,#bottomNavWrap) .mb-2{
   margin-bottom: calc(var(--spacing) * 2) !important;
 }
-:is(#home-screen,#bottomNavWrap) .mb-4{
+:is(#home-screen,#family-screen,#bottomNavWrap) .mb-4{
   margin-bottom: calc(var(--spacing) * 4) !important;
 }
-:is(#home-screen,#bottomNavWrap) .mb-5{
+:is(#home-screen,#family-screen,#bottomNavWrap) .mb-5{
   margin-bottom: calc(var(--spacing) * 5) !important;
 }
-:is(#home-screen,#bottomNavWrap) .flex{
+:is(#home-screen,#family-screen,#bottomNavWrap) .flex{
   display: flex !important;
 }
-:is(#home-screen,#bottomNavWrap) .grid{
+:is(#home-screen,#family-screen,#bottomNavWrap) .grid{
   display: grid !important;
 }
-:is(#home-screen,#bottomNavWrap) .hidden{
+:is(#home-screen,#family-screen,#bottomNavWrap) .hidden{
   display: none !important;
 }
-:is(#home-screen,#bottomNavWrap) .inline-block{
+:is(#home-screen,#family-screen,#bottomNavWrap) .inline-block{
   display: inline-block !important;
 }
-:is(#home-screen,#bottomNavWrap) .aspect-square{
+:is(#home-screen,#family-screen,#bottomNavWrap) .aspect-square{
   aspect-ratio: 1 / 1 !important;
 }
-:is(#home-screen,#bottomNavWrap) .h-3{
+:is(#home-screen,#family-screen,#bottomNavWrap) .h-3{
   height: calc(var(--spacing) * 3) !important;
 }
-:is(#home-screen,#bottomNavWrap) .h-4{
+:is(#home-screen,#family-screen,#bottomNavWrap) .h-4{
   height: calc(var(--spacing) * 4) !important;
 }
-:is(#home-screen,#bottomNavWrap) .h-5{
+:is(#home-screen,#family-screen,#bottomNavWrap) .h-5{
   height: calc(var(--spacing) * 5) !important;
 }
-:is(#home-screen,#bottomNavWrap) .h-7{
+:is(#home-screen,#family-screen,#bottomNavWrap) .h-7{
   height: calc(var(--spacing) * 7) !important;
 }
-:is(#home-screen,#bottomNavWrap) .h-8{
+:is(#home-screen,#family-screen,#bottomNavWrap) .h-8{
   height: calc(var(--spacing) * 8) !important;
 }
-:is(#home-screen,#bottomNavWrap) .h-12{
+:is(#home-screen,#family-screen,#bottomNavWrap) .h-12{
   height: calc(var(--spacing) * 12) !important;
 }
-:is(#home-screen,#bottomNavWrap) .h-16{
+:is(#home-screen,#family-screen,#bottomNavWrap) .h-16{
   height: calc(var(--spacing) * 16) !important;
 }
-:is(#home-screen,#bottomNavWrap) .h-36{
+:is(#home-screen,#family-screen,#bottomNavWrap) .h-36{
   height: calc(var(--spacing) * 36) !important;
 }
-:is(#home-screen,#bottomNavWrap) .h-\[3px\]{
+:is(#home-screen,#family-screen,#bottomNavWrap) .h-\[3px\]{
   height: 3px !important;
 }
-:is(#home-screen,#bottomNavWrap) .w-4{
+:is(#home-screen,#family-screen,#bottomNavWrap) .w-4{
   width: calc(var(--spacing) * 4) !important;
 }
-:is(#home-screen,#bottomNavWrap) .w-5{
+:is(#home-screen,#family-screen,#bottomNavWrap) .w-5{
   width: calc(var(--spacing) * 5) !important;
 }
-:is(#home-screen,#bottomNavWrap) .w-7{
+:is(#home-screen,#family-screen,#bottomNavWrap) .w-7{
   width: calc(var(--spacing) * 7) !important;
 }
-:is(#home-screen,#bottomNavWrap) .w-8{
+:is(#home-screen,#family-screen,#bottomNavWrap) .w-8{
   width: calc(var(--spacing) * 8) !important;
 }
-:is(#home-screen,#bottomNavWrap) .w-12{
+:is(#home-screen,#family-screen,#bottomNavWrap) .w-12{
   width: calc(var(--spacing) * 12) !important;
 }
-:is(#home-screen,#bottomNavWrap) .w-16{
+:is(#home-screen,#family-screen,#bottomNavWrap) .w-16{
   width: calc(var(--spacing) * 16) !important;
 }
-:is(#home-screen,#bottomNavWrap) .w-36{
+:is(#home-screen,#family-screen,#bottomNavWrap) .w-36{
   width: calc(var(--spacing) * 36) !important;
 }
-:is(#home-screen,#bottomNavWrap) .shrink-0{
+:is(#home-screen,#family-screen,#bottomNavWrap) .shrink-0{
   flex-shrink: 0 !important;
 }
-:is(#home-screen,#bottomNavWrap) .cursor-pointer{
+:is(#home-screen,#family-screen,#bottomNavWrap) .cursor-pointer{
   cursor: pointer !important;
 }
-:is(#home-screen,#bottomNavWrap) .grid-cols-2{
+:is(#home-screen,#family-screen,#bottomNavWrap) .grid-cols-2{
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
 }
-:is(#home-screen,#bottomNavWrap) .grid-cols-3{
+:is(#home-screen,#family-screen,#bottomNavWrap) .grid-cols-3{
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
 }
-:is(#home-screen,#bottomNavWrap) .flex-col{
+:is(#home-screen,#family-screen,#bottomNavWrap) .flex-col{
   flex-direction: column !important;
 }
-:is(#home-screen,#bottomNavWrap) .items-center{
+:is(#home-screen,#family-screen,#bottomNavWrap) .items-center{
   align-items: center !important;
 }
-:is(#home-screen,#bottomNavWrap) .items-end{
+:is(#home-screen,#family-screen,#bottomNavWrap) .items-end{
   align-items: flex-end !important;
 }
-:is(#home-screen,#bottomNavWrap) .justify-between{
+:is(#home-screen,#family-screen,#bottomNavWrap) .justify-between{
   justify-content: space-between !important;
 }
-:is(#home-screen,#bottomNavWrap) .justify-center{
+:is(#home-screen,#family-screen,#bottomNavWrap) .justify-center{
   justify-content: center !important;
 }
-:is(#home-screen,#bottomNavWrap) .gap-1{
+:is(#home-screen,#family-screen,#bottomNavWrap) .gap-1{
   gap: var(--spacing) !important;
 }
-:is(#home-screen,#bottomNavWrap) .gap-2{
+:is(#home-screen,#family-screen,#bottomNavWrap) .gap-2{
   gap: calc(var(--spacing) * 2) !important;
 }
-:is(#home-screen,#bottomNavWrap) .gap-2\.5{
+:is(#home-screen,#family-screen,#bottomNavWrap) .gap-2\.5{
   gap: calc(var(--spacing) * 2.5) !important;
 }
-:is(#home-screen,#bottomNavWrap) .gap-3{
+:is(#home-screen,#family-screen,#bottomNavWrap) .gap-3{
   gap: calc(var(--spacing) * 3) !important;
 }
-:is(#home-screen,#bottomNavWrap) .gap-5{
+:is(#home-screen,#family-screen,#bottomNavWrap) .gap-5{
   gap: calc(var(--spacing) * 5) !important;
 }
-:is(#home-screen,#bottomNavWrap) .gap-\[2px\]{
+:is(#home-screen,#family-screen,#bottomNavWrap) .gap-\[2px\]{
   gap: 2px !important;
 }
-:is(#home-screen,#bottomNavWrap) :where(.-space-x-1\.5 > :not(:last-child)){
+:is(#home-screen,#family-screen,#bottomNavWrap) :where(.-space-x-1\.5 > :not(:last-child)){
   --tw-space-x-reverse: 0 !important;
   margin-inline-start: calc(calc(var(--spacing) * -1.5) * var(--tw-space-x-reverse)) !important;
   margin-inline-end: calc(calc(var(--spacing) * -1.5) * calc(1 - var(--tw-space-x-reverse))) !important;
 }
-:is(#home-screen,#bottomNavWrap) .truncate{
+:is(#home-screen,#family-screen,#bottomNavWrap) .truncate{
   overflow: hidden !important;
   text-overflow: ellipsis !important;
   white-space: nowrap !important;
 }
-:is(#home-screen,#bottomNavWrap) .overflow-hidden{
+:is(#home-screen,#family-screen,#bottomNavWrap) .overflow-hidden{
   overflow: hidden !important;
 }
-:is(#home-screen,#bottomNavWrap) .rounded-2xl{
+:is(#home-screen,#family-screen,#bottomNavWrap) .rounded-2xl{
   border-radius: var(--radius-2xl) !important;
 }
-:is(#home-screen,#bottomNavWrap) .rounded-full{
+:is(#home-screen,#family-screen,#bottomNavWrap) .rounded-full{
   border-radius: calc(infinity * 1px) !important;
 }
-:is(#home-screen,#bottomNavWrap) .border{
+:is(#home-screen,#family-screen,#bottomNavWrap) .border{
   border-style: var(--tw-border-style) !important;
   border-width: 1px !important;
 }
-:is(#home-screen,#bottomNavWrap) .border-blue-400\/25{
+:is(#home-screen,#family-screen,#bottomNavWrap) .border-blue-400\/25{
   border-color: color-mix(in srgb, oklch(70.7% 0.165 254.624) 25%, transparent) !important;
   @supports (color: color-mix(in lab, red, red)) {
     border-color: color-mix(in oklab, var(--color-blue-400) 25%, transparent) !important;
   }
 }
-:is(#home-screen,#bottomNavWrap) .border-blue-400\/30{
+:is(#home-screen,#family-screen,#bottomNavWrap) .border-blue-400\/30{
   border-color: color-mix(in srgb, oklch(70.7% 0.165 254.624) 30%, transparent) !important;
   @supports (color: color-mix(in lab, red, red)) {
     border-color: color-mix(in oklab, var(--color-blue-400) 30%, transparent) !important;
   }
 }
-:is(#home-screen,#bottomNavWrap) .border-emerald-400\/25{
+:is(#home-screen,#family-screen,#bottomNavWrap) .border-emerald-400\/25{
   border-color: color-mix(in srgb, oklch(76.5% 0.177 163.223) 25%, transparent) !important;
   @supports (color: color-mix(in lab, red, red)) {
     border-color: color-mix(in oklab, var(--color-emerald-400) 25%, transparent) !important;
   }
 }
-:is(#home-screen,#bottomNavWrap) .border-fuchsia-400\/25{
+:is(#home-screen,#family-screen,#bottomNavWrap) .border-fuchsia-400\/25{
   border-color: color-mix(in srgb, oklch(74% 0.238 322.16) 25%, transparent) !important;
   @supports (color: color-mix(in lab, red, red)) {
     border-color: color-mix(in oklab, var(--color-fuchsia-400) 25%, transparent) !important;
   }
 }
-:is(#home-screen,#bottomNavWrap) .border-indigo-400\/25{
+:is(#home-screen,#family-screen,#bottomNavWrap) .border-indigo-400\/25{
   border-color: color-mix(in srgb, oklch(67.3% 0.182 276.935) 25%, transparent) !important;
   @supports (color: color-mix(in lab, red, red)) {
     border-color: color-mix(in oklab, var(--color-indigo-400) 25%, transparent) !important;
   }
 }
-:is(#home-screen,#bottomNavWrap) .border-purple-400\/25{
+:is(#home-screen,#family-screen,#bottomNavWrap) .border-purple-400\/25{
   border-color: color-mix(in srgb, oklch(71.4% 0.203 305.504) 25%, transparent) !important;
   @supports (color: color-mix(in lab, red, red)) {
     border-color: color-mix(in oklab, var(--color-purple-400) 25%, transparent) !important;
   }
 }
-:is(#home-screen,#bottomNavWrap) .border-purple-400\/35{
+:is(#home-screen,#family-screen,#bottomNavWrap) .border-purple-400\/35{
   border-color: color-mix(in srgb, oklch(71.4% 0.203 305.504) 35%, transparent) !important;
   @supports (color: color-mix(in lab, red, red)) {
     border-color: color-mix(in oklab, var(--color-purple-400) 35%, transparent) !important;
   }
 }
-:is(#home-screen,#bottomNavWrap) .border-white\/20{
+:is(#home-screen,#family-screen,#bottomNavWrap) .border-white\/20{
   border-color: color-mix(in srgb, #fff 20%, transparent) !important;
   @supports (color: color-mix(in lab, red, red)) {
     border-color: color-mix(in oklab, var(--color-white) 20%, transparent) !important;
   }
 }
-:is(#home-screen,#bottomNavWrap) .border-white\/25{
+:is(#home-screen,#family-screen,#bottomNavWrap) .border-white\/25{
   border-color: color-mix(in srgb, #fff 25%, transparent) !important;
   @supports (color: color-mix(in lab, red, red)) {
     border-color: color-mix(in oklab, var(--color-white) 25%, transparent) !important;
   }
 }
-:is(#home-screen,#bottomNavWrap) .border-white\/40{
+:is(#home-screen,#family-screen,#bottomNavWrap) .border-white\/40{
   border-color: color-mix(in srgb, #fff 40%, transparent) !important;
   @supports (color: color-mix(in lab, red, red)) {
     border-color: color-mix(in oklab, var(--color-white) 40%, transparent) !important;
   }
 }
-:is(#home-screen,#bottomNavWrap) .bg-black\/25{
+:is(#home-screen,#family-screen,#bottomNavWrap) .bg-black\/25{
   background-color: color-mix(in srgb, #000 25%, transparent) !important;
   @supports (color: color-mix(in lab, red, red)) {
     background-color: color-mix(in oklab, var(--color-black) 25%, transparent) !important;
   }
 }
-:is(#home-screen,#bottomNavWrap) .bg-black\/45{
+:is(#home-screen,#family-screen,#bottomNavWrap) .bg-black\/45{
   background-color: color-mix(in srgb, #000 45%, transparent) !important;
   @supports (color: color-mix(in lab, red, red)) {
     background-color: color-mix(in oklab, var(--color-black) 45%, transparent) !important;
   }
 }
-:is(#home-screen,#bottomNavWrap) .bg-blue-500\/90{
+:is(#home-screen,#family-screen,#bottomNavWrap) .bg-blue-500\/90{
   background-color: color-mix(in srgb, oklch(62.3% 0.214 259.815) 90%, transparent) !important;
   @supports (color: color-mix(in lab, red, red)) {
     background-color: color-mix(in oklab, var(--color-blue-500) 90%, transparent) !important;
   }
 }
-:is(#home-screen,#bottomNavWrap) .bg-cyan-300\/25{
+:is(#home-screen,#family-screen,#bottomNavWrap) .bg-cyan-300\/25{
   background-color: color-mix(in srgb, oklch(86.5% 0.127 207.078) 25%, transparent) !important;
   @supports (color: color-mix(in lab, red, red)) {
     background-color: color-mix(in oklab, var(--color-cyan-300) 25%, transparent) !important;
   }
 }
-:is(#home-screen,#bottomNavWrap) .bg-fuchsia-500\/90{
+:is(#home-screen,#family-screen,#bottomNavWrap) .bg-fuchsia-500\/90{
   background-color: color-mix(in srgb, oklch(66.7% 0.295 322.15) 90%, transparent) !important;
   @supports (color: color-mix(in lab, red, red)) {
     background-color: color-mix(in oklab, var(--color-fuchsia-500) 90%, transparent) !important;
   }
 }
-:is(#home-screen,#bottomNavWrap) .bg-indigo-500\/90{
+:is(#home-screen,#family-screen,#bottomNavWrap) .bg-indigo-500\/90{
   background-color: color-mix(in srgb, oklch(58.5% 0.233 277.117) 90%, transparent) !important;
   @supports (color: color-mix(in lab, red, red)) {
     background-color: color-mix(in oklab, var(--color-indigo-500) 90%, transparent) !important;
   }
 }
-:is(#home-screen,#bottomNavWrap) .bg-white\/15{
+:is(#home-screen,#family-screen,#bottomNavWrap) .bg-white\/15{
   background-color: color-mix(in srgb, #fff 15%, transparent) !important;
   @supports (color: color-mix(in lab, red, red)) {
     background-color: color-mix(in oklab, var(--color-white) 15%, transparent) !important;
   }
 }
-:is(#home-screen,#bottomNavWrap) .bg-gradient-to-br{
+:is(#home-screen,#family-screen,#bottomNavWrap) .bg-gradient-to-br{
   --tw-gradient-position: to bottom right in oklab !important;
   background-image: linear-gradient(var(--tw-gradient-stops)) !important;
 }
-:is(#home-screen,#bottomNavWrap) .bg-gradient-to-r{
+:is(#home-screen,#family-screen,#bottomNavWrap) .bg-gradient-to-r{
   --tw-gradient-position: to right in oklab !important;
   background-image: linear-gradient(var(--tw-gradient-stops)) !important;
 }
-:is(#home-screen,#bottomNavWrap) .from-\[\#7b2cbf\]{
+:is(#home-screen,#family-screen,#bottomNavWrap) .from-\[\#7b2cbf\]{
   --tw-gradient-from: #7b2cbf !important;
   --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position)) !important;
 }
-:is(#home-screen,#bottomNavWrap) .from-\[\#9d4edd\]{
+:is(#home-screen,#family-screen,#bottomNavWrap) .from-\[\#9d4edd\]{
   --tw-gradient-from: #9d4edd !important;
   --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position)) !important;
 }
-:is(#home-screen,#bottomNavWrap) .from-blue-500{
+:is(#home-screen,#family-screen,#bottomNavWrap) .from-blue-500{
   --tw-gradient-from: var(--color-blue-500) !important;
   --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position)) !important;
 }
-:is(#home-screen,#bottomNavWrap) .from-fuchsia-500{
+:is(#home-screen,#family-screen,#bottomNavWrap) .from-fuchsia-500{
   --tw-gradient-from: var(--color-fuchsia-500) !important;
   --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position)) !important;
 }
-:is(#home-screen,#bottomNavWrap) .from-indigo-500{
+:is(#home-screen,#family-screen,#bottomNavWrap) .from-indigo-500{
   --tw-gradient-from: var(--color-indigo-500) !important;
   --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position)) !important;
 }
-:is(#home-screen,#bottomNavWrap) .to-\[\#00bbf9\]{
+:is(#home-screen,#family-screen,#bottomNavWrap) .to-\[\#00bbf9\]{
   --tw-gradient-to: #00bbf9 !important;
   --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position)) !important;
 }
-:is(#home-screen,#bottomNavWrap) .to-\[\#3a86ff\]{
+:is(#home-screen,#family-screen,#bottomNavWrap) .to-\[\#3a86ff\]{
   --tw-gradient-to: #3a86ff !important;
   --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position)) !important;
 }
-:is(#home-screen,#bottomNavWrap) .to-blue-600{
+:is(#home-screen,#family-screen,#bottomNavWrap) .to-blue-600{
   --tw-gradient-to: var(--color-blue-600) !important;
   --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position)) !important;
 }
-:is(#home-screen,#bottomNavWrap) .to-cyan-400{
+:is(#home-screen,#family-screen,#bottomNavWrap) .to-cyan-400{
   --tw-gradient-to: var(--color-cyan-400) !important;
   --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position)) !important;
 }
-:is(#home-screen,#bottomNavWrap) .to-purple-600{
+:is(#home-screen,#family-screen,#bottomNavWrap) .to-purple-600{
   --tw-gradient-to: var(--color-purple-600) !important;
   --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position)) !important;
 }
-:is(#home-screen,#bottomNavWrap) .p-2\.5{
+:is(#home-screen,#family-screen,#bottomNavWrap) .p-2\.5{
   padding: calc(var(--spacing) * 2.5) !important;
 }
-:is(#home-screen,#bottomNavWrap) .p-3{
+:is(#home-screen,#family-screen,#bottomNavWrap) .p-3{
   padding: calc(var(--spacing) * 3) !important;
 }
-:is(#home-screen,#bottomNavWrap) .p-5{
+:is(#home-screen,#family-screen,#bottomNavWrap) .p-5{
   padding: calc(var(--spacing) * 5) !important;
 }
-:is(#home-screen,#bottomNavWrap) .px-0\.5{
+:is(#home-screen,#family-screen,#bottomNavWrap) .px-0\.5{
   padding-inline: calc(var(--spacing) * 0.5) !important;
 }
-:is(#home-screen,#bottomNavWrap) .px-2{
+:is(#home-screen,#family-screen,#bottomNavWrap) .px-2{
   padding-inline: calc(var(--spacing) * 2) !important;
 }
-:is(#home-screen,#bottomNavWrap) .px-2\.5{
+:is(#home-screen,#family-screen,#bottomNavWrap) .px-2\.5{
   padding-inline: calc(var(--spacing) * 2.5) !important;
 }
-:is(#home-screen,#bottomNavWrap) .px-3\.5{
+:is(#home-screen,#family-screen,#bottomNavWrap) .px-3\.5{
   padding-inline: calc(var(--spacing) * 3.5) !important;
 }
-:is(#home-screen,#bottomNavWrap) .px-5{
+:is(#home-screen,#family-screen,#bottomNavWrap) .px-5{
   padding-inline: calc(var(--spacing) * 5) !important;
 }
-:is(#home-screen,#bottomNavWrap) .py-0\.5{
+:is(#home-screen,#family-screen,#bottomNavWrap) .py-0\.5{
   padding-block: calc(var(--spacing) * 0.5) !important;
 }
-:is(#home-screen,#bottomNavWrap) .py-2{
+:is(#home-screen,#family-screen,#bottomNavWrap) .py-2{
   padding-block: calc(var(--spacing) * 2) !important;
 }
-:is(#home-screen,#bottomNavWrap) .py-2\.5{
+:is(#home-screen,#family-screen,#bottomNavWrap) .py-2\.5{
   padding-block: calc(var(--spacing) * 2.5) !important;
 }
-:is(#home-screen,#bottomNavWrap) .py-20{
+:is(#home-screen,#family-screen,#bottomNavWrap) .py-20{
   padding-block: calc(var(--spacing) * 20) !important;
 }
-:is(#home-screen,#bottomNavWrap) .text-center{
+:is(#home-screen,#family-screen,#bottomNavWrap) .text-center{
   text-align: center !important;
 }
-:is(#home-screen,#bottomNavWrap) .text-left{
+:is(#home-screen,#family-screen,#bottomNavWrap) .text-left{
   text-align: left !important;
 }
-:is(#home-screen,#bottomNavWrap) .text-base{
+:is(#home-screen,#family-screen,#bottomNavWrap) .text-base{
   font-size: var(--text-base) !important;
   line-height: var(--tw-leading, var(--text-base--line-height)) !important;
 }
-:is(#home-screen,#bottomNavWrap) .text-lg{
+:is(#home-screen,#family-screen,#bottomNavWrap) .text-lg{
   font-size: var(--text-lg) !important;
   line-height: var(--tw-leading, var(--text-lg--line-height)) !important;
 }
-:is(#home-screen,#bottomNavWrap) .text-sm{
+:is(#home-screen,#family-screen,#bottomNavWrap) .text-sm{
   font-size: var(--text-sm) !important;
   line-height: var(--tw-leading, var(--text-sm--line-height)) !important;
 }
-:is(#home-screen,#bottomNavWrap) .text-xl{
+:is(#home-screen,#family-screen,#bottomNavWrap) .text-xl{
   font-size: var(--text-xl) !important;
   line-height: var(--tw-leading, var(--text-xl--line-height)) !important;
 }
-:is(#home-screen,#bottomNavWrap) .text-xs{
+:is(#home-screen,#family-screen,#bottomNavWrap) .text-xs{
   font-size: var(--text-xs) !important;
   line-height: var(--tw-leading, var(--text-xs--line-height)) !important;
 }
-:is(#home-screen,#bottomNavWrap) .text-\[9px\]{
+:is(#home-screen,#family-screen,#bottomNavWrap) .text-\[9px\]{
   font-size: 9px !important;
 }
-:is(#home-screen,#bottomNavWrap) .text-\[10px\]{
+:is(#home-screen,#family-screen,#bottomNavWrap) .text-\[10px\]{
   font-size: 10px !important;
 }
-:is(#home-screen,#bottomNavWrap) .leading-tight{
+:is(#home-screen,#family-screen,#bottomNavWrap) .leading-tight{
   --tw-leading: var(--leading-tight) !important;
   line-height: var(--leading-tight) !important;
 }
-:is(#home-screen,#bottomNavWrap) .font-black{
+:is(#home-screen,#family-screen,#bottomNavWrap) .font-black{
   --tw-font-weight: var(--font-weight-black) !important;
   font-weight: var(--font-weight-black) !important;
 }
-:is(#home-screen,#bottomNavWrap) .font-bold{
+:is(#home-screen,#family-screen,#bottomNavWrap) .font-bold{
   --tw-font-weight: var(--font-weight-bold) !important;
   font-weight: var(--font-weight-bold) !important;
 }
-:is(#home-screen,#bottomNavWrap) .font-extrabold{
+:is(#home-screen,#family-screen,#bottomNavWrap) .font-extrabold{
   --tw-font-weight: var(--font-weight-extrabold) !important;
   font-weight: var(--font-weight-extrabold) !important;
 }
-:is(#home-screen,#bottomNavWrap) .font-medium{
+:is(#home-screen,#family-screen,#bottomNavWrap) .font-medium{
   --tw-font-weight: var(--font-weight-medium) !important;
   font-weight: var(--font-weight-medium) !important;
 }
-:is(#home-screen,#bottomNavWrap) .font-semibold{
+:is(#home-screen,#family-screen,#bottomNavWrap) .font-semibold{
   --tw-font-weight: var(--font-weight-semibold) !important;
   font-weight: var(--font-weight-semibold) !important;
 }
-:is(#home-screen,#bottomNavWrap) .tracking-tight{
+:is(#home-screen,#family-screen,#bottomNavWrap) .tracking-tight{
   --tw-tracking: var(--tracking-tight) !important;
   letter-spacing: var(--tracking-tight) !important;
 }
-:is(#home-screen,#bottomNavWrap) .tracking-wider{
+:is(#home-screen,#family-screen,#bottomNavWrap) .tracking-wider{
   --tw-tracking: var(--tracking-wider) !important;
   letter-spacing: var(--tracking-wider) !important;
 }
-:is(#home-screen,#bottomNavWrap) .text-blue-200\/75{
+:is(#home-screen,#family-screen,#bottomNavWrap) .text-blue-200\/75{
   color: color-mix(in srgb, oklch(88.2% 0.059 254.128) 75%, transparent) !important;
   @supports (color: color-mix(in lab, red, red)) {
     color: color-mix(in oklab, var(--color-blue-200) 75%, transparent) !important;
   }
 }
-:is(#home-screen,#bottomNavWrap) .text-cyan-200{
+:is(#home-screen,#family-screen,#bottomNavWrap) .text-cyan-200{
   color: var(--color-cyan-200) !important;
 }
-:is(#home-screen,#bottomNavWrap) .text-emerald-200{
+:is(#home-screen,#family-screen,#bottomNavWrap) .text-emerald-200{
   color: var(--color-emerald-200) !important;
 }
-:is(#home-screen,#bottomNavWrap) .text-fuchsia-200\/75{
+:is(#home-screen,#family-screen,#bottomNavWrap) .text-fuchsia-200\/75{
   color: color-mix(in srgb, oklch(90.3% 0.076 319.62) 75%, transparent) !important;
   @supports (color: color-mix(in lab, red, red)) {
     color: color-mix(in oklab, var(--color-fuchsia-200) 75%, transparent) !important;
   }
 }
-:is(#home-screen,#bottomNavWrap) .text-indigo-200\/75{
+:is(#home-screen,#family-screen,#bottomNavWrap) .text-indigo-200\/75{
   color: color-mix(in srgb, oklch(87% 0.065 274.039) 75%, transparent) !important;
   @supports (color: color-mix(in lab, red, red)) {
     color: color-mix(in oklab, var(--color-indigo-200) 75%, transparent) !important;
   }
 }
-:is(#home-screen,#bottomNavWrap) .text-pink-200{
+:is(#home-screen,#family-screen,#bottomNavWrap) .text-pink-200{
   color: var(--color-pink-200) !important;
 }
-:is(#home-screen,#bottomNavWrap) .text-purple-100\/85{
+:is(#home-screen,#family-screen,#bottomNavWrap) .text-purple-100\/85{
   color: color-mix(in srgb, oklch(94.6% 0.033 307.174) 85%, transparent) !important;
   @supports (color: color-mix(in lab, red, red)) {
     color: color-mix(in oklab, var(--color-purple-100) 85%, transparent) !important;
   }
 }
-:is(#home-screen,#bottomNavWrap) .text-purple-200\/75{
+:is(#home-screen,#family-screen,#bottomNavWrap) .text-purple-200\/75{
   color: color-mix(in srgb, oklch(90.2% 0.063 306.703) 75%, transparent) !important;
   @supports (color: color-mix(in lab, red, red)) {
     color: color-mix(in oklab, var(--color-purple-200) 75%, transparent) !important;
   }
 }
-:is(#home-screen,#bottomNavWrap) .text-purple-300{
+:is(#home-screen,#family-screen,#bottomNavWrap) .text-purple-300{
   color: var(--color-purple-300) !important;
 }
-:is(#home-screen,#bottomNavWrap) .text-slate-300{
+:is(#home-screen,#family-screen,#bottomNavWrap) .text-slate-300{
   color: var(--color-slate-300) !important;
 }
-:is(#home-screen,#bottomNavWrap) .text-slate-400{
+:is(#home-screen,#family-screen,#bottomNavWrap) .text-slate-400{
   color: var(--color-slate-400) !important;
 }
-:is(#home-screen,#bottomNavWrap) .text-white{
+:is(#home-screen,#family-screen,#bottomNavWrap) .text-white{
   color: var(--color-white) !important;
 }
-:is(#home-screen,#bottomNavWrap) .text-white\/90{
+:is(#home-screen,#family-screen,#bottomNavWrap) .text-white\/90{
   color: color-mix(in srgb, #fff 90%, transparent) !important;
   @supports (color: color-mix(in lab, red, red)) {
     color: color-mix(in oklab, var(--color-white) 90%, transparent) !important;
   }
 }
-:is(#home-screen,#bottomNavWrap) .uppercase{
+:is(#home-screen,#family-screen,#bottomNavWrap) .uppercase{
   text-transform: uppercase !important;
 }
-:is(#home-screen,#bottomNavWrap) .shadow-\[0_0_10px_\#00bbf9\]{
+:is(#home-screen,#family-screen,#bottomNavWrap) .shadow-\[0_0_10px_\#00bbf9\]{
   --tw-shadow: 0 0 10px var(--tw-shadow-color, #00bbf9) !important;
   box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow) !important;
 }
-:is(#home-screen,#bottomNavWrap) .shadow-\[0_14px_34px_rgba\(123\,44\,191\,0\.32\)\]{
+:is(#home-screen,#family-screen,#bottomNavWrap) .shadow-\[0_14px_34px_rgba\(123\,44\,191\,0\.32\)\]{
   --tw-shadow: 0 14px 34px var(--tw-shadow-color, rgba(123,44,191,0.32)) !important;
   box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow) !important;
 }
-:is(#home-screen,#bottomNavWrap) .blur-2xl{
+:is(#home-screen,#family-screen,#bottomNavWrap) .blur-2xl{
   --tw-blur: blur(var(--blur-2xl)) !important;
   filter: var(--tw-blur,) var(--tw-brightness,) var(--tw-contrast,) var(--tw-grayscale,) var(--tw-hue-rotate,) var(--tw-invert,) var(--tw-saturate,) var(--tw-sepia,) var(--tw-drop-shadow,) !important;
 }
-:is(#home-screen,#bottomNavWrap) .transition{
+:is(#home-screen,#family-screen,#bottomNavWrap) .transition{
   transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to, opacity, box-shadow, transform, translate, scale, rotate, filter, -webkit-backdrop-filter, backdrop-filter, display, content-visibility, overlay, pointer-events !important;
   transition-timing-function: var(--tw-ease, var(--default-transition-timing-function)) !important;
   transition-duration: var(--tw-duration, var(--default-transition-duration)) !important;
 }
-@media (hover: hover){:is(#home-screen,#bottomNavWrap) .hover\:text-white:hover{
+@media (hover: hover){:is(#home-screen,#family-screen,#bottomNavWrap) .hover\:text-white:hover{
     color: var(--color-white) !important;
   }
 }
-:is(#home-screen,#bottomNavWrap) .active\:scale-95:active{
+:is(#home-screen,#family-screen,#bottomNavWrap) .active\:scale-95:active{
   --tw-scale-x: 95% !important;
   --tw-scale-y: 95% !important;
   --tw-scale-z: 95% !important;
   scale: var(--tw-scale-x) var(--tw-scale-y) !important;
 }
-:is(#home-screen,#bottomNavWrap) .active\:scale-\[0\.98\]:active{
+:is(#home-screen,#family-screen,#bottomNavWrap) .active\:scale-\[0\.98\]:active{
   scale: 0.98 !important;
 }
-:is(#home-screen,#bottomNavWrap) .active\:scale-\[0\.99\]:active{
+:is(#home-screen,#family-screen,#bottomNavWrap) .active\:scale-\[0\.99\]:active{
   scale: 0.99 !important;
 }
 @property --tw-space-x-reverse{
@@ -1491,7 +1491,7 @@ body:has(#home-screen.active-page)>nav{display:none}
   inherits: false;
   initial-value: 1;
 }
-@supports ((-webkit-hyphens: none) and (not (margin-trim: inline))) or ((-moz-orient: inline) and (not (color:rgb(from red r g b)))){:is(#home-screen,#bottomNavWrap) *,:is(#home-screen,#bottomNavWrap) ::before,:is(#home-screen,#bottomNavWrap) ::after,:is(#home-screen,#bottomNavWrap) ::backdrop{
+@supports ((-webkit-hyphens: none) and (not (margin-trim: inline))) or ((-moz-orient: inline) and (not (color:rgb(from red r g b)))){:is(#home-screen,#family-screen,#bottomNavWrap) *,:is(#home-screen,#family-screen,#bottomNavWrap) ::before,:is(#home-screen,#family-screen,#bottomNavWrap) ::after,:is(#home-screen,#family-screen,#bottomNavWrap) ::backdrop{
       --tw-space-x-reverse: 0;
       --tw-border-style: solid;
       --tw-gradient-position: initial;
@@ -1538,28 +1538,28 @@ body:has(#home-screen.active-page)>nav{display:none}
       --tw-scale-z: 1;
     }
 }
-:is(#home-screen,#bottomNavWrap) .ambient-layer{
+:is(#home-screen,#family-screen,#bottomNavWrap) .ambient-layer{
       position: absolute;
       inset: 0;
       pointer-events: none;
       z-index: 0;
       overflow: hidden;
     }
-:is(#home-screen,#bottomNavWrap) .orb{
+:is(#home-screen,#family-screen,#bottomNavWrap) .orb{
       position: absolute;
       border-radius: 9999px;
       filter: blur(72px);
       opacity: 0.34;
       animation: driftOrb 13s ease-in-out infinite alternate;
     }
-:is(#home-screen,#bottomNavWrap) .orb-purple{
+:is(#home-screen,#family-screen,#bottomNavWrap) .orb-purple{
       width: 260px;
       height: 260px;
       background: #7b2cbf;
       top: -60px;
       left: -60px;
     }
-:is(#home-screen,#bottomNavWrap) .orb-blue{
+:is(#home-screen,#family-screen,#bottomNavWrap) .orb-blue{
       width: 280px;
       height: 280px;
       background: #3a86ff;
@@ -1567,7 +1567,7 @@ body:has(#home-screen.active-page)>nav{display:none}
       right: -85px;
       animation-delay: -5s;
     }
-:is(#home-screen,#bottomNavWrap) .orb-cyan{
+:is(#home-screen,#family-screen,#bottomNavWrap) .orb-cyan{
       width: 180px;
       height: 180px;
       background: #00bbf9;
@@ -1580,13 +1580,13 @@ body:has(#home-screen.active-page)>nav{display:none}
       0% { transform: translate(0, 0) scale(1); }
       100% { transform: translate(24px, 18px) scale(1.14); }
     }
-:is(#home-screen,#bottomNavWrap) .glass-card{
+:is(#home-screen,#family-screen,#bottomNavWrap) .glass-card{
       background: linear-gradient(145deg, rgba(22, 20, 48, 0.72), rgba(15, 20, 46, 0.78));
       border: 1px solid rgba(157, 78, 221, 0.22);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
     }
-:is(#home-screen,#bottomNavWrap) .glass-subtle{
+:is(#home-screen,#family-screen,#bottomNavWrap) .glass-subtle{
       background: rgba(18, 20, 44, 0.62);
       border: 1px solid rgba(255, 255, 255, 0.08);
       backdrop-filter: blur(12px);
@@ -1605,7 +1605,7 @@ body:has(#home-screen.active-page)>nav{display:none}
       opacity: 0;
       pointer-events: none;
     }
-:is(#home-screen,#bottomNavWrap) .bottom-nav{
+:is(#home-screen,#family-screen,#bottomNavWrap) .bottom-nav{
       background: linear-gradient(96deg, rgba(46, 16, 101, 0.92) 0%, rgba(123, 44, 191, 0.88) 48%, rgba(58, 134, 255, 0.88) 100%);
       border: 1px solid rgba(255, 255, 255, 0.22);
       box-shadow: 0 14px 36px rgba(9, 8, 18, 0.9), 0 0 26px rgba(123, 44, 191, 0.45);
@@ -1617,7 +1617,7 @@ body:has(#home-screen.active-page)>nav{display:none}
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
     }
-:is(#home-screen,#bottomNavWrap) .nav-btn{
+:is(#home-screen,#family-screen,#bottomNavWrap) .nav-btn{
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -1632,32 +1632,556 @@ body:has(#home-screen.active-page)>nav{display:none}
       transition: all 0.22s ease;
       cursor: pointer;
     }
-:is(#home-screen,#bottomNavWrap) .nav-btn svg{
+:is(#home-screen,#family-screen,#bottomNavWrap) .nav-btn svg{
       width: 21px;
       height: 21px;
       transition: transform 0.22s ease;
     }
-:is(#home-screen,#bottomNavWrap) .nav-btn.active{
+:is(#home-screen,#family-screen,#bottomNavWrap) .nav-btn.active{
       color: #ffffff;
       background: rgba(255, 255, 255, 0.16);
       border: 1px solid rgba(255, 255, 255, 0.58);
       box-shadow: 0 0 18px rgba(0, 187, 249, 0.48), inset 0 0 12px rgba(255, 255, 255, 0.18);
     }
-:is(#home-screen,#bottomNavWrap) .nav-btn.active svg{
+:is(#home-screen,#family-screen,#bottomNavWrap) .nav-btn.active svg{
       transform: translateY(-1px) scale(1.06);
     }
-:is(#home-screen,#bottomNavWrap) .wave-bar{
+:is(#home-screen,#family-screen,#bottomNavWrap) .wave-bar{
       width: 2.5px;
       border-radius: 99px;
       background: #00bbf9;
       animation: waveBounce 0.85s ease-in-out infinite alternate;
     }
-:is(#home-screen,#bottomNavWrap) .wave-bar:nth-child(2){ animation-delay: 0.18s; background: #ffffff; }
-:is(#home-screen,#bottomNavWrap) .wave-bar:nth-child(3){ animation-delay: 0.36s; background: #c084fc; }
+:is(#home-screen,#family-screen,#bottomNavWrap) .wave-bar:nth-child(2){ animation-delay: 0.18s; background: #ffffff; }
+:is(#home-screen,#family-screen,#bottomNavWrap) .wave-bar:nth-child(3){ animation-delay: 0.36s; background: #c084fc; }
 @keyframes waveBounce{
       0% { height: 4px; opacity: 0.65; }
       100% { height: 12px; opacity: 1; }
     }
+:is(#home-screen,#family-screen,#bottomNavWrap){
+  --color-cyan-200: oklch(91.7% 0.08 205.041);
+  --color-cyan-300: oklch(86.5% 0.127 207.078);
+  --color-cyan-500: oklch(71.5% 0.143 215.221);
+  --color-blue-300: oklch(80.9% 0.105 251.813);
+  --color-blue-500: oklch(62.3% 0.214 259.815);
+  --color-purple-100: oklch(94.6% 0.033 307.174);
+  --color-purple-300: oklch(82.7% 0.119 306.383);
+  --color-purple-400: oklch(71.4% 0.203 305.504);
+  --color-purple-500: oklch(62.7% 0.265 303.9);
+  --color-purple-600: oklch(55.8% 0.288 302.321);
+  --color-pink-500: oklch(65.6% 0.241 354.308);
+  --color-slate-200: oklch(92.9% 0.013 255.508);
+  --color-slate-400: oklch(70.4% 0.04 256.788);
+  --color-white: #fff;
+  --spacing: 0.25rem;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: calc(1 / 0.75);
+  --text-sm: 0.875rem;
+  --text-sm--line-height: calc(1.25 / 0.875);
+  --text-base: 1rem;
+  --text-base--line-height: calc(1.5 / 1);
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: calc(2 / 1.5);
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
+  --font-weight-black: 900;
+  --tracking-wider: 0.05em;
+  --radius-lg: 0.5rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .mx-auto{
+  margin-inline: auto !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .mt-1{
+  margin-top: var(--spacing) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .mb-2\.5{
+  margin-bottom: calc(var(--spacing) * 2.5) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .mb-3{
+  margin-bottom: calc(var(--spacing) * 3) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .mb-4{
+  margin-bottom: calc(var(--spacing) * 4) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .mb-5{
+  margin-bottom: calc(var(--spacing) * 5) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .flex{
+  display: flex !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .grid{
+  display: grid !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .h-4{
+  height: calc(var(--spacing) * 4) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .h-6{
+  height: calc(var(--spacing) * 6) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .h-7{
+  height: calc(var(--spacing) * 7) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .h-9{
+  height: calc(var(--spacing) * 9) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .h-11{
+  height: calc(var(--spacing) * 11) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .h-14{
+  height: calc(var(--spacing) * 14) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .w-4{
+  width: calc(var(--spacing) * 4) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .w-6{
+  width: calc(var(--spacing) * 6) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .w-7{
+  width: calc(var(--spacing) * 7) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .w-9{
+  width: calc(var(--spacing) * 9) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .w-11{
+  width: calc(var(--spacing) * 11) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .w-14{
+  width: calc(var(--spacing) * 14) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .min-w-0{
+  min-width: 0px !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .flex-1{
+  flex: 1 !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .shrink-0{
+  flex-shrink: 0 !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .grid-cols-2{
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .items-center{
+  align-items: center !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .justify-between{
+  justify-content: space-between !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .justify-center{
+  justify-content: center !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .gap-2{
+  gap: calc(var(--spacing) * 2) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .gap-2\.5{
+  gap: calc(var(--spacing) * 2.5) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .gap-3{
+  gap: calc(var(--spacing) * 3) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) :where(.space-y-2\.5 > :not(:last-child)){
+  --tw-space-y-reverse: 0 !important;
+  margin-block-start: calc(calc(var(--spacing) * 2.5) * var(--tw-space-y-reverse)) !important;
+  margin-block-end: calc(calc(var(--spacing) * 2.5) * calc(1 - var(--tw-space-y-reverse))) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .truncate{
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .overflow-x-auto{
+  overflow-x: auto !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .rounded-2xl{
+  border-radius: var(--radius-2xl) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .rounded-3xl{
+  border-radius: var(--radius-3xl) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .rounded-full{
+  border-radius: calc(infinity * 1px) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .rounded-lg{
+  border-radius: var(--radius-lg) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .border{
+  border-style: var(--tw-border-style) !important;
+  border-width: 1px !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .border-purple-400\/25{
+  border-color: color-mix(in srgb, oklch(71.4% 0.203 305.504) 25%, transparent) !important;
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-purple-400) 25%, transparent) !important;
+  }
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .border-white\/15{
+  border-color: color-mix(in srgb, #fff 15%, transparent) !important;
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-white) 15%, transparent) !important;
+  }
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .bg-blue-500\/25{
+  background-color: color-mix(in srgb, oklch(62.3% 0.214 259.815) 25%, transparent) !important;
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-blue-500) 25%, transparent) !important;
+  }
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .bg-cyan-500\/25{
+  background-color: color-mix(in srgb, oklch(71.5% 0.143 215.221) 25%, transparent) !important;
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-cyan-500) 25%, transparent) !important;
+  }
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .bg-purple-500\/25{
+  background-color: color-mix(in srgb, oklch(62.7% 0.265 303.9) 25%, transparent) !important;
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-purple-500) 25%, transparent) !important;
+  }
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .bg-white\/10{
+  background-color: color-mix(in srgb, #fff 10%, transparent) !important;
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-white) 10%, transparent) !important;
+  }
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .bg-gradient-to-br{
+  --tw-gradient-position: to bottom right in oklab !important;
+  background-image: linear-gradient(var(--tw-gradient-stops)) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .bg-gradient-to-r{
+  --tw-gradient-position: to right in oklab !important;
+  background-image: linear-gradient(var(--tw-gradient-stops)) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .from-\[\#3a86ff\]{
+  --tw-gradient-from: #3a86ff !important;
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position)) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .from-\[\#7b2cbf\]{
+  --tw-gradient-from: #7b2cbf !important;
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position)) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .from-\[\#7b2cbf\]\/35{
+  --tw-gradient-from: color-mix(in oklab, #7b2cbf 35%, transparent) !important;
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position)) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .from-\[\#9d4edd\]{
+  --tw-gradient-from: #9d4edd !important;
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position)) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .to-\[\#00bbf9\]{
+  --tw-gradient-to: #00bbf9 !important;
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position)) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .to-\[\#00bbf9\]\/30{
+  --tw-gradient-to: color-mix(in oklab, #00bbf9 30%, transparent) !important;
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position)) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .to-\[\#3a86ff\]{
+  --tw-gradient-to: #3a86ff !important;
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position)) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .to-pink-500{
+  --tw-gradient-to: var(--color-pink-500) !important;
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position)) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .p-3\.5{
+  padding: calc(var(--spacing) * 3.5) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .p-6{
+  padding: calc(var(--spacing) * 6) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .px-1{
+  padding-inline: var(--spacing) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .px-3\.5{
+  padding-inline: calc(var(--spacing) * 3.5) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .px-4{
+  padding-inline: calc(var(--spacing) * 4) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .py-1\.5{
+  padding-block: calc(var(--spacing) * 1.5) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .py-2\.5{
+  padding-block: calc(var(--spacing) * 2.5) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .pb-2{
+  padding-bottom: calc(var(--spacing) * 2) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .text-center{
+  text-align: center !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .text-2xl{
+  font-size: var(--text-2xl) !important;
+  line-height: var(--tw-leading, var(--text-2xl--line-height)) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .text-base{
+  font-size: var(--text-base) !important;
+  line-height: var(--tw-leading, var(--text-base--line-height)) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .text-sm{
+  font-size: var(--text-sm) !important;
+  line-height: var(--tw-leading, var(--text-sm--line-height)) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .text-xs{
+  font-size: var(--text-xs) !important;
+  line-height: var(--tw-leading, var(--text-xs--line-height)) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .text-\[11px\]{
+  font-size: 11px !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .font-black{
+  --tw-font-weight: var(--font-weight-black) !important;
+  font-weight: var(--font-weight-black) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .font-bold{
+  --tw-font-weight: var(--font-weight-bold) !important;
+  font-weight: var(--font-weight-bold) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .font-extrabold{
+  --tw-font-weight: var(--font-weight-extrabold) !important;
+  font-weight: var(--font-weight-extrabold) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .font-semibold{
+  --tw-font-weight: var(--font-weight-semibold) !important;
+  font-weight: var(--font-weight-semibold) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .tracking-wider{
+  --tw-tracking: var(--tracking-wider) !important;
+  letter-spacing: var(--tracking-wider) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .text-blue-300{
+  color: var(--color-blue-300) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .text-cyan-200{
+  color: var(--color-cyan-200) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .text-cyan-300{
+  color: var(--color-cyan-300) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .text-purple-100{
+  color: var(--color-purple-100) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .text-purple-300{
+  color: var(--color-purple-300) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .text-slate-200{
+  color: var(--color-slate-200) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .text-slate-400{
+  color: var(--color-slate-400) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .text-white{
+  color: var(--color-white) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .uppercase{
+  text-transform: uppercase !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .shadow{
+  --tw-shadow: 0 1px 3px 0 var(--tw-shadow-color, rgb(0 0 0 / 0.1)), 0 1px 2px -1px var(--tw-shadow-color, rgb(0 0 0 / 0.1)) !important;
+  box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow) !important;
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .transition{
+  transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to, opacity, box-shadow, transform, translate, scale, rotate, filter, -webkit-backdrop-filter, backdrop-filter, display, content-visibility, overlay, pointer-events !important;
+  transition-timing-function: var(--tw-ease, var(--default-transition-timing-function)) !important;
+  transition-duration: var(--tw-duration, var(--default-transition-duration)) !important;
+}
+@media (hover: hover){:is(#home-screen,#family-screen,#bottomNavWrap) .hover\:bg-purple-600\/60:hover{
+    background-color: color-mix(in srgb, oklch(55.8% 0.288 302.321) 60%, transparent) !important;
+  }
+@supports (color: color-mix(in lab, red, red)){:is(#home-screen,#family-screen,#bottomNavWrap) .hover\:bg-purple-600\/60:hover{
+      background-color: color-mix(in oklab, var(--color-purple-600) 60%, transparent) !important;
+    }
+}
+}
+:is(#home-screen,#family-screen,#bottomNavWrap) .active\:scale-95:active{
+  --tw-scale-x: 95% !important;
+  --tw-scale-y: 95% !important;
+  --tw-scale-z: 95% !important;
+  scale: var(--tw-scale-x) var(--tw-scale-y) !important;
+}
+@property --tw-space-y-reverse{
+  syntax: "*";
+  inherits: false;
+  initial-value: 0;
+}
+@property --tw-border-style{
+  syntax: "*";
+  inherits: false;
+  initial-value: solid;
+}
+@property --tw-gradient-position{
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-gradient-from{
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #0000;
+}
+@property --tw-gradient-via{
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #0000;
+}
+@property --tw-gradient-to{
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #0000;
+}
+@property --tw-gradient-stops{
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-gradient-via-stops{
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-gradient-from-position{
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+@property --tw-gradient-via-position{
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 50%;
+}
+@property --tw-gradient-to-position{
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+@property --tw-font-weight{
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-tracking{
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-shadow{
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-shadow-color{
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-shadow-alpha{
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+@property --tw-inset-shadow{
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-inset-shadow-color{
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-inset-shadow-alpha{
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+@property --tw-ring-color{
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-ring-shadow{
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-inset-ring-color{
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-inset-ring-shadow{
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-ring-inset{
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-ring-offset-width{
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --tw-ring-offset-color{
+  syntax: "*";
+  inherits: false;
+  initial-value: #fff;
+}
+@property --tw-ring-offset-shadow{
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-scale-x{
+  syntax: "*";
+  inherits: false;
+  initial-value: 1;
+}
+@property --tw-scale-y{
+  syntax: "*";
+  inherits: false;
+  initial-value: 1;
+}
+@property --tw-scale-z{
+  syntax: "*";
+  inherits: false;
+  initial-value: 1;
+}
+@supports ((-webkit-hyphens: none) and (not (margin-trim: inline))) or ((-moz-orient: inline) and (not (color:rgb(from red r g b)))){:is(#home-screen,#family-screen,#bottomNavWrap) *,:is(#home-screen,#family-screen,#bottomNavWrap) ::before,:is(#home-screen,#family-screen,#bottomNavWrap) ::after,:is(#home-screen,#family-screen,#bottomNavWrap) ::backdrop{
+      --tw-space-y-reverse: 0;
+      --tw-border-style: solid;
+      --tw-gradient-position: initial;
+      --tw-gradient-from: #0000;
+      --tw-gradient-via: #0000;
+      --tw-gradient-to: #0000;
+      --tw-gradient-stops: initial;
+      --tw-gradient-via-stops: initial;
+      --tw-gradient-from-position: 0%;
+      --tw-gradient-via-position: 50%;
+      --tw-gradient-to-position: 100%;
+      --tw-font-weight: initial;
+      --tw-tracking: initial;
+      --tw-shadow: 0 0 #0000;
+      --tw-shadow-color: initial;
+      --tw-shadow-alpha: 100%;
+      --tw-inset-shadow: 0 0 #0000;
+      --tw-inset-shadow-color: initial;
+      --tw-inset-shadow-alpha: 100%;
+      --tw-ring-color: initial;
+      --tw-ring-shadow: 0 0 #0000;
+      --tw-inset-ring-color: initial;
+      --tw-inset-ring-shadow: 0 0 #0000;
+      --tw-ring-inset: initial;
+      --tw-ring-offset-width: 0px;
+      --tw-ring-offset-color: #fff;
+      --tw-ring-offset-shadow: 0 0 #0000;
+      --tw-scale-x: 1;
+      --tw-scale-y: 1;
+      --tw-scale-z: 1;
+    }
+}
+body:has(#family-screen.active-page){background:#090812;padding:0;margin:0}
+body:has(#family-screen.active-page)>nav{display:none}
+#family-screen{position:relative;max-width:430px;margin:0 auto;overflow:hidden;background:#090812;min-height:100vh}
+#skyToast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-80px);background:rgba(18,15,42,.96);border:1px solid rgba(0,187,249,.55);color:#fff;padding:9px 18px;border-radius:99px;font:600 12px Inter,sans-serif;z-index:100001;opacity:0;pointer-events:none;white-space:nowrap;transition:.28s}
+#skyToast.show{transform:translateX(-50%);opacity:1}
 /* ===== NEW DESIGN END ===== */
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -1884,6 +2408,106 @@ body:has(#home-screen.active-page)>nav{display:none}
           <button onclick="switchHomeSubTab('popular')" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#7b2cbf] to-[#3a86ff] text-xs font-bold text-white">
             Explore Popular
           </button>
+        </div>
+      </div>
+</div>
+
+<div id="skyToast"></div>
+<script>
+let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('skyToast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+  </script>
+<div id="family-screen" class="app-page">
+<div class="ambient-layer">
+      <div class="orb orb-purple"></div>
+      <div class="orb orb-blue"></div>
+      <div class="orb orb-cyan"></div>
+    </div>
+
+    <div style="position:relative;z-index:1;padding:20px 16px 108px">
+        <div class="flex items-center justify-between mb-4">
+          <h1 class="text-2xl font-extrabold text-white">Family</h1>
+          <div class="flex items-center gap-2">
+            <button onclick="showToast('Search Families')" class="w-9 h-9 rounded-full glass-card flex items-center justify-center text-slate-200">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+            </button>
+            <button onclick="showToast('Create Family form opened')" class="px-4 py-1.5 rounded-full bg-gradient-to-r from-[#7b2cbf] to-[#3a86ff] text-xs font-bold text-white shadow">
+              Create
+            </button>
+          </div>
+        </div>
+
+        <!-- My Family Status Card (Reset State) -->
+        <div class="glass-card rounded-3xl p-6 text-center mb-5 border-purple-400/25">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-[#7b2cbf]/35 to-[#00bbf9]/30 border border-white/15 flex items-center justify-center mb-3">
+            <svg class="w-7 h-7 text-cyan-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+            </svg>
+          </div>
+          <h2 class="text-base font-bold text-white">You haven't joined a family yet</h2>
+          <p class="text-xs text-slate-400 mt-1 mb-4">Unite with friends, unlock exclusive tags &amp; weekly rewards.</p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="showToast('Create Family wizard opened')" class="py-2.5 rounded-full bg-gradient-to-r from-[#7b2cbf] to-[#3a86ff] text-xs font-bold text-white active:scale-95 transition">
+              Create Family
+            </button>
+            <button onclick="showToast('Exploring available families')" class="py-2.5 rounded-full glass-subtle text-xs font-semibold text-purple-100 active:scale-95 transition">
+              Explore Families
+            </button>
+          </div>
+        </div>
+
+        <!-- Family Perks Strip -->
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5 px-1">Family Perks</h3>
+        <div class="flex gap-2.5 overflow-x-auto pb-2 mb-4" style="scrollbar-width: none;">
+          <div class="glass-subtle rounded-2xl px-3.5 py-2.5 flex items-center gap-2 shrink-0">
+            <span class="w-6 h-6 rounded-lg bg-purple-500/25 text-purple-300 flex items-center justify-center text-xs">★</span>
+            <span class="text-xs font-semibold text-white">Exclusive Tag</span>
+          </div>
+          <div class="glass-subtle rounded-2xl px-3.5 py-2.5 flex items-center gap-2 shrink-0">
+            <span class="w-6 h-6 rounded-lg bg-blue-500/25 text-blue-300 flex items-center justify-center text-xs">💬</span>
+            <span class="text-xs font-semibold text-white">Group Chat</span>
+          </div>
+          <div class="glass-subtle rounded-2xl px-3.5 py-2.5 flex items-center gap-2 shrink-0">
+            <span class="w-6 h-6 rounded-lg bg-cyan-500/25 text-cyan-300 flex items-center justify-center text-xs">🎁</span>
+            <span class="text-xs font-semibold text-white">Weekly Rewards</span>
+          </div>
+        </div>
+
+        <!-- Discover Families List -->
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5 px-1">Discover Families</h3>
+        <div class="space-y-2.5">
+          <div class="glass-card rounded-2xl p-3.5 flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#7b2cbf] to-[#3a86ff] flex items-center justify-center text-sm font-black text-white shrink-0">SK</div>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-bold text-white truncate">SKY Legends</p>
+              <p class="text-[11px] text-slate-400">Members: 0/50 • LV.1</p>
+            </div>
+            <button onclick="showToast('Request sent to SKY Legends')" class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-purple-600/60 border border-white/15 text-xs font-bold text-white transition">Join</button>
+          </div>
+
+          <div class="glass-card rounded-2xl p-3.5 flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#3a86ff] to-[#00bbf9] flex items-center justify-center text-sm font-black text-white shrink-0">NV</div>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-bold text-white truncate">Night Vibes</p>
+              <p class="text-[11px] text-slate-400">Members: 0/50 • LV.1</p>
+            </div>
+            <button onclick="showToast('Request sent to Night Vibes')" class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-purple-600/60 border border-white/15 text-xs font-bold text-white transition">Join</button>
+          </div>
+
+          <div class="glass-card rounded-2xl p-3.5 flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#9d4edd] to-pink-500 flex items-center justify-center text-sm font-black text-white shrink-0">MS</div>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-bold text-white truncate">Music Soul</p>
+              <p class="text-[11px] text-slate-400">Members: 0/50 • LV.1</p>
+            </div>
+            <button onclick="showToast('Request sent to Music Soul')" class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-purple-600/60 border border-white/15 text-xs font-bold text-white transition">Join</button>
+          </div>
         </div>
       </div>
 </div>
@@ -4076,6 +4700,7 @@ function selectNav(btn, tabName) {
   var pageId = 'home-screen';
   if (tabName === 'home') pageId = 'home-screen';
   else if (tabName === 'me') pageId = 'me-screen';
+  else if (tabName === 'family') pageId = 'family-screen';
   else if (tabName === 'event' || tabName === 'room') pageId = 'pageEvent';
   else if (tabName === 'messages') pageId = 'pageMessages';
 
