@@ -718,48 +718,949 @@
   display: block;
 }
 
-/* ===== SKY HOME PURPLE DESIGN ===== */
-#home-screen.new-home-screen{background:radial-gradient(circle at 18% 12%,#1d1244 0%,#090812 52%,#071229 100%);padding:18px 16px 110px;max-width:430px;margin:0 auto;font-family:Inter,'Segoe UI',sans-serif}
-#home-screen .nh-topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
-#home-screen .nh-tabs{display:flex;align-items:center;gap:16px;background:none;border:0;padding:0}
-#home-screen .nh-icon-btn{background:none;border:0;color:#fff;font-size:22px;padding:0;width:auto;height:auto}
-#home-screen .nh-tab{background:none;border:0;border-radius:0;box-shadow:none;color:#94a3b8;font-size:17px;font-weight:600;padding:0 0 6px;border-bottom:3px solid transparent}
-#home-screen .nh-tab.active{background:none;box-shadow:none;color:#fff;font-size:20px;font-weight:800;border-bottom-color:#00bbf9}
-#home-screen .nh-search-pill{display:flex;align-items:center;gap:6px;padding:8px 13px;border-radius:99px;background:rgba(22,20,48,.75);border:1px solid rgba(157,78,221,.3);color:#a5f3fc;font-size:12px;font-weight:600}
-#home-screen .nh-search-pill svg{width:16px;height:16px}
-#home-screen .nh-banner{display:flex;align-items:center;justify-content:space-between;text-align:left;height:auto;min-height:0;padding:20px;margin:0 0 16px;border-radius:18px;border:1px solid rgba(192,132,252,.35);background:linear-gradient(125deg,#2e1065,#7b2cbf 46%,#3a86ff);box-shadow:0 14px 34px rgba(123,44,191,.32)}
-#home-screen .nh-banner h2{margin:8px 0 4px;font-size:18px;color:#fff;font-family:inherit;text-shadow:none}
-#home-screen .nh-banner .nh-sub{font-size:12px;color:#ede9fe;margin:0;letter-spacing:0}
-#home-screen .nh-pill{font-size:10px;font-weight:700;color:#a5f3fc;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:3px 10px}
-#home-screen .nh-banner-ico{font-size:26px;width:48px;height:48px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.15)}
-#home-screen .nh-cats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px}
-#home-screen .nh-cat-card{border-radius:16px;padding:10px 4px;text-align:center;border:1px solid rgba(255,255,255,.18)}
-#home-screen .nh-cat-w{background:linear-gradient(145deg,#1d4ed8,#0f172a)}
-#home-screen .nh-cat-c{background:linear-gradient(145deg,#6b21a8,#065f46)}
-#home-screen .nh-cat-p{background:linear-gradient(145deg,#be185d,#581c87)}
-#home-screen .nh-cat-f{background:linear-gradient(145deg,#4c1d95,#1e1b4b)}
-#home-screen .nh-cat-title{display:block;font-size:12px;font-weight:700;margin-bottom:6px}
-#home-screen .nh-cat-icon{font-size:20px;margin:0}
-#home-screen .nh-room-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-#home-screen .nh-room-card{aspect-ratio:1;min-height:0;height:auto;padding:12px;border-radius:16px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid rgba(157,78,221,.3);cursor:pointer;box-sizing:border-box}
-#home-screen .r1{background:linear-gradient(160deg,#5b21b6,#1e1b4b 58%,#090812)}
-#home-screen .r2{background:linear-gradient(160deg,#1d4ed8,#0f172a 60%,#090812)}
-#home-screen .r3{background:linear-gradient(160deg,#701a75,#1e1145 58%,#090812)}
-#home-screen .r4{background:linear-gradient(160deg,#312e81,#0b1120 62%,#090812)}
-#home-screen .nh-room-top{display:flex;justify-content:space-between;align-items:center}
-#home-screen .nh-badge{position:static;font-size:9px;font-weight:700;border-radius:99px;padding:3px 8px;background:linear-gradient(90deg,#9d4edd,#3a86ff)}
-#home-screen .nh-online{font-size:10px;background:rgba(0,0,0,.45);border-radius:99px;padding:3px 8px}
-#home-screen .nh-room-title{font-size:14px;font-weight:700;color:#fff}
-#home-screen .nh-room-sub{font-size:10px;color:#ddd6fe}
-.nh-bottom-nav{left:14px;right:14px;bottom:14px;max-width:402px;margin:0 auto;height:66px;padding:0 8px;border-radius:99px;border:1px solid rgba(255,255,255,.22);background:linear-gradient(96deg,rgba(46,16,101,.95),rgba(123,44,191,.92) 48%,rgba(58,134,255,.92));box-shadow:0 14px 36px rgba(9,8,18,.9),0 0 26px rgba(123,44,191,.45)}
-.nh-bottom-nav .nh-nav-item{color:rgba(255,255,255,.7);font-size:10px;font-weight:600;padding:6px 9px;border-radius:99px;border:1px solid transparent}
-.nh-bottom-nav .nh-nav-item.active{color:#fff;background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.55)}
-.nh-bottom-nav .nh-nav-item span.nh-ico{font-size:0;line-height:0}
-.nh-bottom-nav .nh-ico svg{width:21px;height:21px}
-body:has(#home-screen.active-page) > nav{display:none}
-#home-screen .nh-banner .nh-sub{display:block;background:none;border:0;padding:0;font-style:normal;box-shadow:none}
-#home-screen .nh-banner h2,#home-screen .nh-room-sub{font-style:normal}
+/* ===== NEW DESIGN (from supplied file) ===== */
+:where(#home-screen,#bottomNavWrap),:where(#home-screen,#bottomNavWrap) *,:where(#home-screen,#bottomNavWrap) *::before,:where(#home-screen,#bottomNavWrap) *::after{box-sizing:border-box;margin:0;padding:0;border:0 solid;-webkit-tap-highlight-color:transparent}
+:is(#home-screen,#bottomNavWrap) button{font:inherit;letter-spacing:inherit;color:inherit;background:transparent;border-radius:0;cursor:pointer}
+:where(#home-screen,#bottomNavWrap) h1,:where(#home-screen,#bottomNavWrap) h2,:where(#home-screen,#bottomNavWrap) h3{font-size:inherit;font-weight:inherit}
+:where(#home-screen,#bottomNavWrap) svg{display:block;vertical-align:middle}
+:is(#home-screen,#bottomNavWrap){font-family:Inter,sans-serif;color:#F8FAFC;line-height:1.5;font-style:normal;text-align:left}
+body:has(#home-screen.active-page){background:#090812;padding:0;margin:0}
+body:has(#home-screen.active-page)>nav{display:none}
+#home-screen{position:relative;max-width:430px;margin:0 auto;overflow:hidden;background:#090812;padding:0;min-height:100vh}
+#bottomNavWrap{position:fixed!important;max-width:402px;margin:0 auto;z-index:999!important}
+:is(#home-screen,#bottomNavWrap){
+  --color-emerald-200: oklch(90.5% 0.093 164.15);
+  --color-emerald-400: oklch(76.5% 0.177 163.223);
+  --color-cyan-200: oklch(91.7% 0.08 205.041);
+  --color-cyan-300: oklch(86.5% 0.127 207.078);
+  --color-cyan-400: oklch(78.9% 0.154 211.53);
+  --color-blue-200: oklch(88.2% 0.059 254.128);
+  --color-blue-400: oklch(70.7% 0.165 254.624);
+  --color-blue-500: oklch(62.3% 0.214 259.815);
+  --color-blue-600: oklch(54.6% 0.245 262.881);
+  --color-indigo-200: oklch(87% 0.065 274.039);
+  --color-indigo-400: oklch(67.3% 0.182 276.935);
+  --color-indigo-500: oklch(58.5% 0.233 277.117);
+  --color-purple-100: oklch(94.6% 0.033 307.174);
+  --color-purple-200: oklch(90.2% 0.063 306.703);
+  --color-purple-300: oklch(82.7% 0.119 306.383);
+  --color-purple-400: oklch(71.4% 0.203 305.504);
+  --color-purple-600: oklch(55.8% 0.288 302.321);
+  --color-fuchsia-200: oklch(90.3% 0.076 319.62);
+  --color-fuchsia-400: oklch(74% 0.238 322.16);
+  --color-fuchsia-500: oklch(66.7% 0.295 322.15);
+  --color-pink-200: oklch(89.9% 0.061 343.231);
+  --color-slate-300: oklch(86.9% 0.022 252.894);
+  --color-slate-400: oklch(70.4% 0.04 256.788);
+  --color-black: #000;
+  --color-white: #fff;
+  --spacing: 0.25rem;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: calc(1 / 0.75);
+  --text-sm: 0.875rem;
+  --text-sm--line-height: calc(1.25 / 0.875);
+  --text-base: 1rem;
+  --text-base--line-height: calc(1.5 / 1);
+  --text-lg: 1.125rem;
+  --text-lg--line-height: calc(1.75 / 1.125);
+  --text-xl: 1.25rem;
+  --text-xl--line-height: calc(1.75 / 1.25);
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
+  --font-weight-black: 900;
+  --tracking-tight: -0.025em;
+  --tracking-wider: 0.05em;
+  --leading-tight: 1.25;
+  --radius-2xl: 1rem;
+  --blur-2xl: 40px;
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+:is(#home-screen,#bottomNavWrap) .absolute{
+  position: absolute !important;
+}
+:is(#home-screen,#bottomNavWrap) .relative{
+  position: relative !important;
+}
+:is(#home-screen,#bottomNavWrap) .-top-10{
+  top: calc(var(--spacing) * -10) !important;
+}
+:is(#home-screen,#bottomNavWrap) .-right-8{
+  right: calc(var(--spacing) * -8) !important;
+}
+:is(#home-screen,#bottomNavWrap) .right-0{
+  right: 0px !important;
+}
+:is(#home-screen,#bottomNavWrap) .-bottom-1{
+  bottom: calc(var(--spacing) * -1) !important;
+}
+:is(#home-screen,#bottomNavWrap) .left-0{
+  left: 0px !important;
+}
+:is(#home-screen,#bottomNavWrap) .z-10{
+  z-index: 10 !important;
+}
+:is(#home-screen,#bottomNavWrap) .mx-auto{
+  margin-inline: auto !important;
+}
+:is(#home-screen,#bottomNavWrap) .mt-1{
+  margin-top: var(--spacing) !important;
+}
+:is(#home-screen,#bottomNavWrap) .mt-2{
+  margin-top: calc(var(--spacing) * 2) !important;
+}
+:is(#home-screen,#bottomNavWrap) .mb-2{
+  margin-bottom: calc(var(--spacing) * 2) !important;
+}
+:is(#home-screen,#bottomNavWrap) .mb-4{
+  margin-bottom: calc(var(--spacing) * 4) !important;
+}
+:is(#home-screen,#bottomNavWrap) .mb-5{
+  margin-bottom: calc(var(--spacing) * 5) !important;
+}
+:is(#home-screen,#bottomNavWrap) .flex{
+  display: flex !important;
+}
+:is(#home-screen,#bottomNavWrap) .grid{
+  display: grid !important;
+}
+:is(#home-screen,#bottomNavWrap) .hidden{
+  display: none !important;
+}
+:is(#home-screen,#bottomNavWrap) .inline-block{
+  display: inline-block !important;
+}
+:is(#home-screen,#bottomNavWrap) .aspect-square{
+  aspect-ratio: 1 / 1 !important;
+}
+:is(#home-screen,#bottomNavWrap) .h-3{
+  height: calc(var(--spacing) * 3) !important;
+}
+:is(#home-screen,#bottomNavWrap) .h-4{
+  height: calc(var(--spacing) * 4) !important;
+}
+:is(#home-screen,#bottomNavWrap) .h-5{
+  height: calc(var(--spacing) * 5) !important;
+}
+:is(#home-screen,#bottomNavWrap) .h-7{
+  height: calc(var(--spacing) * 7) !important;
+}
+:is(#home-screen,#bottomNavWrap) .h-8{
+  height: calc(var(--spacing) * 8) !important;
+}
+:is(#home-screen,#bottomNavWrap) .h-12{
+  height: calc(var(--spacing) * 12) !important;
+}
+:is(#home-screen,#bottomNavWrap) .h-16{
+  height: calc(var(--spacing) * 16) !important;
+}
+:is(#home-screen,#bottomNavWrap) .h-36{
+  height: calc(var(--spacing) * 36) !important;
+}
+:is(#home-screen,#bottomNavWrap) .h-\[3px\]{
+  height: 3px !important;
+}
+:is(#home-screen,#bottomNavWrap) .w-4{
+  width: calc(var(--spacing) * 4) !important;
+}
+:is(#home-screen,#bottomNavWrap) .w-5{
+  width: calc(var(--spacing) * 5) !important;
+}
+:is(#home-screen,#bottomNavWrap) .w-7{
+  width: calc(var(--spacing) * 7) !important;
+}
+:is(#home-screen,#bottomNavWrap) .w-8{
+  width: calc(var(--spacing) * 8) !important;
+}
+:is(#home-screen,#bottomNavWrap) .w-12{
+  width: calc(var(--spacing) * 12) !important;
+}
+:is(#home-screen,#bottomNavWrap) .w-16{
+  width: calc(var(--spacing) * 16) !important;
+}
+:is(#home-screen,#bottomNavWrap) .w-36{
+  width: calc(var(--spacing) * 36) !important;
+}
+:is(#home-screen,#bottomNavWrap) .shrink-0{
+  flex-shrink: 0 !important;
+}
+:is(#home-screen,#bottomNavWrap) .cursor-pointer{
+  cursor: pointer !important;
+}
+:is(#home-screen,#bottomNavWrap) .grid-cols-2{
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+:is(#home-screen,#bottomNavWrap) .grid-cols-3{
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+:is(#home-screen,#bottomNavWrap) .flex-col{
+  flex-direction: column !important;
+}
+:is(#home-screen,#bottomNavWrap) .items-center{
+  align-items: center !important;
+}
+:is(#home-screen,#bottomNavWrap) .items-end{
+  align-items: flex-end !important;
+}
+:is(#home-screen,#bottomNavWrap) .justify-between{
+  justify-content: space-between !important;
+}
+:is(#home-screen,#bottomNavWrap) .justify-center{
+  justify-content: center !important;
+}
+:is(#home-screen,#bottomNavWrap) .gap-1{
+  gap: var(--spacing) !important;
+}
+:is(#home-screen,#bottomNavWrap) .gap-2{
+  gap: calc(var(--spacing) * 2) !important;
+}
+:is(#home-screen,#bottomNavWrap) .gap-2\.5{
+  gap: calc(var(--spacing) * 2.5) !important;
+}
+:is(#home-screen,#bottomNavWrap) .gap-3{
+  gap: calc(var(--spacing) * 3) !important;
+}
+:is(#home-screen,#bottomNavWrap) .gap-5{
+  gap: calc(var(--spacing) * 5) !important;
+}
+:is(#home-screen,#bottomNavWrap) .gap-\[2px\]{
+  gap: 2px !important;
+}
+:is(#home-screen,#bottomNavWrap) :where(.-space-x-1\.5 > :not(:last-child)){
+  --tw-space-x-reverse: 0 !important;
+  margin-inline-start: calc(calc(var(--spacing) * -1.5) * var(--tw-space-x-reverse)) !important;
+  margin-inline-end: calc(calc(var(--spacing) * -1.5) * calc(1 - var(--tw-space-x-reverse))) !important;
+}
+:is(#home-screen,#bottomNavWrap) .truncate{
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+:is(#home-screen,#bottomNavWrap) .overflow-hidden{
+  overflow: hidden !important;
+}
+:is(#home-screen,#bottomNavWrap) .rounded-2xl{
+  border-radius: var(--radius-2xl) !important;
+}
+:is(#home-screen,#bottomNavWrap) .rounded-full{
+  border-radius: calc(infinity * 1px) !important;
+}
+:is(#home-screen,#bottomNavWrap) .border{
+  border-style: var(--tw-border-style) !important;
+  border-width: 1px !important;
+}
+:is(#home-screen,#bottomNavWrap) .border-blue-400\/25{
+  border-color: color-mix(in srgb, oklch(70.7% 0.165 254.624) 25%, transparent) !important;
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-blue-400) 25%, transparent) !important;
+  }
+}
+:is(#home-screen,#bottomNavWrap) .border-blue-400\/30{
+  border-color: color-mix(in srgb, oklch(70.7% 0.165 254.624) 30%, transparent) !important;
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-blue-400) 30%, transparent) !important;
+  }
+}
+:is(#home-screen,#bottomNavWrap) .border-emerald-400\/25{
+  border-color: color-mix(in srgb, oklch(76.5% 0.177 163.223) 25%, transparent) !important;
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-emerald-400) 25%, transparent) !important;
+  }
+}
+:is(#home-screen,#bottomNavWrap) .border-fuchsia-400\/25{
+  border-color: color-mix(in srgb, oklch(74% 0.238 322.16) 25%, transparent) !important;
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-fuchsia-400) 25%, transparent) !important;
+  }
+}
+:is(#home-screen,#bottomNavWrap) .border-indigo-400\/25{
+  border-color: color-mix(in srgb, oklch(67.3% 0.182 276.935) 25%, transparent) !important;
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-indigo-400) 25%, transparent) !important;
+  }
+}
+:is(#home-screen,#bottomNavWrap) .border-purple-400\/25{
+  border-color: color-mix(in srgb, oklch(71.4% 0.203 305.504) 25%, transparent) !important;
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-purple-400) 25%, transparent) !important;
+  }
+}
+:is(#home-screen,#bottomNavWrap) .border-purple-400\/35{
+  border-color: color-mix(in srgb, oklch(71.4% 0.203 305.504) 35%, transparent) !important;
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-purple-400) 35%, transparent) !important;
+  }
+}
+:is(#home-screen,#bottomNavWrap) .border-white\/20{
+  border-color: color-mix(in srgb, #fff 20%, transparent) !important;
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-white) 20%, transparent) !important;
+  }
+}
+:is(#home-screen,#bottomNavWrap) .border-white\/25{
+  border-color: color-mix(in srgb, #fff 25%, transparent) !important;
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-white) 25%, transparent) !important;
+  }
+}
+:is(#home-screen,#bottomNavWrap) .border-white\/40{
+  border-color: color-mix(in srgb, #fff 40%, transparent) !important;
+  @supports (color: color-mix(in lab, red, red)) {
+    border-color: color-mix(in oklab, var(--color-white) 40%, transparent) !important;
+  }
+}
+:is(#home-screen,#bottomNavWrap) .bg-black\/25{
+  background-color: color-mix(in srgb, #000 25%, transparent) !important;
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-black) 25%, transparent) !important;
+  }
+}
+:is(#home-screen,#bottomNavWrap) .bg-black\/45{
+  background-color: color-mix(in srgb, #000 45%, transparent) !important;
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-black) 45%, transparent) !important;
+  }
+}
+:is(#home-screen,#bottomNavWrap) .bg-blue-500\/90{
+  background-color: color-mix(in srgb, oklch(62.3% 0.214 259.815) 90%, transparent) !important;
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-blue-500) 90%, transparent) !important;
+  }
+}
+:is(#home-screen,#bottomNavWrap) .bg-cyan-300\/25{
+  background-color: color-mix(in srgb, oklch(86.5% 0.127 207.078) 25%, transparent) !important;
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-cyan-300) 25%, transparent) !important;
+  }
+}
+:is(#home-screen,#bottomNavWrap) .bg-fuchsia-500\/90{
+  background-color: color-mix(in srgb, oklch(66.7% 0.295 322.15) 90%, transparent) !important;
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-fuchsia-500) 90%, transparent) !important;
+  }
+}
+:is(#home-screen,#bottomNavWrap) .bg-indigo-500\/90{
+  background-color: color-mix(in srgb, oklch(58.5% 0.233 277.117) 90%, transparent) !important;
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-indigo-500) 90%, transparent) !important;
+  }
+}
+:is(#home-screen,#bottomNavWrap) .bg-white\/15{
+  background-color: color-mix(in srgb, #fff 15%, transparent) !important;
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in oklab, var(--color-white) 15%, transparent) !important;
+  }
+}
+:is(#home-screen,#bottomNavWrap) .bg-gradient-to-br{
+  --tw-gradient-position: to bottom right in oklab !important;
+  background-image: linear-gradient(var(--tw-gradient-stops)) !important;
+}
+:is(#home-screen,#bottomNavWrap) .bg-gradient-to-r{
+  --tw-gradient-position: to right in oklab !important;
+  background-image: linear-gradient(var(--tw-gradient-stops)) !important;
+}
+:is(#home-screen,#bottomNavWrap) .from-\[\#7b2cbf\]{
+  --tw-gradient-from: #7b2cbf !important;
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position)) !important;
+}
+:is(#home-screen,#bottomNavWrap) .from-\[\#9d4edd\]{
+  --tw-gradient-from: #9d4edd !important;
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position)) !important;
+}
+:is(#home-screen,#bottomNavWrap) .from-blue-500{
+  --tw-gradient-from: var(--color-blue-500) !important;
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position)) !important;
+}
+:is(#home-screen,#bottomNavWrap) .from-fuchsia-500{
+  --tw-gradient-from: var(--color-fuchsia-500) !important;
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position)) !important;
+}
+:is(#home-screen,#bottomNavWrap) .from-indigo-500{
+  --tw-gradient-from: var(--color-indigo-500) !important;
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position)) !important;
+}
+:is(#home-screen,#bottomNavWrap) .to-\[\#00bbf9\]{
+  --tw-gradient-to: #00bbf9 !important;
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position)) !important;
+}
+:is(#home-screen,#bottomNavWrap) .to-\[\#3a86ff\]{
+  --tw-gradient-to: #3a86ff !important;
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position)) !important;
+}
+:is(#home-screen,#bottomNavWrap) .to-blue-600{
+  --tw-gradient-to: var(--color-blue-600) !important;
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position)) !important;
+}
+:is(#home-screen,#bottomNavWrap) .to-cyan-400{
+  --tw-gradient-to: var(--color-cyan-400) !important;
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position)) !important;
+}
+:is(#home-screen,#bottomNavWrap) .to-purple-600{
+  --tw-gradient-to: var(--color-purple-600) !important;
+  --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position)) !important;
+}
+:is(#home-screen,#bottomNavWrap) .p-2\.5{
+  padding: calc(var(--spacing) * 2.5) !important;
+}
+:is(#home-screen,#bottomNavWrap) .p-3{
+  padding: calc(var(--spacing) * 3) !important;
+}
+:is(#home-screen,#bottomNavWrap) .p-5{
+  padding: calc(var(--spacing) * 5) !important;
+}
+:is(#home-screen,#bottomNavWrap) .px-0\.5{
+  padding-inline: calc(var(--spacing) * 0.5) !important;
+}
+:is(#home-screen,#bottomNavWrap) .px-2{
+  padding-inline: calc(var(--spacing) * 2) !important;
+}
+:is(#home-screen,#bottomNavWrap) .px-2\.5{
+  padding-inline: calc(var(--spacing) * 2.5) !important;
+}
+:is(#home-screen,#bottomNavWrap) .px-3\.5{
+  padding-inline: calc(var(--spacing) * 3.5) !important;
+}
+:is(#home-screen,#bottomNavWrap) .px-5{
+  padding-inline: calc(var(--spacing) * 5) !important;
+}
+:is(#home-screen,#bottomNavWrap) .py-0\.5{
+  padding-block: calc(var(--spacing) * 0.5) !important;
+}
+:is(#home-screen,#bottomNavWrap) .py-2{
+  padding-block: calc(var(--spacing) * 2) !important;
+}
+:is(#home-screen,#bottomNavWrap) .py-2\.5{
+  padding-block: calc(var(--spacing) * 2.5) !important;
+}
+:is(#home-screen,#bottomNavWrap) .py-20{
+  padding-block: calc(var(--spacing) * 20) !important;
+}
+:is(#home-screen,#bottomNavWrap) .text-center{
+  text-align: center !important;
+}
+:is(#home-screen,#bottomNavWrap) .text-left{
+  text-align: left !important;
+}
+:is(#home-screen,#bottomNavWrap) .text-base{
+  font-size: var(--text-base) !important;
+  line-height: var(--tw-leading, var(--text-base--line-height)) !important;
+}
+:is(#home-screen,#bottomNavWrap) .text-lg{
+  font-size: var(--text-lg) !important;
+  line-height: var(--tw-leading, var(--text-lg--line-height)) !important;
+}
+:is(#home-screen,#bottomNavWrap) .text-sm{
+  font-size: var(--text-sm) !important;
+  line-height: var(--tw-leading, var(--text-sm--line-height)) !important;
+}
+:is(#home-screen,#bottomNavWrap) .text-xl{
+  font-size: var(--text-xl) !important;
+  line-height: var(--tw-leading, var(--text-xl--line-height)) !important;
+}
+:is(#home-screen,#bottomNavWrap) .text-xs{
+  font-size: var(--text-xs) !important;
+  line-height: var(--tw-leading, var(--text-xs--line-height)) !important;
+}
+:is(#home-screen,#bottomNavWrap) .text-\[9px\]{
+  font-size: 9px !important;
+}
+:is(#home-screen,#bottomNavWrap) .text-\[10px\]{
+  font-size: 10px !important;
+}
+:is(#home-screen,#bottomNavWrap) .leading-tight{
+  --tw-leading: var(--leading-tight) !important;
+  line-height: var(--leading-tight) !important;
+}
+:is(#home-screen,#bottomNavWrap) .font-black{
+  --tw-font-weight: var(--font-weight-black) !important;
+  font-weight: var(--font-weight-black) !important;
+}
+:is(#home-screen,#bottomNavWrap) .font-bold{
+  --tw-font-weight: var(--font-weight-bold) !important;
+  font-weight: var(--font-weight-bold) !important;
+}
+:is(#home-screen,#bottomNavWrap) .font-extrabold{
+  --tw-font-weight: var(--font-weight-extrabold) !important;
+  font-weight: var(--font-weight-extrabold) !important;
+}
+:is(#home-screen,#bottomNavWrap) .font-medium{
+  --tw-font-weight: var(--font-weight-medium) !important;
+  font-weight: var(--font-weight-medium) !important;
+}
+:is(#home-screen,#bottomNavWrap) .font-semibold{
+  --tw-font-weight: var(--font-weight-semibold) !important;
+  font-weight: var(--font-weight-semibold) !important;
+}
+:is(#home-screen,#bottomNavWrap) .tracking-tight{
+  --tw-tracking: var(--tracking-tight) !important;
+  letter-spacing: var(--tracking-tight) !important;
+}
+:is(#home-screen,#bottomNavWrap) .tracking-wider{
+  --tw-tracking: var(--tracking-wider) !important;
+  letter-spacing: var(--tracking-wider) !important;
+}
+:is(#home-screen,#bottomNavWrap) .text-blue-200\/75{
+  color: color-mix(in srgb, oklch(88.2% 0.059 254.128) 75%, transparent) !important;
+  @supports (color: color-mix(in lab, red, red)) {
+    color: color-mix(in oklab, var(--color-blue-200) 75%, transparent) !important;
+  }
+}
+:is(#home-screen,#bottomNavWrap) .text-cyan-200{
+  color: var(--color-cyan-200) !important;
+}
+:is(#home-screen,#bottomNavWrap) .text-emerald-200{
+  color: var(--color-emerald-200) !important;
+}
+:is(#home-screen,#bottomNavWrap) .text-fuchsia-200\/75{
+  color: color-mix(in srgb, oklch(90.3% 0.076 319.62) 75%, transparent) !important;
+  @supports (color: color-mix(in lab, red, red)) {
+    color: color-mix(in oklab, var(--color-fuchsia-200) 75%, transparent) !important;
+  }
+}
+:is(#home-screen,#bottomNavWrap) .text-indigo-200\/75{
+  color: color-mix(in srgb, oklch(87% 0.065 274.039) 75%, transparent) !important;
+  @supports (color: color-mix(in lab, red, red)) {
+    color: color-mix(in oklab, var(--color-indigo-200) 75%, transparent) !important;
+  }
+}
+:is(#home-screen,#bottomNavWrap) .text-pink-200{
+  color: var(--color-pink-200) !important;
+}
+:is(#home-screen,#bottomNavWrap) .text-purple-100\/85{
+  color: color-mix(in srgb, oklch(94.6% 0.033 307.174) 85%, transparent) !important;
+  @supports (color: color-mix(in lab, red, red)) {
+    color: color-mix(in oklab, var(--color-purple-100) 85%, transparent) !important;
+  }
+}
+:is(#home-screen,#bottomNavWrap) .text-purple-200\/75{
+  color: color-mix(in srgb, oklch(90.2% 0.063 306.703) 75%, transparent) !important;
+  @supports (color: color-mix(in lab, red, red)) {
+    color: color-mix(in oklab, var(--color-purple-200) 75%, transparent) !important;
+  }
+}
+:is(#home-screen,#bottomNavWrap) .text-purple-300{
+  color: var(--color-purple-300) !important;
+}
+:is(#home-screen,#bottomNavWrap) .text-slate-300{
+  color: var(--color-slate-300) !important;
+}
+:is(#home-screen,#bottomNavWrap) .text-slate-400{
+  color: var(--color-slate-400) !important;
+}
+:is(#home-screen,#bottomNavWrap) .text-white{
+  color: var(--color-white) !important;
+}
+:is(#home-screen,#bottomNavWrap) .text-white\/90{
+  color: color-mix(in srgb, #fff 90%, transparent) !important;
+  @supports (color: color-mix(in lab, red, red)) {
+    color: color-mix(in oklab, var(--color-white) 90%, transparent) !important;
+  }
+}
+:is(#home-screen,#bottomNavWrap) .uppercase{
+  text-transform: uppercase !important;
+}
+:is(#home-screen,#bottomNavWrap) .shadow-\[0_0_10px_\#00bbf9\]{
+  --tw-shadow: 0 0 10px var(--tw-shadow-color, #00bbf9) !important;
+  box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow) !important;
+}
+:is(#home-screen,#bottomNavWrap) .shadow-\[0_14px_34px_rgba\(123\,44\,191\,0\.32\)\]{
+  --tw-shadow: 0 14px 34px var(--tw-shadow-color, rgba(123,44,191,0.32)) !important;
+  box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow) !important;
+}
+:is(#home-screen,#bottomNavWrap) .blur-2xl{
+  --tw-blur: blur(var(--blur-2xl)) !important;
+  filter: var(--tw-blur,) var(--tw-brightness,) var(--tw-contrast,) var(--tw-grayscale,) var(--tw-hue-rotate,) var(--tw-invert,) var(--tw-saturate,) var(--tw-sepia,) var(--tw-drop-shadow,) !important;
+}
+:is(#home-screen,#bottomNavWrap) .transition{
+  transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to, opacity, box-shadow, transform, translate, scale, rotate, filter, -webkit-backdrop-filter, backdrop-filter, display, content-visibility, overlay, pointer-events !important;
+  transition-timing-function: var(--tw-ease, var(--default-transition-timing-function)) !important;
+  transition-duration: var(--tw-duration, var(--default-transition-duration)) !important;
+}
+@media (hover: hover){:is(#home-screen,#bottomNavWrap) .hover\:text-white:hover{
+    color: var(--color-white) !important;
+  }
+}
+:is(#home-screen,#bottomNavWrap) .active\:scale-95:active{
+  --tw-scale-x: 95% !important;
+  --tw-scale-y: 95% !important;
+  --tw-scale-z: 95% !important;
+  scale: var(--tw-scale-x) var(--tw-scale-y) !important;
+}
+:is(#home-screen,#bottomNavWrap) .active\:scale-\[0\.98\]:active{
+  scale: 0.98 !important;
+}
+:is(#home-screen,#bottomNavWrap) .active\:scale-\[0\.99\]:active{
+  scale: 0.99 !important;
+}
+@property --tw-space-x-reverse{
+  syntax: "*";
+  inherits: false;
+  initial-value: 0;
+}
+@property --tw-border-style{
+  syntax: "*";
+  inherits: false;
+  initial-value: solid;
+}
+@property --tw-gradient-position{
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-gradient-from{
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #0000;
+}
+@property --tw-gradient-via{
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #0000;
+}
+@property --tw-gradient-to{
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #0000;
+}
+@property --tw-gradient-stops{
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-gradient-via-stops{
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-gradient-from-position{
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+@property --tw-gradient-via-position{
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 50%;
+}
+@property --tw-gradient-to-position{
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+@property --tw-leading{
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-font-weight{
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-tracking{
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-shadow{
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-shadow-color{
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-shadow-alpha{
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+@property --tw-inset-shadow{
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-inset-shadow-color{
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-inset-shadow-alpha{
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+@property --tw-ring-color{
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-ring-shadow{
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-inset-ring-color{
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-inset-ring-shadow{
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-ring-inset{
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-ring-offset-width{
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --tw-ring-offset-color{
+  syntax: "*";
+  inherits: false;
+  initial-value: #fff;
+}
+@property --tw-ring-offset-shadow{
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-blur{
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-brightness{
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-contrast{
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-grayscale{
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-hue-rotate{
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-invert{
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-opacity{
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-saturate{
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-sepia{
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-drop-shadow{
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-drop-shadow-color{
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-drop-shadow-alpha{
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+@property --tw-drop-shadow-size{
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-scale-x{
+  syntax: "*";
+  inherits: false;
+  initial-value: 1;
+}
+@property --tw-scale-y{
+  syntax: "*";
+  inherits: false;
+  initial-value: 1;
+}
+@property --tw-scale-z{
+  syntax: "*";
+  inherits: false;
+  initial-value: 1;
+}
+@supports ((-webkit-hyphens: none) and (not (margin-trim: inline))) or ((-moz-orient: inline) and (not (color:rgb(from red r g b)))){:is(#home-screen,#bottomNavWrap) *,:is(#home-screen,#bottomNavWrap) ::before,:is(#home-screen,#bottomNavWrap) ::after,:is(#home-screen,#bottomNavWrap) ::backdrop{
+      --tw-space-x-reverse: 0;
+      --tw-border-style: solid;
+      --tw-gradient-position: initial;
+      --tw-gradient-from: #0000;
+      --tw-gradient-via: #0000;
+      --tw-gradient-to: #0000;
+      --tw-gradient-stops: initial;
+      --tw-gradient-via-stops: initial;
+      --tw-gradient-from-position: 0%;
+      --tw-gradient-via-position: 50%;
+      --tw-gradient-to-position: 100%;
+      --tw-leading: initial;
+      --tw-font-weight: initial;
+      --tw-tracking: initial;
+      --tw-shadow: 0 0 #0000;
+      --tw-shadow-color: initial;
+      --tw-shadow-alpha: 100%;
+      --tw-inset-shadow: 0 0 #0000;
+      --tw-inset-shadow-color: initial;
+      --tw-inset-shadow-alpha: 100%;
+      --tw-ring-color: initial;
+      --tw-ring-shadow: 0 0 #0000;
+      --tw-inset-ring-color: initial;
+      --tw-inset-ring-shadow: 0 0 #0000;
+      --tw-ring-inset: initial;
+      --tw-ring-offset-width: 0px;
+      --tw-ring-offset-color: #fff;
+      --tw-ring-offset-shadow: 0 0 #0000;
+      --tw-blur: initial;
+      --tw-brightness: initial;
+      --tw-contrast: initial;
+      --tw-grayscale: initial;
+      --tw-hue-rotate: initial;
+      --tw-invert: initial;
+      --tw-opacity: initial;
+      --tw-saturate: initial;
+      --tw-sepia: initial;
+      --tw-drop-shadow: initial;
+      --tw-drop-shadow-color: initial;
+      --tw-drop-shadow-alpha: 100%;
+      --tw-drop-shadow-size: initial;
+      --tw-scale-x: 1;
+      --tw-scale-y: 1;
+      --tw-scale-z: 1;
+    }
+}
+:is(#home-screen,#bottomNavWrap) .ambient-layer{
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+:is(#home-screen,#bottomNavWrap) .orb{
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(72px);
+      opacity: 0.34;
+      animation: driftOrb 13s ease-in-out infinite alternate;
+    }
+:is(#home-screen,#bottomNavWrap) .orb-purple{
+      width: 260px;
+      height: 260px;
+      background: #7b2cbf;
+      top: -60px;
+      left: -60px;
+    }
+:is(#home-screen,#bottomNavWrap) .orb-blue{
+      width: 280px;
+      height: 280px;
+      background: #3a86ff;
+      bottom: 60px;
+      right: -85px;
+      animation-delay: -5s;
+    }
+:is(#home-screen,#bottomNavWrap) .orb-cyan{
+      width: 180px;
+      height: 180px;
+      background: #00bbf9;
+      top: 42%;
+      left: 34%;
+      opacity: 0.14;
+      animation-delay: -2.5s;
+    }
+@keyframes driftOrb{
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(24px, 18px) scale(1.14); }
+    }
+:is(#home-screen,#bottomNavWrap) .glass-card{
+      background: linear-gradient(145deg, rgba(22, 20, 48, 0.72), rgba(15, 20, 46, 0.78));
+      border: 1px solid rgba(157, 78, 221, 0.22);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+:is(#home-screen,#bottomNavWrap) .glass-subtle{
+      background: rgba(18, 20, 44, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+#bottomNavWrap{
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 16px;
+      z-index: 40;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+#bottomNavWrap.hidden-nav{
+      transform: translateY(120px);
+      opacity: 0;
+      pointer-events: none;
+    }
+:is(#home-screen,#bottomNavWrap) .bottom-nav{
+      background: linear-gradient(96deg, rgba(46, 16, 101, 0.92) 0%, rgba(123, 44, 191, 0.88) 48%, rgba(58, 134, 255, 0.88) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 14px 36px rgba(9, 8, 18, 0.9), 0 0 26px rgba(123, 44, 191, 0.45);
+      border-radius: 9999px;
+      padding: 6px 8px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+:is(#home-screen,#bottomNavWrap) .nav-btn{
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 8px 4px;
+      border-radius: 9999px;
+      color: rgba(255, 255, 255, 0.68);
+      font-size: 10px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      transition: all 0.22s ease;
+      cursor: pointer;
+    }
+:is(#home-screen,#bottomNavWrap) .nav-btn svg{
+      width: 21px;
+      height: 21px;
+      transition: transform 0.22s ease;
+    }
+:is(#home-screen,#bottomNavWrap) .nav-btn.active{
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.58);
+      box-shadow: 0 0 18px rgba(0, 187, 249, 0.48), inset 0 0 12px rgba(255, 255, 255, 0.18);
+    }
+:is(#home-screen,#bottomNavWrap) .nav-btn.active svg{
+      transform: translateY(-1px) scale(1.06);
+    }
+:is(#home-screen,#bottomNavWrap) .wave-bar{
+      width: 2.5px;
+      border-radius: 99px;
+      background: #00bbf9;
+      animation: waveBounce 0.85s ease-in-out infinite alternate;
+    }
+:is(#home-screen,#bottomNavWrap) .wave-bar:nth-child(2){ animation-delay: 0.18s; background: #ffffff; }
+:is(#home-screen,#bottomNavWrap) .wave-bar:nth-child(3){ animation-delay: 0.36s; background: #c084fc; }
+@keyframes waveBounce{
+      0% { height: 4px; opacity: 0.65; }
+      100% { height: 12px; opacity: 1; }
+    }
+/* ===== NEW DESIGN END ===== */
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 </head>
 <body>
 
@@ -772,70 +1673,257 @@ body:has(#home-screen.active-page) > nav{display:none}
   <div style="font-size:11px;color:var(--mut);margin-top:14px">Powered by Firebase • Safe Login</div>
 </div>
 
-<div id="home-screen" class="new-home-screen app-page active-page">
+<div id="home-screen" class="app-page active-page">
+<div class="ambient-layer">
+      <div class="orb orb-purple"></div>
+      <div class="orb orb-blue"></div>
+      <div class="orb orb-cyan"></div>
+    </div>
 
-  <div class="nh-topbar">
-    <div class="nh-tabs">
-      <button class="nh-icon-btn" onclick="openSidebar()">☰</button>
-      <button class="nh-tab active" onclick="switchHomeTab('popular', this)">Popular</button>
-      <button class="nh-tab" onclick="switchHomeTab('following', this)">Following</button>
-    </div>
-    <button class="nh-search-pill" onclick="openSearchModal()"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.2-5.2m0 0A7.5 7.5 0 105.2 5.2a7.5 7.5 0 0010.6 10.6z"/></svg><span>Search</span></button>
-  </div>
+    <div class="px-4 pt-5" style="position:relative;z-index:1;padding:20px 16px 108px">
+        <!-- Top Header -->
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-5">
+            <button id="tabPopular" onclick="switchHomeSubTab('popular')" class="relative text-xl font-extrabold text-white tracking-tight">
+              Popular
+              <span id="popularLine" class="absolute -bottom-1 left-0 right-0 h-[3px] rounded-full bg-gradient-to-r from-[#9d4edd] to-[#00bbf9] shadow-[0_0_10px_#00bbf9]"></span>
+            </button>
+            <button id="tabFollowing" onclick="switchHomeSubTab('following')" class="relative text-lg font-semibold text-slate-400 transition">
+              Following
+              <span id="followingLine" class="hidden absolute -bottom-1 left-0 right-0 h-[3px] rounded-full bg-gradient-to-r from-[#9d4edd] to-[#00bbf9] shadow-[0_0_10px_#00bbf9]"></span>
+            </button>
+          </div>
 
-  <div class="nh-banner" onclick="openRoom('Official Lounge','000000')">
-    <div><span class="nh-pill">LIVE PARTIES</span><h2>SKY CHAT Official</h2><div class="nh-sub">Live Voice Parties • Join Now</div></div>
-    <div class="nh-banner-ico">🎙️</div>
-  </div>
+          <button onclick="openSearchModal()" aria-label="Search User ID or Room ID" title="Search User ID / Room ID"
+                  class="px-3.5 py-2 rounded-full glass-card flex items-center gap-2 text-cyan-200 hover:text-white active:scale-95 transition">
+            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+            </svg>
+            <span class="text-xs font-semibold text-white/90">Search</span>
+          </button>
+        </div>
 
-  <div class="nh-cats">
-    <div class="nh-cat-card nh-cat-w" onclick="openRanking();showRank('wealth')"><span class="nh-cat-title">Wealth</span><span class="nh-cat-icon">💎</span></div>
-    <div class="nh-cat-card nh-cat-c" onclick="openRanking();showRank('charm')"><span class="nh-cat-title">Charm</span><span class="nh-cat-icon">🎁</span></div>
-    <div class="nh-cat-card nh-cat-p" onclick="openRanking();showRank('couple')"><span class="nh-cat-title">Couple</span><span class="nh-cat-icon">❤️</span></div>
-    <div class="nh-cat-card nh-cat-f" onclick="openFamily()"><span class="nh-cat-title">Family</span><span class="nh-cat-icon">🏠</span></div>
-  </div>
+        <!-- Popular View -->
+        <div id="homePopularView">
+          <!-- Hero Promo Banner -->
+          <div onclick="openRoom('Official Lounge', '000000')"
+               class="relative rounded-2xl p-5 mb-4 overflow-hidden cursor-pointer border border-purple-400/35 shadow-[0_14px_34px_rgba(123,44,191,0.32)] active:scale-[0.99] transition"
+               style="background: linear-gradient(125deg, #2e1065 0%, #7b2cbf 46%, #3a86ff 100%);">
+            <div class="absolute -right-8 -top-10 w-36 h-36 rounded-full bg-cyan-300/25 blur-2xl"></div>
+            <div class="relative z-10 flex items-center justify-between gap-3">
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-black/25 text-cyan-200 border border-white/20 mb-2">
+                  Live Parties
+                </span>
+                <h2 class="text-lg font-black text-white leading-tight">SKY CHAT Official</h2>
+                <p class="text-xs text-purple-100/85 mt-1">Live Voice Parties • Join Now</p>
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+                <svg class="w-7 h-7 text-cyan-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+                </svg>
+              </div>
+            </div>
+          </div>
 
-  <div id="room-list" class="nh-room-grid">
-    <div class="nh-room-card r1" onclick="joinRoom('music1')">
-      <div class="nh-room-top"><span class="nh-badge">🔥 Trending</span><span class="nh-online">12.8K</span></div>
-      <div><div class="nh-room-title">Music Room</div><div class="nh-room-sub">Voice Party</div></div>
-    </div>
-    <div class="nh-room-card r2" onclick="joinRoom('chat1')">
-      <div class="nh-room-top"><span class="nh-badge">🔴 Live</span><span class="nh-online">8.5K</span></div>
-      <div><div class="nh-room-title">Let's Chat</div><div class="nh-room-sub">Open Mic</div></div>
-    </div>
-    <div class="nh-room-card r3" onclick="joinRoom('game1')">
-      <div class="nh-room-top"><span class="nh-badge">🎮 Game</span><span class="nh-online">7.1K</span></div>
-      <div><div class="nh-room-title">BGMI Room</div><div class="nh-room-sub">Squad Up</div></div>
-    </div>
-    <div class="nh-room-card r4" onclick="joinRoom('music2')">
-      <div class="nh-room-top"><span class="nh-badge">🎵 Music</span><span class="nh-online">5.7K</span></div>
-      <div><div class="nh-room-title">Chill Vibes</div><div class="nh-room-sub">Live Beats</div></div>
-    </div>
-  </div>
+          <!-- 3 Leaderboard Pill Cards -->
+          <div class="grid grid-cols-3 gap-2.5 mb-5">
+            <!-- Wealth -->
+            <button onclick="selectNav(null,'event');showRank('wealth')"
+                    class="rounded-2xl p-2.5 text-left border border-blue-400/30 active:scale-95 transition"
+                    style="background: linear-gradient(145deg, #1d4ed8 0%, #0f172a 100%);">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-white">Wealth</span>
+                <svg class="w-4 h-4 text-cyan-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 013 3h-15a3 3 0 013-3m9 0v-3.375c0-.621-.503-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.007 0H9.497m5.007 0a7.454 7.454 0 01-.982-3.172M9.497 14.25a7.454 7.454 0 00.981-3.172" />
+                </svg>
+              </div>
+              <div class="flex items-center -space-x-1.5">
+                <span class="w-5 h-5 rounded-full bg-white/15 border border-white/40"></span>
+                <span class="w-5 h-5 rounded-full bg-white/15 border border-white/40"></span>
+                <span class="w-5 h-5 rounded-full bg-white/15 border border-white/40"></span>
+              </div>
+            </button>
+
+            <!-- Charm -->
+            <button onclick="selectNav(null,'event');showRank('charm')"
+                    class="rounded-2xl p-2.5 text-left border border-emerald-400/25 active:scale-95 transition"
+                    style="background: linear-gradient(145deg, #6b21a8 0%, #065f46 100%);">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-white">Charm</span>
+                <svg class="w-4 h-4 text-emerald-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 11.25v8.25a1.5 1.5 0 01-1.5 1.5H5.25a1.5 1.5 0 01-1.5-1.5v-8.25M12 4.875A2.625 2.625 0 109.375 7.5H12m0-2.625V7.5m0-2.625A2.625 2.625 0 1114.625 7.5H12m0 0V21m-8.625-9.75h18c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125h-18c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
+                </svg>
+              </div>
+              <div class="flex items-center -space-x-1.5">
+                <span class="w-5 h-5 rounded-full bg-white/15 border border-white/40"></span>
+                <span class="w-5 h-5 rounded-full bg-white/15 border border-white/40"></span>
+                <span class="w-5 h-5 rounded-full bg-white/15 border border-white/40"></span>
+              </div>
+            </button>
+
+            <!-- Couple -->
+            <button onclick="selectNav(null,'event');showRank('couple')"
+                    class="rounded-2xl p-2.5 text-left border border-fuchsia-400/25 active:scale-95 transition"
+                    style="background: linear-gradient(145deg, #be185d 0%, #581c87 100%);">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-white">Couple</span>
+                <svg class="w-4 h-4 text-pink-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+                </svg>
+              </div>
+              <div class="flex items-center -space-x-1.5">
+                <span class="w-5 h-5 rounded-full bg-white/15 border border-white/40"></span>
+                <span class="w-5 h-5 rounded-full bg-white/15 border border-white/40"></span>
+                <span class="w-5 h-5 rounded-full bg-white/15 border border-white/40"></span>
+              </div>
+            </button>
+          </div>
+
+          <!-- 2-Column Grid of Live Voice Room Cards -->
+          <div class="grid grid-cols-2 gap-3">
+            <!-- Official Lounge -->
+            <div onclick="openRoom('Official Lounge', '000000')" class="cursor-pointer active:scale-[0.98] transition">
+              <div class="relative aspect-square rounded-2xl overflow-hidden border border-purple-400/25 p-3 flex flex-col justify-between"
+                   style="background: linear-gradient(160deg, #5b21b6 0%, #1e1b4b 58%, #090812 100%);">
+                <div class="flex items-center justify-between">
+                  <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-gradient-to-r from-[#9d4edd] to-[#00bbf9] text-white">NEW</span>
+                  <div class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/45 text-[10px] font-semibold">
+                    <span class="flex items-end gap-[2px] h-3"><span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span></span>
+                    2
+                  </div>
+                </div>
+                <div>
+                  <p class="text-sm font-bold text-white truncate">Official Lounge</p>
+                  <p class="text-[10px] text-purple-200/75">Voice Party</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 mt-2 px-0.5">
+                <div class="w-5 h-5 rounded-full bg-gradient-to-br from-[#7b2cbf] to-[#00bbf9] flex items-center justify-center text-[9px] font-bold">S</div>
+                <span class="text-xs font-medium text-slate-300 truncate">SKY Official</span>
+              </div>
+            </div>
+
+            <!-- Chill Zone -->
+            <div onclick="openRoom('Chill Zone', '000012')" class="cursor-pointer active:scale-[0.98] transition">
+              <div class="relative aspect-square rounded-2xl overflow-hidden border border-blue-400/25 p-3 flex flex-col justify-between"
+                   style="background: linear-gradient(160deg, #1d4ed8 0%, #0f172a 60%, #090812 100%);">
+                <div class="flex items-center justify-between">
+                  <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-blue-500/90 text-white">NEW</span>
+                  <div class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/45 text-[10px] font-semibold">
+                    <span class="flex items-end gap-[2px] h-3"><span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span></span>
+                    1
+                  </div>
+                </div>
+                <div>
+                  <p class="text-sm font-bold text-white truncate">Chill Zone</p>
+                  <p class="text-[10px] text-blue-200/75">Open Mic</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 mt-2 px-0.5">
+                <div class="w-5 h-5 rounded-full bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center text-[9px] font-bold">G</div>
+                <span class="text-xs font-medium text-slate-300 truncate">Guest Host</span>
+              </div>
+            </div>
+
+            <!-- Music Room -->
+            <div onclick="openRoom('Music Room', '000024')" class="cursor-pointer active:scale-[0.98] transition">
+              <div class="relative aspect-square rounded-2xl overflow-hidden border border-fuchsia-400/25 p-3 flex flex-col justify-between"
+                   style="background: linear-gradient(160deg, #701a75 0%, #1e1145 58%, #090812 100%);">
+                <div class="flex items-center justify-between">
+                  <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-fuchsia-500/90 text-white">NEW</span>
+                  <div class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/45 text-[10px] font-semibold">
+                    <span class="flex items-end gap-[2px] h-3"><span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span></span>
+                    0
+                  </div>
+                </div>
+                <div>
+                  <p class="text-sm font-bold text-white truncate">Music Room</p>
+                  <p class="text-[10px] text-fuchsia-200/75">Live Beats</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 mt-2 px-0.5">
+                <div class="w-5 h-5 rounded-full bg-gradient-to-br from-fuchsia-500 to-purple-600 flex items-center justify-center text-[9px] font-bold">M</div>
+                <span class="text-xs font-medium text-slate-300 truncate">Music Host</span>
+              </div>
+            </div>
+
+            <!-- Night Adda -->
+            <div onclick="openRoom('Night Adda', '000036')" class="cursor-pointer active:scale-[0.98] transition">
+              <div class="relative aspect-square rounded-2xl overflow-hidden border border-indigo-400/25 p-3 flex flex-col justify-between"
+                   style="background: linear-gradient(160deg, #312e81 0%, #0b1120 62%, #090812 100%);">
+                <div class="flex items-center justify-between">
+                  <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-indigo-500/90 text-white">NEW</span>
+                  <div class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/45 text-[10px] font-semibold">
+                    <span class="flex items-end gap-[2px] h-3"><span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span></span>
+                    1
+                  </div>
+                </div>
+                <div>
+                  <p class="text-sm font-bold text-white truncate">Night Adda</p>
+                  <p class="text-[10px] text-indigo-200/75">Late Night Chat</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 mt-2 px-0.5">
+                <div class="w-5 h-5 rounded-full bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center text-[9px] font-bold">N</div>
+                <span class="text-xs font-medium text-slate-300 truncate">Night Host</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Following Sub-View -->
+        <div id="homeFollowingView" class="hidden py-20 text-center">
+          <div class="w-16 h-16 mx-auto rounded-2xl glass-card flex items-center justify-center text-purple-300 mb-4">
+            <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </div>
+          <p class="text-base font-bold text-white">No followed rooms yet</p>
+          <p class="text-xs text-slate-400 mt-1 mb-5">Follow hosts from Popular to catch them live.</p>
+          <button onclick="switchHomeSubTab('popular')" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#7b2cbf] to-[#3a86ff] text-xs font-bold text-white">
+            Explore Popular
+          </button>
+        </div>
+      </div>
 </div>
 
 <!-- Bottom Navigation -->
-<div class="nh-bottom-nav">
-  <div class="nh-nav-item active" onclick="selectNav(this, 'home')">
-    <span class="nh-ico"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M11.47 3.84a.75.75 0 011.06 0l8.69 8.69a.75.75 0 101.06-1.06l-8.689-8.69a2.25 2.25 0 00-3.182 0l-8.69 8.69a.75.75 0 001.061 1.06l8.69-8.69z"/><path d="M12 5.432l8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 01-.75-.75v-4.5a.75.75 0 00-.75-.75h-3a.75.75 0 00-.75.75V21a.75.75 0 01-.75.75H5.625a1.875 1.875 0 01-1.875-1.875v-6.198a2.29 2.29 0 00.091-.086L12 5.43z"/></svg></span><span>Home</span>
-  </div>
-  <div class="nh-nav-item" onclick="selectNav(this, 'family')">
-    <span class="nh-ico"><svg fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M8.25 6.75a3.75 3.75 0 117.5 0 3.75 3.75 0 01-7.5 0zM15.75 9.75a3 3 0 116 0 3 3 0 01-6 0zM2.25 9.75a3 3 0 116 0 3 3 0 01-6 0zM6.31 15.117A6.745 6.745 0 0112 12a6.745 6.745 0 016.709 7.498.75.75 0 01-.372.568A12.696 12.696 0 0112 21.75c-2.305 0-4.47-.612-6.337-1.684a.75.75 0 01-.372-.568 6.787 6.787 0 011.019-4.38z" clip-rule="evenodd"/></svg></span><span>Family</span>
-  </div>
-  <div class="nh-nav-item" onclick="selectNav(this, 'room')">
-    <span class="nh-ico"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M8.25 4.5a3.75 3.75 0 117.5 0v8.25a3.75 3.75 0 11-7.5 0V4.5z"/><path d="M6 10.5a.75.75 0 01.75.75v1.5a5.25 5.25 0 1010.5 0v-1.5a.75.75 0 011.5 0v1.5a6.751 6.751 0 01-6 6.709v2.291h3a.75.75 0 010 1.5h-7.5a.75.75 0 010-1.5h3v-2.291a6.751 6.751 0 01-6-6.709v-1.5A.75.75 0 016 10.5z"/></svg></span><span>Room</span>
-  </div>
-  <div class="nh-nav-item" onclick="selectNav(this, 'messages')">
-    <span class="nh-msg-badge">15</span>
-    <span class="nh-ico"><svg fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4.848 2.771A49.144 49.144 0 0112 2.25c2.43 0 4.817.178 7.152.52 1.978.292 3.348 2.024 3.348 3.97v6.02c0 1.946-1.37 3.678-3.348 3.97a48.901 48.901 0 01-3.476.383.39.39 0 00-.297.17l-2.755 4.133a.75.75 0 01-1.248 0l-2.755-4.133a.39.39 0 00-.297-.17 48.9 48.9 0 01-3.476-.384c-1.978-.29-3.348-2.024-3.348-3.97V6.741c0-1.946 1.37-3.68 3.348-3.97z" clip-rule="evenodd"/></svg></span><span>Messages</span>
-  </div>
-  <div class="nh-nav-item" onclick="selectNav(this, 'me')">
-    <span class="nh-ico"><svg fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M7.5 6a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM3.751 20.105a8.25 8.25 0 0116.498 0 .75.75 0 01-.437.695A18.683 18.683 0 0112 22.5c-2.786 0-5.433-.608-7.812-1.7a.75.75 0 01-.437-.695z" clip-rule="evenodd"/></svg></span><span>Me</span>
-  </div>
-</div>
+<div id="bottomNavWrap" class="bottom-nav-wrap">
+      <div class="bottom-nav">
+        <!-- 1. Home -->
+        <button class="nav-btn nh-nav-item active" data-tab="home" onclick="selectNav(this,'home')">
+          <svg fill="currentColor" viewBox="0 0 24 24"><path d="M11.47 3.84a.75.75 0 011.06 0l8.69 8.69a.75.75 0 101.06-1.06l-8.689-8.69a2.25 2.25 0 00-3.182 0l-8.69 8.69a.75.75 0 001.061 1.06l8.69-8.69z"/><path d="M12 5.432l8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 01-.75-.75v-4.5a.75.75 0 00-.75-.75h-3a.75.75 0 00-.75.75V21a.75.75 0 01-.75.75H5.625a1.875 1.875 0 01-1.875-1.875v-6.198a2.29 2.29 0 00.091-.086L12 5.43z"/></svg>
+          <span>Home</span>
+        </button>
 
-<!-- Search by User ID Popup -->
+        <!-- 2. Family -->
+        <button class="nav-btn nh-nav-item" data-tab="family" onclick="selectNav(this,'family')">
+          <svg fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M8.25 6.75a3.75 3.75 0 117.5 0 3.75 3.75 0 01-7.5 0zM15.75 9.75a3 3 0 116 0 3 3 0 01-6 0zM2.25 9.75a3 3 0 116 0 3 3 0 01-6 0zM6.31 15.117A6.745 6.745 0 0112 12a6.745 6.745 0 016.709 7.498.75.75 0 01-.372.568A12.696 12.696 0 0112 21.75c-2.305 0-4.47-.612-6.337-1.684a.75.75 0 01-.372-.568 6.787 6.787 0 011.019-4.38z" clip-rule="evenodd"/></svg>
+          <span>Family</span>
+        </button>
+
+        <!-- 3. Room -->
+        <button class="nav-btn nh-nav-item" data-tab="room" onclick="selectNav(this,'room')">
+          <svg fill="currentColor" viewBox="0 0 24 24"><path d="M8.25 4.5a3.75 3.75 0 117.5 0v8.25a3.75 3.75 0 11-7.5 0V4.5z"/><path d="M6 10.5a.75.75 0 01.75.75v1.5a5.25 5.25 0 1010.5 0v-1.5a.75.75 0 011.5 0v1.5a6.751 6.751 0 01-6 6.709v2.291h3a.75.75 0 010 1.5h-7.5a.75.75 0 010-1.5h3v-2.291a6.751 6.751 0 01-6-6.709v-1.5A.75.75 0 016 10.5z"/></svg>
+          <span>Room</span>
+        </button>
+
+        <!-- 4. Message -->
+        <button class="nav-btn nh-nav-item" data-tab="message" onclick="selectNav(this,'messages')">
+          <svg fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4.848 2.771A49.144 49.144 0 0112 2.25c2.43 0 4.817.178 7.152.52 1.978.292 3.348 2.024 3.348 3.97v6.02c0 1.946-1.37 3.678-3.348 3.97a48.901 48.901 0 01-3.476.383.39.39 0 00-.297.17l-2.755 4.133a.75.75 0 01-1.248 0l-2.755-4.133a.39.39 0 00-.297-.17 48.9 48.9 0 01-3.476-.384c-1.978-.29-3.348-2.024-3.348-3.97V6.741c0-1.946 1.37-3.68 3.348-3.97z" clip-rule="evenodd"/></svg>
+          <span>Message</span>
+        </button>
+
+        <!-- 5. Me -->
+        <button class="nav-btn nh-nav-item" data-tab="me" onclick="selectNav(this,'me')">
+          <svg fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M7.5 6a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM3.751 20.105a8.25 8.25 0 0116.498 0 .75.75 0 01-.437.695A18.683 18.683 0 0112 22.5c-2.786 0-5.433-.608-7.812-1.7a.75.75 0 01-.437-.695z" clip-rule="evenodd"/></svg>
+          <span>Me</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Search by User ID Popup -->
 <div id="nh-search-modal" class="nh-search-modal" onclick="if(event.target===this) closeSearchModal()">
   <div class="nh-search-box">
     <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -2344,6 +3432,31 @@ window.switchHomeTab = function(tab, btn) {
   document.querySelectorAll('.nh-tab').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
 };
+
+function switchHomeSubTab(sub) {
+      const popView = document.getElementById('homePopularView');
+      const folView = document.getElementById('homeFollowingView');
+      const popLine = document.getElementById('popularLine');
+      const folLine = document.getElementById('followingLine');
+      const popBtn = document.getElementById('tabPopular');
+      const folBtn = document.getElementById('tabFollowing');
+
+      if (sub === 'popular') {
+        popView.classList.remove('hidden');
+        folView.classList.add('hidden');
+        popLine.classList.remove('hidden');
+        folLine.classList.add('hidden');
+        popBtn.className = 'relative text-xl font-extrabold text-white tracking-tight';
+        folBtn.className = 'relative text-lg font-semibold text-slate-400 transition';
+      } else {
+        popView.classList.add('hidden');
+        folView.classList.remove('hidden');
+        popLine.classList.add('hidden');
+        folLine.classList.remove('hidden');
+        folBtn.className = 'relative text-xl font-extrabold text-white tracking-tight';
+        popBtn.className = 'relative text-lg font-semibold text-slate-400 transition';
+      }
+    }
 
 window.openSearchModal = function() {
   document.getElementById('nh-search-modal').style.display = 'flex';
