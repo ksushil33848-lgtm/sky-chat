@@ -1,0 +1,16 @@
+{
+  "name": "sky-chat",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sky Chat - Social Voice Chat App",
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js && node -e \"import('node:fs').then(fs=>{if(!fs.existsSync('index.html'))throw new Error('Missing index.html');console.log('Static site build verified.');})\"",
+    "lint": "node --check server.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}

@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SKY CHAT — Wallet</title>
+  <style>
+    :root {
+      --bg-dark: #0a0912;
+      --card: #151422;
+      --card-elevated: #1c1a2e;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --purple: #7e3af2;
+      --blue: #3b82f6;
+      --gold-1: #fbbf24;
+      --gold-2: #f59e0b;
+      --gold-3: #b45309;
+      --cyan-1: #38bdf8;
+      --cyan-2: #06b6d4;
+      --green: #22c55e;
+      --red: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    body {
+      background: #05040a;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      background: radial-gradient(circle at top right, rgba(126, 58, 242, 0.16), transparent 40%),
+                  radial-gradient(circle at top left, rgba(59, 130, 246, 0.12), transparent 38%),
+                  var(--bg-dark);
+      position: relative;
+      overflow-x: hidden;
+      padding-bottom: 92px;
+    }
+
+    /* Screens */
+    .screen { display: none; animation: fadeIn 0.2s ease; }
+    .screen.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      background: rgba(10, 9, 18, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-btn {
+      background: none;
+      border: none;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 10px;
+    }
+    .topbar-btn:active { background: rgba(255,255,255,0.08); }
+    .topbar-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .topbar-action {
+      color: var(--cyan-1);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      padding: 12px 16px 6px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(10, 9, 18, 0.6);
+    }
+    .tab-btn {
+      flex: 1;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 600;
+      padding: 10px 0 12px;
+      position: relative;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+    .tab-btn.active { color: #fff; }
+    .tab-btn.active::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 34px;
+      height: 3.5px;
+      border-radius: 4px;
+      background: linear-gradient(90deg, var(--purple), var(--blue));
+    }
+
+    .content { padding: 14px 16px; }
+
+    /* Hero Balance Cards */
+    .hero-card {
+      border-radius: 20px;
+      padding: 20px 18px;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.45);
+    }
+    .hero-coins {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 45%, #7e3af2 100%);
+    }
+    .hero-diamonds {
+      background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 55%, #7e3af2 100%);
+    }
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      right: -25px;
+      bottom: -25px;
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.12);
+    }
+    .hero-label {
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0.92;
+      margin-bottom: 6px;
+    }
+    .hero-value {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .history-pill {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: rgba(10, 9, 18, 0.35);
+      border: 1px solid rgba(255,255,255,0.22);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+    }
+
+    /* Daily Benefits Banner */
+    .banner-benefits {
+      background: linear-gradient(90deg, #1e1b4b, #4c1d95, #1d4ed8);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .banner-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--gold-1);
+    }
+    .banner-sub {
+      font-size: 11px;
+      color: #e2e8f0;
+      margin-top: 2px;
+    }
+    .banner-badge {
+      background: linear-gradient(135deg, var(--gold-1), var(--gold-2));
+      color: #0a0912;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    /* Section Header */
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 6px 0 12px;
+    }
+    .sec-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .country-btn {
+      background: var(--card-elevated);
+      border: 1px solid var(--border);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Payment Methods Grid */
+    .pay-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      margin-bottom: 18px;
+    }
+    .pay-pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .pay-pill.selected {
+      border-color: var(--purple);
+      background: rgba(126, 58, 242, 0.16);
+    }
+    .pay-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    /* Seller Cards */
+    .seller-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .seller-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .seller-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .avatar-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+    .seller-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--purple), var(--blue));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 17px;
+      border: 2px solid rgba(251, 191, 36, 0.65);
+    }
+    .online-tag {
+      position: absolute;
+      bottom: -5px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--green);
+      color: #052e16;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+    .seller-name {
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .seller-badge {
+      background: linear-gradient(90deg, var(--purple), var(--blue));
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .seller-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .seller-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .btn-chat, .btn-wa {
+      border: none;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-chat {
+      background: linear-gradient(90deg, var(--gold-1), var(--gold-2));
+      color: #0a0912;
+    }
+    .btn-wa {
+      background: #16a34a;
+      color: #fff;
+    }
+
+    /* Exchange Action Card (Diamonds Tab) */
+    .action-card {
+      background: var(--card);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+    .action-card:active { transform: scale(0.98); }
+    .action-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .action-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(251, 191, 36, 0.14);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+    }
+
+    /* Exchange List Screen */
+    .current-bar {
+      background: var(--card-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .exchange-row {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .exchange-coins {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--gold-1);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-exchange {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid var(--cyan-1);
+      color: var(--cyan-1);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-exchange:active { background: var(--cyan-2); color: #0a0912; }
+
+    /* Receipt Card */
+    .receipt-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .receipt-head {
+      background: linear-gradient(90deg, #16a34a, #22c55e);
+      color: #052e16;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .receipt-body { padding: 14px; }
+    .receipt-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .receipt-line strong { color: var(--text); }
+    .receipt-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding-top: 12px;
+      margin-top: 10px;
+      border-top: 1px dashed var(--border);
+      text-align: center;
+    }
+    .receipt-grid span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .receipt-grid b { font-size: 13.5px; }
+
+    /* History Screen */
+    .hist-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 10px;
+    }
+    .filter-select {
+      background: var(--card-elevated);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      outline: none;
+    }
+    .hist-summary {
+      text-align: right;
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .hist-row {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 9px;
+    }
+    .hist-amt {
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .amt-plus { color: var(--green); }
+    .amt-minus { color: var(--red); }
+    .hist-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .hist-time { text-align: right; font-size: 11px; color: var(--muted); line-height: 1.4; }
+    .hist-footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 11.5px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 999px;
+      padding: 7px 14px;
+      margin: 18px auto 0;
+      width: fit-content;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--muted);
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      font-size: 13px;
+    }
+    .empty-icon { font-size: 32px; margin-bottom: 8px; opacity: 0.7; }
+
+    /* Bottom Sheet Modal */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 60;
+    }
+    .backdrop.open { display: flex; }
+    .sheet {
+      width: 100%;
+      max-width: 430px;
+      background: var(--card-elevated);
+      border-top-left-radius: 22px;
+      border-top-right-radius: 22px;
+      border-top: 1px solid var(--border);
+      padding: 16px 16px 24px;
+      max-height: 78vh;
+      overflow-y: auto;
+    }
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.22);
+      margin: 0 auto 14px;
+    }
+    .sheet-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .country-item {
+      padding: 12px;
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      border: 1px solid transparent;
+      margin-bottom: 6px;
+      background: rgba(255,255,255,0.03);
+    }
+    .country-item.active {
+      border-color: var(--purple);
+      background: rgba(126, 58, 242, 0.16);
+    }
+
+    /* Chat Screen */
+    .chat-messages {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px 16px 130px;
+    }
+    .bubble {
+      max-width: 82%;
+      padding: 10px 13px;
+      border-radius: 14px;
+      font-size: 13.5px;
+      line-height: 1.4;
+    }
+    .bubble-in {
+      background: var(--card-elevated);
+      border: 1px solid var(--border);
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+    }
+    .bubble-out {
+      background: linear-gradient(135deg, var(--purple), var(--blue));
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+    .chat-composer {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 430px;
+      background: #0d0c18;
+      border-top: 1px solid var(--border);
+      padding: 10px 12px 14px;
+    }
+    .quick-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+    .chip {
+      background: var(--card-elevated);
+      border: 1px solid var(--border);
+      color: var(--cyan-1);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+    .input-row input {
+      flex: 1;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: #fff;
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .send-btn {
+      background: linear-gradient(135deg, var(--purple), var(--blue));
+      border: none;
+      color: #fff;
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 0 18px;
+      cursor: pointer;
+    }
+
+    /* Demo Floating Bar */
+    .demo-bar {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 400px;
+      background: rgba(21, 20, 34, 0.94);
+      border: 1px solid rgba(126, 58, 242, 0.45);
+      border-radius: 999px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      backdrop-filter: blur(10px);
+      z-index: 40;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    }
+    .demo-bar button {
+      background: linear-gradient(90deg, var(--purple), var(--blue));
+      border: none;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .demo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+    }
+    .demo-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 11px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .demo-btn.danger { border-color: rgba(239,68,68,0.45); color: #fca5a5; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--purple);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      z-index: 90;
+      display: none;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+
+    <!-- SCREEN 1: MAIN WALLET -->
+    <div id="screen-wallet" class="screen active">
+      <div class="topbar">
+        <button class="topbar-btn" onclick="showToast('Back to Me page')">‹ Back</button>
+        <div class="topbar-title">Wallet</div>
+        <button class="topbar-btn topbar-action" onclick="openScreen('screen-record')">Record</button>
+      </div>
+
+      <div class="tabs">
+        <button id="tab-coins" class="tab-btn active" onclick="switchWalletTab('coins')">Coins</button>
+        <button id="tab-diamonds" class="tab-btn" onclick="switchWalletTab('diamonds')">Diamonds</button>
+      </div>
+
+      <!-- COINS PANEL -->
+      <div id="panel-coins" class="content">
+        <div class="hero-card hero-coins">
+          <button class="history-pill" onclick="openHistory('coins')">History ›</button>
+          <div class="hero-label">My Coins</div>
+          <div class="hero-value">🪙 <span id="coins-balance">0</span></div>
+        </div>
+
+        <div class="banner-benefits">
+          <div>
+            <div class="banner-title">Daily Benefits</div>
+            <div class="banner-sub">Recharge bonus & extra VIP rewards</div>
+          </div>
+          <div class="banner-badge">2026</div>
+        </div>
+
+        <div class="sec-head">
+          <div class="sec-title">Recharge Methods</div>
+          <button id="country-pill" class="country-btn" onclick="openSheet('sheet-country')">🇮🇳 India ▾</button>
+        </div>
+
+        <div id="pay-methods" class="pay-grid"></div>
+
+        <div class="sec-head">
+          <div class="sec-title">Official Coin Sellers</div>
+          <span style="font-size:11px; color:var(--green); font-weight:700;">● Verified</span>
+        </div>
+
+        <div id="seller-list" class="seller-list"></div>
+      </div>
+
+      <!-- DIAMONDS PANEL -->
+      <div id="panel-diamonds" class="content" style="display:none;">
+        <div class="hero-card hero-diamonds">
+          <button class="history-pill" onclick="openHistory('diamonds')">History ›</button>
+          <div class="hero-label">My Diamonds</div>
+          <div class="hero-value">💎 <span id="diamonds-balance">0.0</span></div>
+        </div>
+
+        <div class="action-card" onclick="openScreen('screen-exchange')">
+          <div class="action-left">
+            <div class="action-icon">🔁</div>
+            <div>
+              <div style="font-size:14.5px; font-weight:700;">Exchange diamonds to coins</div>
+              <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">Instant conversion rate: 10,000 💎 → 3,300 🪙</div>
+            </div>
+          </div>
+          <span style="color:var(--muted); font-size:20px;">›</span>
+        </div>
+      </div>
+
+      <!-- Demo Bar -->
+      <div class="demo-bar">
+        <span style="font-size:12px; color:var(--muted); font-weight:600;">Fresh Reset State</span>
+        <button onclick="openSheet('sheet-demo')">Demo Controls</button>
+      </div>
+    </div>
+
+    <!-- SCREEN 2: EXCHANGE DIAMONDS TO COINS -->
+    <div id="screen-exchange" class="screen">
+      <div class="topbar">
+        <button class="topbar-btn" onclick="openScreen('screen-wallet')">‹</button>
+        <div class="topbar-title">Exchange diamonds to coins</div>
+        <div style="width:32px;"></div>
+      </div>
+      <div class="content">
+        <div class="current-bar">
+          <span style="font-size:13px; color:var(--muted); font-weight:600;">Current Diamonds</span>
+          <span style="font-size:16px; font-weight:800; color:var(--cyan-1);">💎 <span id="ex-current-diamonds">0</span></span>
+        </div>
+        <div class="sec-title" style="margin-bottom:12px;">Exchange Diamonds to Coins</div>
+        <div id="exchange-list"></div>
+      </div>
+    </div>
+
+    <!-- SCREEN 3: RECORD / ORDER RECEIPT -->
+    <div id="screen-record" class="screen">
+      <div class="topbar">
+        <button class="topbar-btn" onclick="openScreen('screen-wallet')">‹</button>
+        <div class="topbar-title">Order Record</div>
+        <button class="topbar-btn topbar-action" onclick="renderRecords(); showToast('Records refreshed')">Refresh</button>
+      </div>
+      <div class="content">
+        <div id="record-list"></div>
+        <div style="text-align:center; margin-top:16px; font-size:11.5px; color:var(--muted);">
+          If you do not receive coins within 30 minutes after payment, please contact
+          <span style="color:var(--gold-1); font-weight:700; cursor:pointer;" onclick="showToast('Help Center opened')">Help Center</span>.
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN 4: HISTORY -->
+    <div id="screen-history" class="screen">
+      <div class="topbar">
+        <button class="topbar-btn" onclick="openScreen('screen-wallet')">‹</button>
+        <div class="topbar-title">History</div>
+        <div style="width:32px;"></div>
+      </div>
+
+      <div class="tabs">
+        <button id="hist-tab-coins" class="tab-btn active" onclick="switchHistoryTab('coins')">Coins</button>
+        <button id="hist-tab-diamonds" class="tab-btn" onclick="switchHistoryTab('diamonds')">Diamonds</button>
+      </div>
+
+      <div class="content">
+        <div class="hist-controls">
+          <select id="hist-filter" class="filter-select" onchange="renderHistory()"></select>
+          <div class="hist-summary">
+            Income: <strong style="color:var(--green);" id="hist-income">0</strong><br />
+            Expend: <strong style="color:var(--red);" id="hist-expend">0</strong>
+          </div>
+        </div>
+        <div id="history-list"></div>
+        <div class="hist-footer">Only show out the data of last 30 days.</div>
+      </div>
+    </div>
+
+    <!-- SCREEN 5: IN-APP SELLER CHAT -->
+    <div id="screen-chat" class="screen">
+      <div class="topbar">
+        <button class="topbar-btn" onclick="openScreen('screen-wallet')">‹</button>
+        <div class="topbar-title" id="chat-seller-name">Seller Chat</div>
+        <button class="topbar-btn topbar-action" onclick="openCurrentSellerWhatsApp()">WhatsApp</button>
+      </div>
+      <div id="chat-messages" class="chat-messages"></div>
+      <div class="chat-composer">
+        <div class="quick-chips">
+          <button class="chip" onclick="sendChatMsg('Hi, I want 100K Coins')">100K Coins</button>
+          <button class="chip" onclick="sendChatMsg('Hi, I want 500K Coins')">500K Coins</button>
+          <button class="chip" onclick="sendChatMsg('Please share payment ID')">Payment ID?</button>
+          <button class="chip" onclick="sendChatMsg('What is the best rate today?')">Best Rate?</button>
+        </div>
+        <div class="input-row">
+          <input id="chat-input" type="text" placeholder="Type message..." onkeydown="if(event.key==='Enter') sendChatInput()" />
+          <button class="send-btn" onclick="sendChatInput()">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COUNTRY PICKER SHEET -->
+  <div id="sheet-country" class="backdrop" onclick="if(event.target===this) closeSheets()">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">
+        <span>Select Country / Region</span>
+        <button class="topbar-btn" onclick="closeSheets()">✕</button>
+      </div>
+      <div id="country-list"></div>
+    </div>
+  </div>
+
+  <!-- DEMO CONTROLS SHEET -->
+  <div id="sheet-demo" class="backdrop" onclick="if(event.target===this) closeSheets()">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">
+        <span>Demo Test Controls</span>
+        <button class="topbar-btn" onclick="closeSheets()">✕</button>
+      </div>
+      <div class="demo-grid">
+        <button class="demo-btn" onclick="demoAddCoins()">+500,000 Coins</button>
+        <button class="demo-btn" onclick="demoAddDiamonds()">+25,000 Diamonds</button>
+        <button class="demo-btn" onclick="demoSpendCoins()">-50,000 Game</button>
+        <button class="demo-btn danger" onclick="demoResetAll()">Reset All to 0</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const COUNTRIES = {
+      IN: {
+        name: "India", flag: "🇮🇳", currency: "INR",
+        methods: [
+          { name: "PhonePe", color: "#5f259f", icon: "पे" },
+          { name: "Paytm UPI", color: "#00baf2", icon: "P" },
+          { name: "Google Pay", color: "#2563eb", icon: "G" },
+          { name: "UPI", color: "#16a34a", icon: "U" }
+        ],
+        sellers: [
+          { id: "1001", name: "DOLLAR", tag: "LEADER", orders: "13,500", whatsapp: "919000000001" },
+          { id: "1002", name: "MARVEL", tag: "VERIFIED", orders: "10,500", whatsapp: "919000000002" },
+          { id: "1003", name: "RAJ SHAIKH", tag: "OFFICIAL", orders: "7,597", whatsapp: "919000000003" }
+        ]
+      },
+      PK: {
+        name: "Pakistan", flag: "🇵🇰", currency: "PKR",
+        methods: [
+          { name: "JazzCash", color: "#b91c1c", icon: "J" },
+          { name: "EasyPaisa", color: "#16a34a", icon: "E" },
+          { name: "SadaPay", color: "#f97316", icon: "S" },
+          { name: "Bank Transfer", color: "#3b82f6", icon: "B" }
+        ],
+        sellers: [
+          { id: "2001", name: "ALI TRADERS", tag: "OFFICIAL", orders: "8,210", whatsapp: "923000000001" },
+          { id: "2002", name: "HAMZA COINS", tag: "VERIFIED", orders: "5,140", whatsapp: "923000000002" }
+        ]
+      },
+      BD: {
+        name: "Bangladesh", flag: "🇧🇩", currency: "BDT",
+        methods: [
+          { name: "bKash", color: "#e11d48", icon: "b" },
+          { name: "Nagad", color: "#f59e0b", icon: "N" },
+          { name: "Rocket", color: "#7c3aed", icon: "R" },
+          { name: "Upay", color: "#0284c7", icon: "U" }
+        ],
+        sellers: [
+          { id: "3001", name: "DHAKA COINS", tag: "LEADER", orders: "9,400", whatsapp: "8801700000001" }
+        ]
+      },
+      AE: {
+        name: "UAE", flag: "🇦🇪", currency: "AED",
+        methods: [
+          { name: "Apple Pay", color: "#111827", icon: "A" },
+          { name: "Card", color: "#2563eb", icon: "C" },
+          { name: "PayPal", color: "#003087", icon: "P" },
+          { name: "Bank Transfer", color: "#0f766e", icon: "B" }
+        ],
+        sellers: [
+          { id: "4001", name: "DUBAI VIP", tag: "OFFICIAL", orders: "11,200", whatsapp: "971500000001" }
+        ]
+      },
+      SA: {
+        name: "Saudi Arabia", flag: "🇸🇦", currency: "SAR",
+        methods: [
+          { name: "mada", color: "#0284c7", icon: "m" },
+          { name: "STC Pay", color: "#6d28d9", icon: "S" },
+          { name: "Apple Pay", color: "#111827", icon: "A" },
+          { name: "Card", color: "#2563eb", icon: "C" }
+        ],
+        sellers: [
+          { id: "5001", name: "RIYADH STORE", tag: "VERIFIED", orders: "6,800", whatsapp: "966500000001" }
+        ]
+      },
+      NP: {
+        name: "Nepal", flag: "🇳🇵", currency: "NPR",
+        methods: [
+          { name: "eSewa", color: "#16a34a", icon: "e" },
+          { name: "Khalti", color: "#7e22ce", icon: "K" },
+          { name: "IME Pay", color: "#dc2626", icon: "I" },
+          { name: "ConnectIPS", color: "#2563eb", icon: "C" }
+        ],
+        sellers: [
+          { id: "6001", name: "KATHMANDU PAY", tag: "OFFICIAL", orders: "3,450", whatsapp: "9779800000001" }
+        ]
+      },
+      ID: {
+        name: "Indonesia", flag: "🇮🇩", currency: "IDR",
+        methods: [
+          { name: "DANA", color: "#0284c7", icon: "D" },
+          { name: "OVO", color: "#6d28d9", icon: "O" },
+          { name: "GoPay", color: "#16a34a", icon: "G" },
+          { name: "QRIS", color: "#dc2626", icon: "Q" }
+        ],
+        sellers: [
+          { id: "7001", name: "JAKARTA AGENCY", tag: "OFFICIAL", orders: "7,110", whatsapp: "6281200000001" }
+        ]
+      },
+      US: {
+        name: "United States", flag: "🇺🇸", currency: "USD",
+        methods: [
+          { name: "Apple Pay", color: "#111827", icon: "A" },
+          { name: "Google Pay", color: "#2563eb", icon: "G" },
+          { name: "PayPal", color: "#003087", icon: "P" },
+          { name: "Debit/Credit", color: "#4f46e5", icon: "C" }
+        ],
+        sellers: [
+          { id: "8001", name: "GLOBAL DESK", tag: "OFFICIAL", orders: "15,320", whatsapp: "15550000001" }
+        ]
+      }
+    };
+
+    const EXCHANGE_TIERS = [
+      { coins: 3300, diamonds: 10000 },
+      { coins: 33000, diamonds: 100000 },
+      { coins: 330000, diamonds: 1000000 },
+      { coins: 3300000, diamonds: 10000000 },
+      { coins: 33000000, diamonds: 100000000 },
+      { coins: 330000000, diamonds: 1000000000 }
+    ];
+
+    const COIN_FILTERS = ["All", "Recharge", "Gift", "Game", "Exchange", "Shopping", "Reward", "Activity", "User Relation", "Repay", "Lucky Bag", "Lucky Bag Refund", "BD Withdraw"];
+    const DIAMOND_FILTERS = ["All", "Gift", "Exchange", "Reward"];
+
+    const STORAGE_KEY = "skychat_wallet_state_v1";
+    let state = loadState();
+    let activeHistoryTab = "coins";
+    let currentSeller = null;
+
+    function defaultState() {
+      return {
+        country: "IN",
+        selectedMethod: "PhonePe",
+        coins: 0,
+        diamonds: 0,
+        records: [],
+        coinHistory: [],
+        diamondHistory: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...defaultState(), ...JSON.parse(raw) } : defaultState();
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderBalances();
+    }
+
+    function fmt(n) {
+      return Number(n).toLocaleString("en-US");
+    }
+
+    function nowParts() {
+      const d = new Date();
+      return {
+        date: d.toLocaleDateString("en-GB"),
+        time: d.toLocaleTimeString("en-GB", { hour12: false })
+      };
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => { t.style.display = "none"; }, 2200);
+    }
+
+    function openScreen(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      if (id === "screen-exchange") renderExchange();
+      if (id === "screen-record") renderRecords();
+      if (id === "screen-history") renderHistory();
+    }
+
+    function openSheet(id) {
+      document.getElementById(id).classList.add("open");
+      if (id === "sheet-country") renderCountryList();
+    }
+
+    function closeSheets() {
+      document.querySelectorAll(".backdrop").forEach(b => b.classList.remove("open"));
+    }
+
+    function switchWalletTab(tab) {
+      document.getElementById("tab-coins").classList.toggle("active", tab === "coins");
+      document.getElementById("tab-diamonds").classList.toggle("active", tab === "diamonds");
+      document.getElementById("panel-coins").style.display = tab === "coins" ? "block" : "none";
+      document.getElementById("panel-diamonds").style.display = tab === "diamonds" ? "block" : "none";
+    }
+
+    function renderBalances() {
+      document.getElementById("coins-balance").textContent = fmt(state.coins);
+      document.getElementById("diamonds-balance").textContent = state.diamonds.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      document.getElementById("ex-current-diamonds").textContent = fmt(state.diamonds);
+    }
+
+    function renderCountryUI() {
+      const c = COUNTRIES[state.country];
+      document.getElementById("country-pill").textContent = `${c.flag} ${c.name} ▾`;
+
+      const payEl = document.getElementById("pay-methods");
+      payEl.innerHTML = c.methods.map(m => `
+        <div class="pay-pill ${state.selectedMethod === m.name ? "selected" : ""}" onclick="selectMethod('${m.name}')">
+          <div class="pay-dot" style="background:${m.color}">${m.icon}</div>
+          <span>${m.name}</span>
+        </div>
+      `).join("");
+
+      const sellerEl = document.getElementById("seller-list");
+      sellerEl.innerHTML = c.sellers.map(s => `
+        <div class="seller-card">
+          <div class="seller-left">
+            <div class="avatar-wrap">
+              <div class="seller-avatar">${s.name[0]}</div>
+              <span class="online-tag">Online</span>
+            </div>
+            <div style="min-width:0;">
+              <div class="seller-name">${c.flag} ${s.name} <span class="seller-badge">${s.tag}</span></div>
+              <div class="seller-meta">ID: ${s.id} · 30d orders: ${s.orders}</div>
+            </div>
+          </div>
+          <div class="seller-actions">
+            <button class="btn-chat" onclick="openSellerChat('${s.id}')">Chat</button>
+            <button class="btn-wa" onclick="openWhatsApp('${s.name}', '${s.whatsapp}')">WhatsApp</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function selectMethod(name) {
+      state.selectedMethod = name;
+      saveState();
+      renderCountryUI();
+      showToast(`Selected: ${name}`);
+    }
+
+    function renderCountryList() {
+      const el = document.getElementById("country-list");
+      el.innerHTML = Object.entries(COUNTRIES).map(([code, c]) => `
+        <div class="country-item ${state.country === code ? "active" : ""}" onclick="changeCountry('${code}')">
+          <span style="font-size:14px; font-weight:600;">${c.flag} ${c.name}</span>
+          <span style="font-size:12px; color:var(--muted);">${c.currency}</span>
+        </div>
+      `).join("");
+    }
+
+    function changeCountry(code) {
+      state.country = code;
+      state.selectedMethod = COUNTRIES[code].methods[0].name;
+      saveState();
+      renderCountryUI();
+      closeSheets();
+      showToast(`Region switched to ${COUNTRIES[code].name}`);
+    }
+
+    function openSellerChat(id) {
+      const c = COUNTRIES[state.country];
+      currentSeller = c.sellers.find(s => s.id === id) || c.sellers[0];
+      document.getElementById("chat-seller-name").textContent = currentSeller.name;
+      const box = document.getElementById("chat-messages");
+      box.innerHTML = `
+        <div class="bubble bubble-in">
+          Hello! Welcome to <b>${currentSeller.name}</b> Official Coin Desk (${c.name}).<br/>
+          Select a pack below or send a message for instant coin recharge.
+        </div>
+      `;
+      openScreen("screen-chat");
+    }
+
+    function sendChatInput() {
+      const inp = document.getElementById("chat-input");
+      const text = inp.value.trim();
+      if (!text) return;
+      inp.value = "";
+      sendChatMsg(text);
+    }
+
+    function sendChatMsg(text) {
+      const box = document.getElementById("chat-messages");
+      box.innerHTML += `<div class="bubble bubble-out">${text}</div>`;
+      setTimeout(() => {
+        box.innerHTML += `<div class="bubble bubble-in">Got it! Our agent will share the ${state.selectedMethod} details shortly. (Demo mode)</div>`;
+        window.scrollTo(0, document.body.scrollHeight);
+      }, 450);
+    }
+
+    function openWhatsApp(name, number) {
+      const msg = encodeURIComponent(`Hi ${name}, I want to recharge coins on SKY CHAT (UID: 227833).`);
+      window.open(`https://wa.me/${number}?text=${msg}`, "_blank");
+    }
+
+    function openCurrentSellerWhatsApp() {
+      if (currentSeller) openWhatsApp(currentSeller.name, currentSeller.whatsapp);
+    }
+
+    function renderExchange() {
+      document.getElementById("ex-current-diamonds").textContent = fmt(state.diamonds);
+      document.getElementById("exchange-list").innerHTML = EXCHANGE_TIERS.map(t => `
+        <div class="exchange-row">
+          <div class="exchange-coins">🪙 ${fmt(t.coins)}</div>
+          <button class="btn-exchange" onclick="doExchange(${t.coins}, ${t.diamonds})">💎 ${fmt(t.diamonds)}</button>
+        </div>
+      `).join("");
+    }
+
+    function doExchange(coins, diamonds) {
+      if (state.diamonds < diamonds) {
+        showToast("Not enough diamonds");
+        return;
+      }
+      state.diamonds -= diamonds;
+      state.coins += coins;
+      const now = nowParts();
+      state.coinHistory.unshift({ amount: coins, category: "Exchange", note: "Exchanged from diamonds", date: now.date, time: now.time });
+      state.diamondHistory.unshift({ amount: -diamonds, category: "Exchange", note: "Exchange diamonds to coin", date: now.date, time: now.time });
+      saveState();
+      renderExchange();
+      showToast(`Exchanged for +${fmt(coins)} coins!`);
+    }
+
+    function renderRecords() {
+      const el = document.getElementById("record-list");
+      if (!state.records.length) {
+        el.innerHTML = `<div class="empty-state"><div class="empty-icon">🧾</div>No recharge orders yet.</div>`;
+        return;
+      }
+      el.innerHTML = state.records.map(r => `
+        <div class="receipt-card">
+          <div class="receipt-head">
+            <span>ID:${r.id}</span>
+            <span>${r.status}</span>
+          </div>
+          <div class="receipt-body">
+            <div class="receipt-line"><span>Order Time:</span><strong>${r.time}</strong></div>
+            <div class="receipt-line"><span>Complete Time:</span><strong>${r.time}</strong></div>
+            <div class="receipt-grid">
+              <div><span>Coins</span><b>🪙 ${fmt(r.coins)}</b></div>
+              <div><span>Price</span><b>${r.price}</b></div>
+              <div><span>Channel</span><b>${r.channel}</b></div>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openHistory(tab) {
+      activeHistoryTab = tab;
+      document.getElementById("hist-tab-coins").classList.toggle("active", tab === "coins");
+      document.getElementById("hist-tab-diamonds").classList.toggle("active", tab === "diamonds");
+      populateHistoryFilters();
+      openScreen("screen-history");
+    }
+
+    function switchHistoryTab(tab) {
+      activeHistoryTab = tab;
+      document.getElementById("hist-tab-coins").classList.toggle("active", tab === "coins");
+      document.getElementById("hist-tab-diamonds").classList.toggle("active", tab === "diamonds");
+      populateHistoryFilters();
+      renderHistory();
+    }
+
+    function populateHistoryFilters() {
+      const list = activeHistoryTab === "coins" ? COIN_FILTERS : DIAMOND_FILTERS;
+      document.getElementById("hist-filter").innerHTML = list.map(f => `<option value="${f}">${f}</option>`).join("");
+    }
+
+    function renderHistory() {
+      const filter = document.getElementById("hist-filter").value || "All";
+      const src = activeHistoryTab === "coins" ? state.coinHistory : state.diamondHistory;
+      const items = filter === "All" ? src : src.filter(x => x.category === filter);
+
+      let income = 0, expend = 0;
+      items.forEach(x => { if (x.amount >= 0) income += x.amount; else expend += x.amount; });
+      document.getElementById("hist-income").textContent = fmt(income);
+      document.getElementById("hist-expend").textContent = fmt(expend);
+
+      const el = document.getElementById("history-list");
+      if (!items.length) {
+        el.innerHTML = `<div class="empty-state"><div class="empty-icon">📜</div>No ${activeHistoryTab} history records.</div>`;
+        return;
+      }
+      el.innerHTML = items.map(x => `
+        <div class="hist-row">
+          <div>
+            <div class="hist-amt ${x.amount >= 0 ? "amt-plus" : "amt-minus"}">${x.amount >= 0 ? "+" : ""}${fmt(x.amount)}</div>
+            <div class="hist-sub">${x.note} · ${x.category}</div>
+          </div>
+          <div class="hist-time">${x.date}<br/>${x.time}</div>
+        </div>
+      `).join("");
+    }
+
+    // Demo Controls
+    function demoAddCoins() {
+      state.coins += 500000;
+      const now = nowParts();
+      const orderId = "SKY." + Math.floor(10000000 + Math.random() * 89999999);
+      const cur = COUNTRIES[state.country].currency;
+      state.records.unshift({
+        id: orderId, status: "Successful", time: `${now.date} ${now.time}`,
+        coins: 500000, price: `${cur} 100`, channel: state.selectedMethod
+      });
+      state.coinHistory.unshift({ amount: 500000, category: "Recharge", note: `${state.selectedMethod} Recharge`, date: now.date, time: now.time });
+      saveState();
+      closeSheets();
+      showToast("+500,000 Coins added (Demo)");
+    }
+
+    function demoAddDiamonds() {
+      state.diamonds += 25000;
+      const now = nowParts();
+      state.diamondHistory.unshift({ amount: 25000, category: "Gift", note: "Receive gift", date: now.date, time: now.time });
+      saveState();
+      closeSheets();
+      showToast("+25,000 Diamonds added (Demo)");
+    }
+
+    function demoSpendCoins() {
+      if (state.coins < 50000) { showToast("Add demo coins first"); return; }
+      state.coins -= 50000;
+      const now = nowParts();
+      state.coinHistory.unshift({ amount: -50000, category: "Game", note: "Greedy Fruit", date: now.date, time: now.time });
+      saveState();
+      closeSheets();
+      showToast("-50,000 Game entry logged");
+    }
+
+    function demoResetAll() {
+      state = defaultState();
+      saveState();
+      renderCountryUI();
+      closeSheets();
+      showToast("All Wallet data reset to 0");
+    }
+
+    // Init
+    populateHistoryFilters();
+    renderBalances();
+    renderCountryUI();
+  </script>
+</body>
+</html>
