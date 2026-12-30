@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SKY CHAT • Edit Profile</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-obsidian: #0a0912;
+            --card-surface: #151422;
+            --card-border: rgba(255, 255, 255, 0.08);
+            --purple-start: #7e3af2;
+            --blue-end: #3b82f6;
+            --text-muted: #9894b0;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #06050c;
+            color: #ffffff;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        /* Mobile App Container */
+        .app-frame {
+            width: 100%;
+            max-width: 420px;
+            min-height: 100vh;
+            background-color: var(--bg-obsidian);
+            background-image: radial-gradient(circle at 50% 0%, rgba(126, 58, 242, 0.16) 0%, rgba(10, 9, 18, 0) 48%);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.75);
+            overflow-x: hidden;
+        }
+
+        /* Purple-to-Electric-Blue Hero Card */
+        .hero-gradient {
+            background: linear-gradient(135deg, #7e3af2 0%, #5b4cf5 52%, #3b82f6 100%);
+            box-shadow: 0 12px 30px rgba(91, 76, 245, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+        }
+
+        /* Deep Surface Cards */
+        .surface-card {
+            background-color: var(--card-surface);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+        }
+
+        .row-divider {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        /* Gender Selector Pills */
+        .gender-pill {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #cfcbe2;
+            transition: all 0.2s ease;
+        }
+
+        .gender-pill.active {
+            background: linear-gradient(135deg, #7e3af2 0%, #3b82f6 100%);
+            border-color: rgba(255, 255, 255, 0.35);
+            color: #ffffff;
+            box-shadow: 0 0 12px rgba(59, 130, 246, 0.45);
+        }
+
+        /* Interest Tag Pills */
+        .interest-tag {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #cbc7df;
+            transition: all 0.18s ease;
+        }
+
+        .interest-tag.active {
+            background: linear-gradient(135deg, rgba(126, 58, 242, 0.32), rgba(59, 130, 246, 0.32));
+            border-color: #60a5fa;
+            color: #ffffff;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.25);
+        }
+
+        /* Primary Save Button */
+        .btn-save {
+            background: linear-gradient(90deg, #7e3af2 0%, #3b82f6 100%);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.35);
+            transition: transform 0.14s ease, opacity 0.14s ease;
+        }
+
+        .btn-save:active {
+            transform: scale(0.98);
+        }
+
+        /* Dark Mode Date Picker Indicator */
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(0.85);
+            cursor: pointer;
+        }
+
+        /* Pulsing Recorder Dot */
+        @keyframes pulseRec {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.35); opacity: 0.55; }
+        }
+
+        .rec-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #f43f5e;
+            animation: pulseRec 0.9s ease-in-out infinite;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            top: 72px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-14px);
+            background: rgba(21, 20, 34, 0.96);
+            border: 1px solid rgba(96, 165, 250, 0.5);
+            color: #ffffff;
+            padding: 9px 18px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 100;
+            white-space: nowrap;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Bottom Action Bar Backdrop */
+        .bottom-bar {
+            background: linear-gradient(180deg, rgba(10, 9, 18, 0) 0%, rgba(10, 9, 18, 0.94) 28%, #0a0912 100%);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-frame">
+        <!-- Toast Notification -->
+        <div id="toast" class="toast">Done!</div>
+
+        <!-- 1. Top Header Bar -->
+        <header class="sticky top-0 z-30 flex items-center justify-between px-4 py-3.5 bg-[#0a0912]/90 backdrop-blur-md border-b border-white/5">
+            <button id="backBtn" type="button" class="w-9 h-9 rounded-full flex items-center justify-center text-white/85 hover:bg-white/10 active:scale-95 transition" aria-label="Go Back">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                </svg>
+            </button>
+
+            <h1 class="text-[17px] font-bold tracking-wide text-white">Edit Profile</h1>
+
+            <button id="topSaveBtn" type="button" class="px-3 py-1.5 rounded-full text-sm font-semibold text-blue-400 hover:bg-blue-400/10 active:scale-95 transition">
+                Save
+            </button>
+        </header>
+
+        <!-- Scrollable Content -->
+        <main class="flex-1 px-4 pt-4 pb-32 space-y-4">
+
+            <!-- 2. Hero Completion Card -->
+            <section class="hero-gradient rounded-[24px] p-5 relative overflow-hidden">
+                <div class="absolute -top-10 -right-10 w-32 h-32 rounded-full bg-white/15 blur-2xl pointer-events-none"></div>
+
+                <div class="flex items-start justify-between gap-4 relative z-10">
+                    <!-- Left: UID & Completion % -->
+                    <div class="flex-1 min-w-0">
+                        <div class="inline-flex items-center gap-2 bg-black/25 backdrop-blur-sm border border-white/15 rounded-full px-3 py-1 mb-3">
+                            <span class="text-xs font-semibold text-white/95">UID: <span id="uidText">227833</span></span>
+                            <button id="copyUidBtn" type="button" title="Copy UID" class="text-blue-200 hover:text-white active:scale-90 transition">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div class="flex items-baseline gap-0.5 leading-none mb-2">
+                            <span id="completionPercent" class="text-[44px] font-extrabold tracking-tight text-white">0</span>
+                            <span class="text-xl font-bold text-white/90">%</span>
+                        </div>
+                    </div>
+
+                    <!-- Right: Circular Avatar Upload -->
+                    <div class="flex flex-col items-center shrink-0">
+                        <div id="avatarTrigger" class="relative w-[78px] h-[78px] rounded-full cursor-pointer group">
+                            <div class="w-full h-full rounded-full bg-black/25 border-2 border-white/80 flex items-center justify-center overflow-hidden shadow-lg transition group-active:scale-95">
+                                <img id="avatarPreview" src="" alt="Avatar Preview" class="w-full h-full object-cover hidden">
+                                <svg id="avatarPlaceholderIcon" class="w-8 h-8 text-white/90" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                                    <circle cx="12" cy="13" r="3.2"/>
+                                </svg>
+                            </div>
+                            <!-- Pencil Badge -->
+                            <div class="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-white text-[#5b21b6] flex items-center justify-center shadow-md">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <span class="text-[11px] font-medium text-white/85 mt-1.5">Tap to Upload</span>
+                        <input id="avatarInput" type="file" accept="image/*" class="hidden">
+                    </div>
+                </div>
+
+                <!-- Smooth Animated Progress Bar -->
+                <div class="w-full h-2 bg-black/30 rounded-full overflow-hidden mt-2 mb-2.5">
+                    <div id="progressBar" class="h-full bg-white rounded-full transition-all duration-500 ease-out" style="width: 0%;"></div>
+                </div>
+
+                <p class="text-xs font-medium text-white/90">Complete your info to find better matches</p>
+            </section>
+
+            <!-- 3. Basic Info Card -->
+            <section class="surface-card px-4 py-3.5">
+                <h2 class="text-[15px] font-bold text-white mb-2">Basic Info</h2>
+
+                <!-- Nickname -->
+                <div class="flex items-center justify-between gap-2 py-3 row-divider">
+                    <label for="nicknameInput" class="text-sm font-medium text-white/90 shrink-0">Nickname</label>
+                    <div class="flex items-center gap-2 flex-1 justify-end min-w-0">
+                        <input id="nicknameInput" type="text" maxlength="20" placeholder="Enter nickname" class="w-full max-w-[165px] bg-transparent text-right text-sm text-white placeholder-[#736f8a] focus:outline-none">
+                        <span id="nicknameCounter" class="text-[11px] text-[#736f8a] shrink-0 tabular-nums">(0/20)</span>
+                    </div>
+                </div>
+
+                <!-- Gender Pill Selector -->
+                <div class="flex items-center justify-between gap-2 py-3 row-divider">
+                    <span class="text-sm font-medium text-white/90 shrink-0">Gender</span>
+                    <div class="flex items-center gap-1.5" id="genderGroup">
+                        <button type="button" class="gender-pill px-3 py-1 rounded-full text-xs font-semibold" data-value="Male">Male</button>
+                        <button type="button" class="gender-pill px-3 py-1 rounded-full text-xs font-semibold" data-value="Female">Female</button>
+                        <button type="button" class="gender-pill px-3 py-1 rounded-full text-xs font-semibold" data-value="Other">Other</button>
+                    </div>
+                </div>
+
+                <!-- Birthday Date Picker -->
+                <div class="flex items-center justify-between gap-2 py-3 row-divider">
+                    <label for="birthdayInput" class="text-sm font-medium text-white/90 shrink-0">Birthday</label>
+                    <input id="birthdayInput" type="date" aria-label="Birthday" class="bg-transparent text-right text-sm text-white/90 focus:outline-none cursor-pointer">
+                </div>
+
+                <!-- Country / Region Dropdown -->
+                <div class="flex items-center justify-between gap-2 pt-3 pb-1">
+                    <label for="countrySelect" class="text-sm font-medium text-white/90 shrink-0">Country / Region</label>
+                    <div class="flex items-center gap-1">
+                        <select id="countrySelect" class="bg-transparent text-right text-sm text-white/90 focus:outline-none cursor-pointer appearance-none pr-1">
+                            <option value="" class="bg-[#151422] text-[#9894b0]">Select country</option>
+                            <option value="India" class="bg-[#151422] text-white">India</option>
+                            <option value="United States" class="bg-[#151422] text-white">United States</option>
+                            <option value="United Kingdom" class="bg-[#151422] text-white">United Kingdom</option>
+                            <option value="UAE" class="bg-[#151422] text-white">UAE</option>
+                            <option value="Canada" class="bg-[#151422] text-white">Canada</option>
+                            <option value="Australia" class="bg-[#151422] text-white">Australia</option>
+                            <option value="Singapore" class="bg-[#151422] text-white">Singapore</option>
+                            <option value="Germany" class="bg-[#151422] text-white">Germany</option>
+                        </select>
+                        <svg class="w-4 h-4 text-[#736f8a] pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. Bio / About Me Card -->
+            <section class="surface-card px-4 py-3.5">
+                <h2 class="text-[15px] font-bold text-white mb-2.5">Bio / About Me</h2>
+                <textarea id="bioInput" rows="3" maxlength="150" placeholder="Tell others about yourself..." class="w-full bg-white/[0.03] border border-white/10 rounded-xl p-3 text-sm text-white placeholder-[#736f8a] resize-none focus:outline-none focus:border-blue-400/60 transition"></textarea>
+                <div class="flex justify-end mt-1.5">
+                    <span id="bioCounter" class="text-[11px] text-[#736f8a] tabular-nums">(0/150)</span>
+                </div>
+            </section>
+
+            <!-- 5. Voice & Hobbies Card -->
+            <section class="surface-card px-4 py-3.5">
+                <h2 class="text-[15px] font-bold text-white mb-2.5">Voice &amp; Hobbies</h2>
+
+                <!-- Voice Intro Mock Recorder -->
+                <div class="py-2.5 row-divider">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-sm font-medium text-white/90">Voice Intro</span>
+                        <button id="voiceRecordBtn" type="button" class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/15 hover:bg-white/10 active:scale-95 transition">
+                            <span id="recDot" class="rec-dot hidden"></span>
+                            <span id="voiceRecordText" class="text-xs font-semibold text-blue-300">Record (max 15s)</span>
+                        </button>
+                    </div>
+
+                    <!-- Recorded Preview with Play / Delete -->
+                    <div id="voicePreviewRow" class="hidden mt-3 flex items-center justify-between bg-blue-500/10 border border-blue-400/30 rounded-xl px-3 py-2">
+                        <button id="playVoiceBtn" type="button" class="flex items-center gap-2 text-xs font-semibold text-blue-200 hover:text-white transition">
+                            <span id="playIcon">▶️</span>
+                            <span id="voiceDurationText">Saved intro (0s)</span>
+                        </button>
+                        <button id="deleteVoiceBtn" type="button" class="text-xs font-semibold text-rose-400 hover:text-rose-300 px-1.5 py-0.5">
+                            Delete
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Interests / Tags Selector -->
+                <div class="pt-3 pb-1">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <span class="text-sm font-medium text-white/90">Interests</span>
+                        <span id="interestsCount" class="text-[11px] text-[#736f8a]">0 selected</span>
+                    </div>
+
+                    <div id="interestsGrid" class="flex flex-wrap gap-2">
+                        <button type="button" class="interest-tag px-3 py-1.5 rounded-full text-xs font-medium" data-tag="Gaming">🎮 Gaming</button>
+                        <button type="button" class="interest-tag px-3 py-1.5 rounded-full text-xs font-medium" data-tag="Music">🎵 Music</button>
+                        <button type="button" class="interest-tag px-3 py-1.5 rounded-full text-xs font-medium" data-tag="Chatting">💬 Chatting</button>
+                        <button type="button" class="interest-tag px-3 py-1.5 rounded-full text-xs font-medium" data-tag="Singing">🎤 Singing</button>
+                        <button type="button" class="interest-tag px-3 py-1.5 rounded-full text-xs font-medium" data-tag="Movies">🎬 Movies</button>
+                        <button type="button" class="interest-tag px-3 py-1.5 rounded-full text-xs font-medium" data-tag="Travel">✈️ Travel</button>
+                        <button type="button" class="interest-tag px-3 py-1.5 rounded-full text-xs font-medium" data-tag="Sports">⚽ Sports</button>
+                        <button type="button" class="interest-tag px-3 py-1.5 rounded-full text-xs font-medium" data-tag="Poetry">✍️ Poetry</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- 6. Bottom Fixed Action Bar -->
+        <div class="bottom-bar fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[420px] px-4 pt-6 pb-4 z-30 flex flex-col items-center gap-2">
+            <button id="bottomSaveBtn" type="button" class="btn-save w-full py-3.5 rounded-full text-[15px] font-bold text-white tracking-wide">
+                Save Changes
+            </button>
+            <button id="resetAllBtn" type="button" class="text-xs font-semibold text-[#9894b0] hover:text-white transition py-1">
+                Reset All
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /* -------------------------------------------------------
+         * SKY CHAT • Edit Profile State & Logic
+         * ------------------------------------------------------- */
+        const STORAGE_KEY = 'sky_chat_profile_data_v1';
+
+        const BLANK_STATE = {
+            avatar: '',
+            nickname: '',
+            gender: '',
+            birthday: '',
+            country: '',
+            bio: '',
+            voiceDuration: 0,
+            interests: []
+        };
+
+        let profileState = { ...BLANK_STATE, interests: [] };
+        let isRecording = false;
+        let isPlaying = false;
+        let recTimer = null;
+        let playTimer = null;
+        let recSeconds = 0;
+
+        // DOM References
+        const toastEl = document.getElementById('toast');
+        const uidText = document.getElementById('uidText');
+        const copyUidBtn = document.getElementById('copyUidBtn');
+        const completionPercent = document.getElementById('completionPercent');
+        const progressBar = document.getElementById('progressBar');
+        const avatarTrigger = document.getElementById('avatarTrigger');
+        const avatarInput = document.getElementById('avatarInput');
+        const avatarPreview = document.getElementById('avatarPreview');
+        const avatarPlaceholderIcon = document.getElementById('avatarPlaceholderIcon');
+        const nicknameInput = document.getElementById('nicknameInput');
+        const nicknameCounter = document.getElementById('nicknameCounter');
+        const genderBtns = document.querySelectorAll('.gender-pill');
+        const birthdayInput = document.getElementById('birthdayInput');
+        const countrySelect = document.getElementById('countrySelect');
+        const bioInput = document.getElementById('bioInput');
+        const bioCounter = document.getElementById('bioCounter');
+        const voiceRecordBtn = document.getElementById('voiceRecordBtn');
+        const voiceRecordText = document.getElementById('voiceRecordText');
+        const recDot = document.getElementById('recDot');
+        const voicePreviewRow = document.getElementById('voicePreviewRow');
+        const playVoiceBtn = document.getElementById('playVoiceBtn');
+        const playIcon = document.getElementById('playIcon');
+        const voiceDurationText = document.getElementById('voiceDurationText');
+        const deleteVoiceBtn = document.getElementById('deleteVoiceBtn');
+        const interestBtns = document.querySelectorAll('.interest-tag');
+        const interestsCount = document.getElementById('interestsCount');
+        const topSaveBtn = document.getElementById('topSaveBtn');
+        const bottomSaveBtn = document.getElementById('bottomSaveBtn');
+        const resetAllBtn = document.getElementById('resetAllBtn');
+        const backBtn = document.getElementById('backBtn');
+
+        // Toast Helper
+        let toastTimeout = null;
+        function showToast(msg) {
+            toastEl.textContent = msg;
+            toastEl.classList.add('show');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => toastEl.classList.remove('show'), 2200);
+        }
+
+        // Update Live Profile Completion Percentage (0% - 100%)
+        function updateCompletion() {
+            const checks = [
+                Boolean(profileState.avatar),
+                Boolean(profileState.nickname.trim()),
+                Boolean(profileState.gender),
+                Boolean(profileState.birthday),
+                Boolean(profileState.country),
+                Boolean(profileState.bio.trim()),
+                profileState.voiceDuration > 0,
+                profileState.interests.length > 0
+            ];
+            const done = checks.filter(Boolean).length;
+            const percent = Math.round((done / checks.length) * 100);
+            completionPercent.textContent = percent;
+            progressBar.style.width = `${percent}%`;
+        }
+
+        // Sync UI from profileState
+        function renderUI() {
+            if (profileState.avatar) {
+                avatarPreview.src = profileState.avatar;
+                avatarPreview.classList.remove('hidden');
+                avatarPlaceholderIcon.classList.add('hidden');
+            } else {
+                avatarPreview.src = '';
+                avatarPreview.classList.add('hidden');
+                avatarPlaceholderIcon.classList.remove('hidden');
+            }
+
+            nicknameInput.value = profileState.nickname;
+            nicknameCounter.textContent = `(${profileState.nickname.length}/20)`;
+            bioInput.value = profileState.bio;
+            bioCounter.textContent = `(${profileState.bio.length}/150)`;
+
+            genderBtns.forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.value === profileState.gender);
+            });
+
+            birthdayInput.value = profileState.birthday;
+            countrySelect.value = profileState.country;
+
+            if (profileState.voiceDuration > 0 && !isRecording) {
+                voicePreviewRow.classList.remove('hidden');
+                voiceDurationText.textContent = `Saved intro (${profileState.voiceDuration}s)`;
+                voiceRecordText.textContent = 'Re-record';
+            } else if (!isRecording) {
+                voicePreviewRow.classList.add('hidden');
+                voiceRecordText.textContent = 'Record (max 15s)';
+            }
+
+            interestBtns.forEach(btn => {
+                btn.classList.toggle('active', profileState.interests.includes(btn.dataset.tag));
+            });
+            interestsCount.textContent = `${profileState.interests.length} selected`;
+
+            updateCompletion();
+        }
+
+        // Copy UID to Clipboard (iframe-safe)
+        copyUidBtn.addEventListener('click', () => {
+            const uid = uidText.textContent.trim();
+            const temp = document.createElement('input');
+            temp.value = uid;
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand('copy');
+                showToast(`UID ${uid} copied!`);
+            } catch (e) {
+                showToast(`UID: ${uid}`);
+            }
+            document.body.removeChild(temp);
+        });
+
+        // Avatar Upload & Preview
+        avatarTrigger.addEventListener('click', () => avatarInput.click());
+        avatarInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const img = new Image();
+                img.onload = () => {
+                    const c = document.createElement('canvas'), m = Math.min(img.width, img.height);
+                    c.width = c.height = 256;
+                    c.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, 256, 256);
+                    profileState.avatar = c.toDataURL('image/jpeg', 0.82);
+                    renderUI();
+                    showToast('Profile photo selected!');
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // Nickname & Bio Counters
+        nicknameInput.addEventListener('input', (e) => {
+            profileState.nickname = e.target.value;
+            nicknameCounter.textContent = `(${e.target.value.length}/20)`;
+            updateCompletion();
+        });
+
+        bioInput.addEventListener('input', (e) => {
+            profileState.bio = e.target.value;
+            bioCounter.textContent = `(${e.target.value.length}/150)`;
+            updateCompletion();
+        });
+
+        // Gender Pills
+        genderBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                profileState.gender = btn.dataset.value;
+                renderUI();
+            });
+        });
+
+        // Birthday & Country
+        birthdayInput.addEventListener('change', (e) => {
+            profileState.birthday = e.target.value;
+            updateCompletion();
+        });
+
+        countrySelect.addEventListener('change', (e) => {
+            profileState.country = e.target.value;
+            updateCompletion();
+        });
+
+        // Voice Intro Mock Recorder
+        function stopRecording(save = true) {
+            if (!isRecording) return;
+            clearInterval(recTimer);
+            isRecording = false;
+            recDot.classList.add('hidden');
+            if (save && recSeconds > 0) {
+                profileState.voiceDuration = recSeconds;
+                showToast(`Voice intro recorded (${recSeconds}s)`);
+            }
+            recSeconds = 0;
+            renderUI();
+        }
+
+        function stopPlayback() {
+            clearTimeout(playTimer);
+            isPlaying = false;
+            playIcon.textContent = '▶️';
+            voiceDurationText.textContent = `Saved intro (${profileState.voiceDuration}s)`;
+        }
+
+        voiceRecordBtn.addEventListener('click', () => {
+            stopPlayback();
+            if (isRecording) {
+                stopRecording(true);
+                return;
+            }
+            isRecording = true;
+            recSeconds = 0;
+            recDot.classList.remove('hidden');
+            voicePreviewRow.classList.add('hidden');
+            voiceRecordText.textContent = 'Stop • 0s / 15s';
+
+            recTimer = setInterval(() => {
+                recSeconds++;
+                voiceRecordText.textContent = `Stop • ${recSeconds}s / 15s`;
+                if (recSeconds >= 15) {
+                    stopRecording(true);
+                }
+            }, 1000);
+        });
+
+        playVoiceBtn.addEventListener('click', () => {
+            if (isPlaying) {
+                stopPlayback();
+                return;
+            }
+            isPlaying = true;
+            playIcon.textContent = '⏸️';
+            voiceDurationText.textContent = `Playing... (${profileState.voiceDuration}s)`;
+            playTimer = setTimeout(() => {
+                stopPlayback();
+            }, profileState.voiceDuration * 1000);
+        });
+
+        deleteVoiceBtn.addEventListener('click', () => {
+            stopPlayback();
+            profileState.voiceDuration = 0;
+            renderUI();
+            showToast('Voice intro deleted');
+        });
+
+        // Interests Toggle
+        interestBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tag = btn.dataset.tag;
+                const idx = profileState.interests.indexOf(tag);
+                if (idx > -1) {
+                    profileState.interests.splice(idx, 1);
+                } else {
+                    profileState.interests.push(tag);
+                }
+                renderUI();
+            });
+        });
+
+        // Save Changes to localStorage
+        function saveProfile() {
+            showToast(parent.skySaveProfile(profileState) ? 'Profile saved successfully!' : 'Save failed, try again');
+        }
+
+        // Reset All to 0%
+        function resetAll() {
+            stopRecording(false);
+            stopPlayback();
+            profileState = { ...BLANK_STATE, interests: [] };
+            renderUI();
+            showToast('Cleared. Tap Save to keep it.');
+        }
+
+        topSaveBtn.addEventListener('click', saveProfile);
+        bottomSaveBtn.addEventListener('click', saveProfile);
+        resetAllBtn.addEventListener('click', resetAll);
+        backBtn.addEventListener('click', () => parent.skyCloseEdit());
+
+        // Always start fresh/blank on load as requested
+        window.onload = function () {
+            const p = parent.skyGetProfile();
+            profileState = { ...BLANK_STATE, ...p, interests: [...(p.interests || [])] };
+            uidText.textContent = p.uid;
+            renderUI();
+        };
+    </script>
+</body>
+</html>
