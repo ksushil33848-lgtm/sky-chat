@@ -1,0 +1,2983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="https://download.agora.io/sdk/release/AgoraRTC_N-4.20.2.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>SKY CHAT</title>
+<style>
+  :root{--bg:#021f17;--mid:#0b5d45;--card:#063326;--gold:#d4af37;--gl:#f3d97c;--txt:#fff;--mut:#a3c4b9;--bd:rgba(212,175,55,.35)}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:Arial,sans-serif;padding-bottom:82px;overflow-x:hidden}
+  #loginScreen{position:fixed;inset:0;z-index:100000;background:radial-gradient(circle at top,#0b5d45 0%,#021f17 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 24px;text-align:center}
+  .login-logo{width:92px;height:92px;border-radius:26px;background:linear-gradient(145deg,#0b5d45,#021f17);border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:44px;box-shadow:0 0 28px rgba(212,175,55,.35);margin-bottom:18px}
+  #loginScreen h1{font-size:32px;margin:0;color:var(--gl);letter-spacing:2px}
+  #loginScreen p{color:var(--mut);margin:10px 0 32px;font-size:14px}
+  .btn{width:100%;max-width:310px;padding:13px 18px;border-radius:30px;border:none;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:12px}
+  .btn-g{background:linear-gradient(90deg,var(--gold),var(--gl));color:#021f17}
+  .btn-o{background:transparent;color:var(--gl);border:1.5px solid var(--gold)}
+  header{padding:14px 16px 10px;background:linear-gradient(120deg,#021f17,#0b5d45);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:10}
+  .top{display:flex;align-items:center;justify-content:space-between}
+  .logo{font-size:21px;font-weight:900;color:var(--gl);letter-spacing:1px}
+  .acts{display:flex;gap:10px}
+  .ib{background:rgba(2,31,23,.65);border:1px solid var(--gold);color:var(--gl);width:36px;height:36px;border-radius:50%;font-size:17px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .tabs{display:flex;gap:22px;margin-top:12px;font-size:15px;font-weight:700}
+  .tabs div{cursor:pointer;padding-bottom:5px}
+  .active{color:var(--gl);border-bottom:3px solid var(--gold)}
+  .inactive{color:var(--mut)}
+  .banner{margin:14px 16px;padding:18px;border-radius:18px;background:linear-gradient(120deg,#063326,#0b5d45,#021f17);border:1.5px solid var(--gold)}
+  .banner h1{font-size:20px;margin:0 0 6px;color:var(--gl)}
+  .banner p{font-size:12.5px;color:#e2f1ec;margin:0 0 6px}
+  .banner b{color:var(--gold);font-size:12px}
+  .cats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 16px}
+  .cat{padding:12px 8px;border-radius:15px;font-weight:700;font-size:13px;text-align:center;background:linear-gradient(145deg,#0b5d45,#04291f);border:1px solid var(--bd);color:var(--gl);cursor:pointer}
+  .cat span{display:block;font-size:22px;margin-top:5px}
+  .head{margin:16px 16px 10px;display:flex;justify-content:space-between;align-items:center}
+  .head h2{font-size:17px;margin:0;color:var(--gl)}
+  .head span{color:var(--gold);font-size:12px}
+  .rooms{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 14px}
+  .room{cursor:pointer}
+  .cover{height:168px;border-radius:16px;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:12px;background:linear-gradient(145deg,#0b5d45,#021f17 70%,#147a5b);border:1px solid var(--bd)}
+  .cover.vip{background:linear-gradient(145deg,#6b5314,#0b5d45,#021f17);border-color:var(--gold)}
+  .ci{position:absolute;top:38%;left:50%;transform:translate(-50%,-50%);font-size:48px}
+  .live{position:absolute;top:10px;right:10px;background:rgba(2,31,23,.85);border:1px solid var(--bd);color:var(--gl);padding:3px 8px;border-radius:20px;font-size:11px}
+  .new{position:absolute;top:10px;left:10px;background:var(--gold);color:#021f17;padding:3px 7px;border-radius:10px;font-size:10px;font-weight:900}
+  .rname{position:relative;font-size:14px;font-weight:700}
+  .owner{font-size:12px;color:var(--mut);padding:6px 4px 2px}
+  .page{display:none}
+  .page.show{display:block}
+  .card{margin:14px 16px;padding:16px;background:var(--card);border:1px solid var(--bd);border-radius:16px}
+  .ph{display:flex;align-items:center;gap:14px;padding:18px 16px;background:linear-gradient(120deg,#0b5d45,#021f17);border-bottom:1px solid var(--bd)}
+  .pa{width:64px;height:64px;border-radius:50%;border:2px solid var(--gold);background:#021f17;display:flex;align-items:center;justify-content:center;font-size:30px;overflow:hidden;flex-shrink:0}
+  .pa img,.av img{width:100%;height:100%;object-fit:cover}
+  .lv{display:inline-block;margin-top:5px;padding:2px 9px;border-radius:12px;background:var(--gold);color:#021f17;font-size:11px;font-weight:700}
+  .wb{display:flex;align-items:center;justify-content:space-between}
+  .wc{font-size:21px;font-weight:900;color:var(--gl)}
+  .sb{background:linear-gradient(90deg,var(--gold),var(--gl));color:#021f17;border:none;border-radius:20px;padding:8px 15px;font-weight:700;font-size:12.5px;cursor:pointer}
+  .mg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 16px}
+  .mi{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:13px 6px;text-align:center;font-size:12px;cursor:pointer}
+  .mi span{display:block;font-size:22px;margin-bottom:4px}
+  .mbg{display:none;position:fixed;inset:0;z-index:100001;background:rgba(0,0,0,.78);align-items:center;justify-content:center;padding:18px}
+  .mbg.open{display:flex}
+  .mbox{width:100%;max-width:350px;background:#042b20;border:1.5px solid var(--gold);border-radius:20px;padding:18px;text-align:center}
+  .mbox h3{margin:0 0 10px;color:var(--gl)}
+  .cg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+  .db{background:#021f17;border:1px solid var(--bd);border-radius:10px;padding:8px 4px;font-size:11px;color:var(--mut)}
+  .db.cl{background:#0b5d45;border-color:var(--gold);color:var(--gl)}
+  .db b{display:block;font-size:12px;color:#fff;margin-top:3px}
+  .ri{display:flex;justify-content:space-between;align-items:center;background:#021f17;border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:14px}
+  .gbg{display:none;position:fixed;inset:0;z-index:100002;background:rgba(0,0,0,.65);align-items:flex-end;justify-content:center}
+  .gbg.open{display:flex}
+  .gs{width:100%;max-width:500px;background:#03261c;border-top:2px solid var(--gold);border-radius:22px 22px 0 0;padding:15px 14px 20px}
+  .gg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+  .gi{background:#063829;border:1px solid var(--bd);border-radius:12px;padding:9px 4px;text-align:center;cursor:pointer}
+  .gi.sel{border:2px solid var(--gl);background:#0d5943}
+  nav{position:fixed;bottom:0;left:0;width:100%;display:flex;justify-content:space-around;background:linear-gradient(100deg,#021f17,#0b5d45);border-top:1.5px solid var(--gold);padding:9px 4px 13px;z-index:50}
+  nav div{text-align:center;color:var(--mut);font-size:11px;cursor:pointer;flex:1}
+  nav b{display:block;font-size:20px;margin-bottom:2px}
+  nav .sel{color:var(--gl);font-weight:700}
+  .vr{display:none;position:fixed;inset:0;z-index:99999;width:100%;height:100vh;background:radial-gradient(circle at top,#0b5d45 0%,#021f17 75%);padding:12px 12px 0;flex-direction:column}
+  .vr.open{display:flex}
+  .rh{display:flex;justify-content:space-between;align-items:center}
+  .rh span{background:rgba(2,31,23,.7);border:1px solid var(--bd);padding:6px 12px;border-radius:20px;font-size:12px;cursor:pointer}
+  .hs{display:flex;flex-direction:column;align-items:center;margin:6px auto 10px;font-size:12px}
+  .ha{width:54px;height:54px;border-radius:50%;background:linear-gradient(145deg,var(--gl),#8f6b14);border:2px solid #fff3c4;display:flex;align-items:center;justify-content:center;font-size:24px}
+  .sg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px;text-align:center;margin-bottom:10px}
+  .seat{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;cursor:pointer}
+  .av{width:46px;height:46px;border-radius:50%;background:#0b5d45;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:20px;overflow:hidden}
+  .empty .av{background:rgba(2,31,23,.6);border:2px dashed var(--gold);color:var(--gl)}
+  .cb{flex:1;overflow-y:auto;background:rgba(2,24,18,.72);border:1px solid var(--bd);border-radius:14px;padding:10px;margin-bottom:8px;display:flex;flex-direction:column;gap:6px}
+  .cm{background:rgba(11,93,69,.55);padding:6px 10px;border-radius:10px;font-size:12.5px;align-self:flex-start;max-width:92%;word-wrap:break-word}
+  .cm b{color:var(--gl)}
+  .cm.ga{background:rgba(212,175,55,.28);border:1px solid var(--gold);color:#fff3c4}
+  .cib{display:none;gap:8px;padding:5px 0 7px}
+  .cib.open{display:flex}
+  .cib input{flex:1;background:#042b20;border:1px solid var(--gold);color:#fff;border-radius:20px;padding:8px 13px;font-size:13px;outline:none}
+  .rb{display:flex;justify-content:space-around;gap:5px;padding:9px 2px 14px;border-top:1px solid var(--bd)}
+  .rb button{background:#0b5d45;color:var(--gl);border:1px solid var(--gold);border-radius:20px;padding:8px 10px;font-size:12px;font-weight:700;cursor:pointer}
+/* ===== SKY ROOM NEW DESIGN ===== */
+#voiceRoom{height:100dvh;padding:12px 12px 66px;background:
+ radial-gradient(ellipse at 50% -5%,#5fbf9555,transparent 45%),
+ repeating-linear-gradient(90deg,#0000 0 34px,#ffffff0b 40px,#0000 48px),
+ linear-gradient(#063b28,#021a12 55%,#000)}
+#seatGrid{grid-template-columns:repeat(4,1fr);gap:12px 0;justify-items:center;margin:0 -12px 8px}
+#seatGrid .st{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:600;cursor:pointer}
+#seatGrid .st:nth-child(1){grid-column:2}
+#seatGrid .st:nth-child(3){grid-column:1}
+#seatGrid .sa{width:54px;height:54px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:0;
+ background:#0007 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 60' fill='white'%3E%3Cpath d='M13 22v-8C13 7 18 3 25 3h14c7 0 12 4 12 11v8c-5 0-8 4-8 9v4H21v-4c0-5-3-9-8-9z'/%3E%3Cpath d='M9 25c4 0 8 3 8 7v7h30v-7c0-4 4-7 8-7s7 3 7 7v12c0 4-3 7-7 7H9c-4 0-7-3-7-7V32c0-4 3-7 7-7zM11 50h6v7a3 3 0 0 1-6 0zM47 50h6v7a3 3 0 0 1-6 0z'/%3E%3C/svg%3E") center/26px no-repeat}
+#seatGrid .st.on .sa{background-color:#12875a;border:2px solid #f3d97c}
+#seatGrid .st.on .sa:has(img){background-image:none}
+#roomChatBox{min-height:0;margin-right:74px;background:none;border:none;padding:0;color:#3ee0b8}
+#roomChatBox .cm{background:#0006;border-radius:14px;padding:8px 12px}
+#voiceRoom .rb{background:#000c!important;border-top:1px solid #d4af3755!important}
+#voiceRoom .rb>div{min-width:0}
+#voiceRoom .rb button{box-shadow:inset 0 2px 2px #fff5,inset 0 -4px 6px #0009,0 4px 8px #000a}
+#voiceRoom .hs{margin:4px auto 12px}
+.sk-head{display:flex;align-items:center;gap:10px;position:relative}
+.sk-dp{width:44px;height:44px;border-radius:12px;background:#e8f3ee;display:flex;align-items:center;justify-content:center;font-size:24px}
+.sk-pill{align-self:flex-start;background:#0006;border-radius:30px;padding:7px 12px;font-size:13px;margin:10px 0 2px;cursor:pointer}
+.sk-side{position:fixed;right:12px;bottom:80px;display:flex;flex-direction:column;align-items:center;gap:12px;z-index:20;text-align:center}
+.sk-side>div{cursor:pointer;filter:drop-shadow(0 5px 5px #000a)}
+.sk-side svg{display:block}
+.sk-side small{display:block;font-size:13px;font-weight:700;background:#000a;border:1px solid #d4af37;border-radius:20px;padding:1px 8px}
+/* Rocket aur game panel room ke upar dikhe */
+#rocketModal,#gameModal,#giftAnimLayer{z-index:100000!important}
+#rocketModal{display:none;position:fixed;inset:0;background:#000b;align-items:flex-end;justify-content:center}
+.rr-box{width:100%;max-width:440px;max-height:96dvh;display:flex;flex-direction:column;animation:rrUp .45s cubic-bezier(.2,1.2,.4,1)}
+.rr-title{text-align:center;font:900 34px/1 Georgia,serif;letter-spacing:2px;margin-bottom:-14px;position:relative;z-index:2;
+ background:linear-gradient(100deg,#d4af37 20%,#fffbe0 40%,#d4af37 60%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+ filter:drop-shadow(0 3px 0 #04291b) drop-shadow(0 0 12px #2ee59daa);animation:rrShine 3s linear infinite}
+.rr-sheet{position:relative;overflow-y:auto;min-height:0;border-radius:28px 28px 0 0;border-top:2px solid var(--gold);padding:20px 14px 16px;text-align:center;
+ background:linear-gradient(#04241a,#0b5d45 45%,#031a12);background-size:100% 160%;animation:rrSky 7s ease-in-out infinite alternate}
+.rr-sky{position:absolute;inset:0;height:420px;pointer-events:none;overflow:hidden}
+.rr-sky i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 6px 1px #bfffe0;animation:rrTwinkle 2.4s ease-in-out infinite}
+.rr-shoot{position:absolute;top:40px;left:-90px;width:80px;height:2px;background:linear-gradient(90deg,#0000,#fff);animation:rrShoot 4.5s linear infinite}
+.rr-round{position:absolute;top:14px;z-index:3;width:38px;height:38px;border-radius:50%;background:#021f17;border:2px solid var(--gold);color:#fff;font-size:17px;font-weight:800}
+.rr-x{left:14px}.rr-q{right:14px}
+.rr-rank{position:absolute;right:14px;top:62px;z-index:3;background:none;border:0;font-size:30px;color:var(--gl);animation:rrPulse 1.6s ease-in-out infinite}
+.rr-rank small{display:block;font-size:11px;font-weight:900}
+.rr-stage{position:relative;height:290px;margin:0 -14px}
+.rr-land{position:absolute;inset:0;width:100%;height:100%}
+.rr-pad{position:absolute;left:50%;bottom:8px;width:230px;height:52px;margin-left:-115px;border-radius:50%;background:radial-gradient(#fffbe0,#2ee59d 45%,#063326 72%);border-bottom:5px solid var(--gold);animation:rrGlow 2s ease-in-out infinite}
+#rrRocket{position:absolute;left:50%;bottom:26px;width:130px;margin-left:-65px}
+.rr-ship{display:block;width:100%;animation:rrFloat 2.6s ease-in-out infinite;filter:drop-shadow(0 8px 12px #000a)}
+.rr-fire{transform-origin:60px 162px;animation:rrFlame .18s ease-in-out infinite alternate}
+#rrRocket.kick{animation:rrKick .5s}
+#rrRocket.launch{animation:rrLaunch 1.4s ease-in forwards}
+.rr-meter{position:absolute;right:30px;bottom:20px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.rr-tube{width:18px;height:150px;border-radius:12px;border:2px solid var(--gold);background:#0008;overflow:hidden;display:flex;align-items:flex-end}
+#rocketBarFill{width:100%;height:0;background:linear-gradient(#fff3c4,#d4af37,#ff7a45);transition:height .5s}
+#rocketModalPct{background:#021f17;border:1px solid var(--gold);border-radius:12px;padding:2px 8px;font-size:13px;font-weight:800;color:var(--gl)}
+.rr-lv{position:relative;font:italic 900 36px Georgia,serif;color:var(--gl);text-shadow:0 3px 0 #5c4300}
+.rr-prog{position:relative;font-size:15px;font-weight:700;margin:2px 0 10px}.rr-prog b{color:var(--gl);font-size:19px}
+.rr-boost{position:relative;width:100%;padding:13px;border:0;border-radius:30px;font-size:15px;font-weight:800;color:#021f17;background:linear-gradient(90deg,#d4af37,#fff0a8,#d4af37);background-size:200% 100%;animation:rrShine 2.5s linear infinite}
+.rr-rewards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px;border:2px solid var(--gold);border-radius:20px;padding:12px 10px 10px;background:#021f17cc}
+.rr-rewards h4{grid-column:1/-1;margin:0;color:var(--gl);letter-spacing:3px}
+.rr-item{border-radius:14px;background:linear-gradient(#147a5b,#063326);border:1px solid var(--bd);padding:8px 4px;font-size:12px;font-weight:700}
+.rr-item i{display:block;font-style:normal;font-size:32px;margin-bottom:4px}.rr-item small{display:block;color:var(--mut);font-weight:400}
+@keyframes rrUp{from{transform:translateY(100%)}}
+@keyframes rrShine{to{background-position:-250% 0}}
+@keyframes rrSky{to{background-position:0 100%}}
+@keyframes rrTwinkle{50%{opacity:.15;transform:scale(.5)}}
+@keyframes rrShoot{0%{transform:translate(0,0) rotate(18deg);opacity:1}30%,100%{transform:translate(560px,180px) rotate(18deg);opacity:0}}
+@keyframes rrPulse{50%{transform:scale(1.15)}}
+@keyframes rrGlow{50%{box-shadow:0 0 35px 8px #2ee59d88}}
+@keyframes rrFloat{50%{transform:translateY(-12px)}}
+@keyframes rrFlame{to{transform:scaleY(1.45)}}
+@keyframes rrKick{25%{transform:translate(-4px,-18px)}50%{transform:translate(4px,-24px)}75%{transform:translate(-3px,-10px)}}
+@keyframes rrLaunch{15%{transform:translate(-4px,4px)}30%{transform:translate(4px,0)}100%{transform:translateY(-520px)}}
+#wheelModal{z-index:100000;display:none;position:fixed;inset:0;background:#000b;align-items:flex-end;justify-content:center}
+.sg-box{position:relative;width:100%;max-width:440px;max-height:96dvh;overflow-y:auto;border-radius:26px 26px 0 0;border-top:2px solid var(--gold);padding:12px 12px 16px;text-align:center;background:radial-gradient(#ffffffaa 1px,#0000 1.5px) 0 0/46px 46px,linear-gradient(#04241a,#0b5d45 55%,#031a12);animation:rrUp .4s}
+.sg-top{display:flex;align-items:center;gap:8px}.sg-top b{margin-left:auto;font:900 20px Georgia,serif;color:var(--gl)}
+.sg-b{position:static}
+.sg-free{font-size:11px;color:var(--mut);margin:6px 0}
+.sg-wheel{position:relative;width:100%;max-width:340px;aspect-ratio:1;margin:auto}
+.sg-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:118px;height:118px;border-radius:50%;background:#021f17;border:3px solid var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;box-shadow:0 0 22px #2ee59d88}
+.sg-center b{font-size:19px;color:var(--gl)}
+.sg-item{position:absolute;width:22%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:2px solid var(--gold);background:radial-gradient(circle at 35% 25%,#fff8,#2ee59d33 40%,#063326);padding:0;color:#fff;transition:.15s}
+.sg-item span{display:block;font-size:30px;line-height:1}.sg-item small{font-size:12px;font-weight:800;color:var(--gl)}
+.sg-item em{position:absolute;left:50%;top:-8px;transform:translateX(-50%);font-style:normal;font-size:11px;font-weight:800;background:#d4af37;color:#021f17;border-radius:10px;padding:0 6px}
+.sg-item em:empty{display:none}
+.sg-item.lit{background:radial-gradient(#fffbe0,#d4af37);box-shadow:0 0 22px 6px #f3d97c;transform:translate(-50%,-50%) scale(1.14)}
+.sg-chips{display:flex;gap:10px;overflow-x:auto;margin:10px 0;border:2px solid var(--gold);border-radius:18px;padding:8px;background:#021f17}
+.sg-chips button{flex:none;font-size:13px;width:52px;height:52px;border-radius:50%;border:5px dashed #fff9;font-weight:900;color:#fff;background:#12875a}
+.sg-chips button:nth-child(2){background:#1586c9}.sg-chips button:nth-child(3){background:#d6457f}.sg-chips button:nth-child(4){background:#d9661f}.sg-chips button:nth-child(5){background:#c62839}.sg-chips button:nth-child(6){background:#7b3fc4}.sg-chips button:nth-child(7){background:#a87c14}
+.sg-chips button.sel{box-shadow:0 0 0 3px #f3d97c,0 0 16px #f3d97c;transform:scale(1.08)}
+.sg-info{display:flex;gap:8px;font-size:12px;color:var(--mut)}
+.sg-info div{flex:1;background:#021f17;border:1px solid var(--bd);border-radius:12px;padding:6px}.sg-info b{display:block;font-size:17px;color:var(--gl)}
+.sg-res{margin-top:8px;font-size:12px;text-align:left;min-height:30px}.sg-res i{font-style:normal;font-size:22px;margin-left:6px}
+.sg-pop{display:none;position:absolute;left:0;right:0;bottom:0;padding:24px 16px 34px;border-radius:30px 30px 0 0;border-top:2px solid var(--gold);background:linear-gradient(#147a5b,#031a12);animation:rrUp .35s}
+.sg-pop div{font-size:70px;animation:rrFloat 1.2s ease-in-out infinite}.sg-pop b{font-size:20px;color:var(--gl)}
+/* ===== SKY ROOM END ===== */
+/* ===== NEW HOME UI THEME ===== */
+.new-home-screen {
+  background: radial-gradient(circle at top, #1f0a4d 0%, #0b031d 70%);
+  color: #fff;
+  min-height: 100vh;
+  padding: 12px 12px 95px;
+  font-family: 'Segoe UI', sans-serif;
+  box-sizing: border-box;
+}
+
+/* Top Header */
+.nh-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.nh-icon-btn {
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 22px;
+  cursor: pointer;
+  padding: 6px;
+}
+.nh-tabs {
+  display: flex;
+  gap: 10px;
+  flex: 1;
+  justify-content: center;
+}
+.nh-tab {
+  flex: 1;
+  max-width: 145px;
+  padding: 9px 12px;
+  border-radius: 25px;
+  border: 1px solid rgba(180, 120, 255, 0.35);
+  background: rgba(25, 10, 55, 0.7);
+  color: #e0d4ff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: 0.25s;
+}
+.nh-tab.active {
+  background: linear-gradient(90deg, #9d00ff, #c837ff);
+  color: #fff;
+  border-color: #e29dff;
+  box-shadow: 0 0 14px rgba(185, 55, 255, 0.75);
+}
+
+/* Hero Banner */
+.nh-banner {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  padding: 22px 16px;
+  margin-bottom: 14px;
+  background: linear-gradient(135deg, #2b0f6b 0%, #5e1785 50%, #ff8c69 100%);
+  border: 1px solid rgba(200, 130, 255, 0.4);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  text-align: left;
+  /* Agar apni banner image lagani ho toh niche wali line uncomment karein: */
+  /* background: url('YOUR_BANNER_IMAGE_URL') center/cover no-repeat; */
+}
+.nh-banner h2 {
+  margin: 0;
+  font-size: 20px;
+  font-style: italic;
+  color: #fff;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+}
+.nh-banner .nh-year {
+  font-size: 42px;
+  font-weight: 900;
+  background: linear-gradient(180deg, #fff5b8, #ffb700);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  line-height: 1.05;
+  margin: 2px 0 8px;
+}
+.nh-banner .nh-sub {
+  display: inline-block;
+  background: rgba(88, 12, 138, 0.85);
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-style: italic;
+  border: 1px solid rgba(255,255,255,0.25);
+}
+
+/* 3 Category Cards */
+.nh-cats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.nh-cat-card {
+  border-radius: 18px;
+  padding: 12px 6px;
+  text-align: center;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+}
+.nh-cat-ranking { background: linear-gradient(180deg, #9c6a3c, #5c3118); border-color: #d99b52; }
+.nh-cat-media   { background: linear-gradient(180deg, #4f46a5, #1e1660); border-color: #7c73e6; }
+.nh-cat-family  { background: linear-gradient(180deg, #b8298c, #5e0d4d); border-color: #f065c8; }
+.nh-cat-icon { font-size: 28px; display: block; margin-bottom: 4px; }
+.nh-cat-title { font-size: 12px; font-weight: 600; color: #fff; }
+
+/* 2x2 Room Grid */
+.nh-room-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+.nh-room-card {
+  position: relative;
+  height: 195px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: linear-gradient(160deg, #270e5c, #0f0726);
+  border: 1.5px solid rgba(168, 85, 247, 0.55);
+  box-shadow: 0 0 12px rgba(139, 92, 246, 0.25);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 10px;
+  background-size: cover;
+  background-position: center;
+}
+.nh-badge {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 15px;
+  font-size: 11px;
+  font-weight: 600;
+  background: linear-gradient(90deg, #8b2cf5, #b833ff);
+  color: #fff;
+}
+.nh-badge.live { background: rgba(0, 0, 0, 0.55); border: 1px solid rgba(255,255,255,0.2); }
+.nh-room-info {
+  text-align: center;
+  margin: auto 0 6px;
+}
+.nh-room-title {
+  font-size: 17px;
+  font-weight: 800;
+  color: #ffe600;
+  text-shadow: 0 2px 6px rgba(0,0,0,0.8);
+}
+.nh-room-sub {
+  font-size: 11px;
+  color: #e9d5ff;
+  font-style: italic;
+}
+.nh-room-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(10, 4, 28, 0.65);
+  backdrop-filter: blur(4px);
+  padding: 5px 6px;
+  border-radius: 14px;
+}
+.nh-online { font-size: 10px; color: #ddd; }
+.nh-join-btn {
+  background: linear-gradient(90deg, #9d00ff, #c026d3);
+  border: none;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+/* Bottom Navigation Bar */
+.nh-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 70px;
+  background: rgba(20, 7, 46, 0.96);
+  border-top: 1px solid rgba(180, 100, 255, 0.45);
+  border-radius: 26px 26px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  z-index: 999;
+  box-shadow: 0 -4px 20px rgba(130, 40, 255, 0.25);
+}
+.nh-nav-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #c4b5fd;
+  font-size: 11px;
+  cursor: pointer;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  transition: 0.25s;
+}
+.nh-nav-item span.nh-ico { font-size: 22px; margin-bottom: 2px; }
+.nh-nav-item.active {
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.5), rgba(88, 28, 135, 0.9));
+  border: 2px solid #d8b4fe;
+  color: #fff;
+  box-shadow: 0 0 18px rgba(192, 38, 211, 0.85);
+}
+.nh-msg-badge {
+  position: absolute;
+  top: 4px;
+  right: 8px;
+  background: #ff1e42;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 10px;
+}
+
+/* Search ID Popup Modal */
+.nh-search-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  z-index: 9999;
+  align-items: center;
+  justify-content: center;
+}
+.nh-search-box {
+  width: 86%;
+  max-width: 340px;
+  background: #1a0938;
+  border: 1.5px solid #a855f7;
+  border-radius: 20px;
+  padding: 18px;
+  color: #fff;
+}
+.nh-search-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.nh-search-row input {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid #6b21a8;
+  background: #0d0420;
+  color: #fff;
+  outline: none;
+}
+.nh-search-row button {
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(90deg, #9d00ff, #c837ff);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ===== CUSTOM PROFILE INTERFACE (ME) ===== */
+.me-screen {
+  background-color: #f7f7f9;
+  min-height: 100vh;
+  padding-bottom: 90px;
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  color: #1c1c1e;
+}
+
+/* Top Header Bar */
+.me-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  background: #ffffff;
+}
+.me-username {
+  font-size: 20px;
+  font-weight: 800;
+  color: #111;
+}
+.me-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.me-userid {
+  font-size: 13px;
+  color: #8e8e93;
+  background: #f0f0f4;
+  padding: 4px 10px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.me-settings-btn {
+  background: none;
+  border: none;
+  font-size: 22px;
+  cursor: pointer;
+  color: #333;
+}
+
+/* Purple Gradient Profile Banner */
+.me-banner {
+  background: linear-gradient(135deg, #4d188a 0%, #1c0936 100%);
+  margin: 14px 16px;
+  padding: 20px;
+  border-radius: 24px;
+  color: #ffffff;
+  box-shadow: 0 8px 24px rgba(77, 24, 138, 0.3);
+}
+
+.me-profile-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.me-avatar-wrapper {
+  position: relative;
+  width: 76px;
+  height: 76px;
+  flex-shrink: 0;
+}
+
+.me-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 3px solid #e2a85e;
+  object-fit: cover;
+}
+
+.me-level-badge {
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(135deg, #e2a85e, #aa7837);
+  color: #000;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 12px;
+  border: 1.5px solid #1a0832;
+}
+
+.me-profile-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.me-title {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.me-edit-btn {
+  background: none;
+  border: none;
+  color: #d8b8ff;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  padding: 0;
+  width: fit-content;
+}
+
+.me-progress-track {
+  width: 100%;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-top: 2px;
+}
+
+.me-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #e2a85e, #ff8c00);
+  border-radius: 4px;
+  width: 65%;
+}
+
+/* Stats Row inside Banner */
+.me-stats-row {
+  display: flex;
+  justify-content: space-around;
+  background: rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(8px);
+  border-radius: 16px;
+  padding: 12px 0;
+  margin-top: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.me-stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.me-stat-item:hover {
+  opacity: 0.8;
+}
+
+.me-stat-value {
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.me-stat-label {
+  font-size: 12px;
+  color: #d1c4e9;
+  margin-top: 2px;
+}
+
+/* White Menu Cards List */
+.me-menu-list {
+  background: #ffffff;
+  border-radius: 20px;
+  margin: 0 16px;
+  padding: 8px 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+}
+
+.me-menu-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid #f0f0f5;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.me-menu-item:last-child {
+  border-bottom: none;
+}
+
+.me-menu-item:hover {
+  background: #fafafa;
+}
+
+.me-menu-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.me-menu-icon {
+  font-size: 22px;
+  width: 32px;
+  text-align: center;
+}
+
+.me-menu-label {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1c1c1e;
+}
+
+.me-menu-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #8e8e93;
+}
+
+/* SVIP Special Button */
+.me-svip-btn {
+  background: linear-gradient(90deg, #eec775, #c58635);
+  color: #2b1f14;
+  border: none;
+  padding: 5px 14px;
+  border-radius: 14px;
+  font-weight: 700;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(197, 134, 53, 0.3);
+}
+
+.me-arrow {
+  font-size: 16px;
+  color: #c7c7cc;
+}
+  
+/* Pages ko alag-alag rakhne ke liye */
+.app-page {
+  display: none;
+  width: 100%;
+  min-height: 100vh;
+}
+.app-page.active-page {
+  display: block;
+}
+
+</style>
+</head>
+<body>
+
+<div id="loginScreen">
+  <div class="login-logo">💎</div>
+  <h1>SKY CHAT</h1>
+  <p>Your World • Your Voice • Royal Green Rooms</p>
+  <button class="btn btn-g" onclick="googleLogin()">🔑 Continue with Google</button>
+  <button class="btn btn-o" onclick="guestLogin()">👤 Enter as Guest (Demo)</button>
+  <div style="font-size:11px;color:var(--mut);margin-top:14px">Powered by Firebase • Safe Login</div>
+</div>
+
+<div id="home-screen" class="new-home-screen app-page active-page">
+  
+  <!-- Top Bar -->
+  <div class="nh-topbar">
+    <button class="nh-icon-btn" onclick="openSidebar()">☰</button>
+    <div class="nh-tabs">
+      <button class="nh-tab active" onclick="switchHomeTab('popular', this)">👥 Popular</button>
+      <button class="nh-tab" onclick="switchHomeTab('following', this)">👤 Following</button>
+    </div>
+    <button class="nh-icon-btn" onclick="openSearchModal()">🔍</button>
+  </div>
+
+  <!-- New Year Banner -->
+  <div class="nh-banner">
+    <h2>Happy New Year</h2>
+    <div class="nh-year">2027</div>
+    <div class="nh-sub">New Year... New Friends...</div>
+  </div>
+
+  <!-- 3 Quick Category Cards -->
+  <div class="nh-cats">
+    <div class="nh-cat-card nh-cat-ranking" onclick="openRanking()">
+      <span class="nh-cat-icon">🏆</span>
+      <span class="nh-cat-title">Ranking ›</span>
+    </div>
+    <div class="nh-cat-card nh-cat-media" onclick="openVideoMusic()">
+      <span class="nh-cat-icon">🎬</span>
+      <span class="nh-cat-title">Video/Music ›</span>
+    </div>
+    <div class="nh-cat-card nh-cat-family" onclick="openFamily()">
+      <span class="nh-cat-icon">🏠</span>
+      <span class="nh-cat-title">Family ›</span>
+    </div>
+  </div>
+
+  <!-- 2x2 Room Grid -->
+  <div id="room-list" class="nh-room-grid">
+    <div class="nh-room-card">
+      <span class="nh-badge">🔥 Trending</span>
+      <div class="nh-room-info">
+        <div class="nh-room-title">Music Room</div>
+        <div class="nh-room-sub">Feel The Music ♪</div>
+      </div>
+      <div class="nh-room-footer">
+        <span class="nh-online">12.8K Online</span>
+        <button class="nh-join-btn" onclick="joinRoom('music1')">🎙️ Join</button>
+      </div>
+    </div>
+
+    <div class="nh-room-card">
+      <span class="nh-badge live">🔴 Live</span>
+      <div class="nh-room-info">
+        <div class="nh-room-title" style="color:#fff;">Let's Chat 💗</div>
+      </div>
+      <div class="nh-room-footer">
+        <span class="nh-online">8.5K Online</span>
+        <button class="nh-join-btn" onclick="joinRoom('chat1')">🎙️ Join</button>
+      </div>
+    </div>
+
+    <div class="nh-room-card">
+      <span class="nh-badge">🎮 Game</span>
+      <div class="nh-room-info">
+        <div class="nh-room-title">BGMI Room</div>
+        <div class="nh-room-sub">Squad Up!</div>
+      </div>
+      <div class="nh-room-footer">
+        <span class="nh-online">7.1K Online</span>
+        <button class="nh-join-btn" onclick="joinRoom('game1')">🎙️ Join</button>
+      </div>
+    </div>
+
+    <div class="nh-room-card">
+      <span class="nh-badge">🎵 Music</span>
+      <div class="nh-room-info">
+        <div class="nh-room-title">Chill Vibes</div>
+        <div class="nh-room-sub">Feel The Music ♪</div>
+      </div>
+      <div class="nh-room-footer">
+        <span class="nh-online">5.7K Online</span>
+        <button class="nh-join-btn" onclick="joinRoom('music2')">🎙️ Join</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Navigation -->
+<div class="nh-bottom-nav">
+  <div class="nh-nav-item active" onclick="selectNav(this, 'home')">
+    <span class="nh-ico">🏠</span><span>Home</span>
+  </div>
+  <div class="nh-nav-item" onclick="selectNav(this, 'family')">
+    <span class="nh-ico">👥</span><span>Family</span>
+  </div>
+  <div class="nh-nav-item" onclick="selectNav(this, 'room')">
+    <span class="nh-ico">🚪</span><span>Room</span>
+  </div>
+  <div class="nh-nav-item" onclick="selectNav(this, 'messages')">
+    <span class="nh-msg-badge">15</span>
+    <span class="nh-ico">💬</span><span>Messages</span>
+  </div>
+  <div class="nh-nav-item" onclick="selectNav(this, 'me')">
+    <span class="nh-ico">👤</span><span>Me</span>
+  </div>
+</div>
+
+<!-- Search by User ID Popup -->
+<div id="nh-search-modal" class="nh-search-modal" onclick="if(event.target===this) closeSearchModal()">
+  <div class="nh-search-box">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <strong>🔍 User ID Search</strong>
+      <span style="cursor:pointer; font-size:18px;" onclick="closeSearchModal()">✖</span>
+    </div>
+    <div class="nh-search-row">
+      <input type="number" id="search-user-id" placeholder="ID Number dalein...">
+      <button onclick="searchUserById()">Search</button>
+    </div>
+    <div id="search-result" style="margin-top:12px; font-size:13px; color:#d8b4fe;"></div>
+  </div>
+</div>
+
+
+ <div id="pageEvent" class="page">
+  <header>
+    <div class="logo">🎉 Events </div>
+    <div class="tabs" style="margin-top:12px">
+      <div id="rtWealth" class="active" onclick="showRank('wealth')">💎 Wealth</div>
+      <div id="rtCharm" class="inactive" onclick="showRank('charm')">🎁 Charm</div>
+      <div id="rtCouple" class="inactive" onclick="showRank('couple')">❤️ Couple</div>
+    </div>
+  </header>
+  <div class="banner" style="padding:14px 16px">
+    <h1 style="font-size:18px;margin:0 0 4px">🏆 Weekly Leaderboard</h1>
+    <p style="margin:0;font-size:12px">Top 3 players ko milta hai Royal SVIP Frame & Coins!</p>
+  </div>
+  <div id="rankList" style="padding:0 14px 16px"></div>
+</div>
+
+<div id="pageMessages" class="page"><header><div class="logo">💬 Messages</div></header><div class="card" style="text-align:center"><h2 style="color:var(--gl)">Message Center</h2><p style="color:var(--mut);font-size:13px">Private chat jald judega.</p></div></div>
+
+<div id="me-screen" class="app-page">
+  
+  <!-- 1. Top White Header -->
+<header class="top-header">
+  <div class="top-user-name">USER NAME</div>
+  <div class="top-right">
+    <span>ID 000000</span>
+    <button class="icon-btn" id="copyBtn" title="Copy ID" aria-label="Copy ID">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#333333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="9" y="9" width="11" height="11" rx="2" ry="2"></rect>
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+      </svg>
+    </button>
+    <button class="icon-btn" onclick="showToast('Opening Settings')" title="Settings" aria-label="Settings">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#222222" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="4" y1="6" x2="20" y2="6"></line>
+        <circle cx="9" cy="6" r="2" fill="#fff"></circle>
+        <line x1="4" y1="12" x2="20" y2="12"></line>
+        <circle cx="15" cy="12" r="2" fill="#fff"></circle>
+        <line x1="4" y1="18" x2="20" y2="18"></line>
+        <circle cx="10" cy="18" r="2" fill="#fff"></circle>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<!-- 2. Purple Profile Card -->
+<section class="profile-card">
+  <div class="profile-top">
+    <div class="avatar-wrap">
+      <div class="avatar-frame">
+        <div class="avatar-inner">
+          <img src="https://i.pravatar.cc/240?img=11" alt="User Profile" onerror="this.src='https://placehold.co/200x220/d8b4fe/4c1d95?text=USER'" />
+        </div>
+      </div>
+      <div class="level-badge">LV. 0</div>
+    </div>
+
+    <div class="profile-info">
+      <div class="profile-title">PROFILE</div>
+      <button class="edit-now" onclick="showToast('Edit Profile')">
+        <span>Edit now</span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#f3e8ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+        </svg>
+      </button>
+      <div class="progress-bar">
+        <div class="progress-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3 Stats Pills -->
+  <div class="stats-row">
+    <div class="stat-pill" onclick="showToast('Followers: 0')">
+      <div class="stat-value">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6d28d9" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="3.5"></circle>
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+        <span>0</span>
+      </div>
+      <div class="stat-label">Followers</div>
+    </div>
+
+    <div class="stat-pill" onclick="showToast('Following: 0')">
+      <div class="stat-value">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#3b2f63" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 2l4 4-4 4"></path>
+          <path d="M3 6h18"></path>
+          <path d="M7 22l-4-4 4-4"></path>
+          <path d="M21 18H3"></path>
+        </svg>
+        <span>0</span>
+      </div>
+      <div class="stat-label">Following</div>
+    </div>
+
+    <div class="stat-pill" onclick="showToast('Visitors: 0')">
+      <div class="stat-value">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#7e22ce" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="9" cy="7" r="3.5"></circle>
+          <path d="M3 20v-1a5 5 0 0 1 5-5h2"></path>
+          <path d="M13.5 17.5s1.8-3 4.2-3 4.3 3 4.3 3-1.9 3-4.3 3-4.2-3-4.2-3z"></path>
+          <circle cx="17.7" cy="17.5" r="1.2" fill="#7e22ce"></circle>
+        </svg>
+        <span>0</span>
+      </div>
+      <div class="stat-label">Visitors</div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. White Menu Card -->
+<main class="menu-card">
+  <!-- Invite & Earn Coins -->
+  <div class="menu-item" onclick="showToast('Invite & Earn Coins')">
+    <div class="menu-left">
+      <div class="menu-icon">
+        <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
+          <defs>
+            <linearGradient id="invGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#c084fc"/>
+              <stop offset="100%" stop-color="#7c3aed"/>
+            </linearGradient>
+            <linearGradient id="giftGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fbbf24"/>
+              <stop offset="100%" stop-color="#d97706"/>
+            </linearGradient>
+          </defs>
+          <circle cx="13" cy="12" r="5" fill="url(#invGrad)"/>
+          <path d="M4 27c0-5 4-8 9-8s9 3 9 8" fill="url(#invGrad)"/>
+          <rect x="18" y="17" width="13" height="11" rx="2" fill="url(#giftGrad)"/>
+          <rect x="17" y="14" width="15" height="4" rx="1.5" fill="#f59e0b"/>
+          <rect x="23.2" y="14" width="2.6" height="14" fill="#ef4444"/>
+          <circle cx="23" cy="12.5" r="2" fill="#ef4444"/>
+          <circle cx="26" cy="12.5" r="2" fill="#ef4444"/>
+        </svg>
+      </div>
+      <div class="menu-title">Invite &amp; Earn Coins</div>
+    </div>
+    <div class="menu-right">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a1a1aa" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+    </div>
+  </div>
+
+  <!-- Wallet -->
+  <div class="menu-item" onclick="showToast('Wallet: 0 Coins')">
+    <div class="menu-left">
+      <div class="menu-icon">
+        <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
+          <defs>
+            <linearGradient id="walGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#b45309"/>
+              <stop offset="100%" stop-color="#78350f"/>
+            </linearGradient>
+          </defs>
+          <rect x="7" y="6" width="20" height="10" rx="2" fill="#22c55e" transform="rotate(-6 7 6)"/>
+          <rect x="9" y="8" width="18" height="9" rx="2" fill="#4ade80" transform="rotate(-2 9 8)"/>
+          <rect x="4" y="12" width="26" height="18" rx="4" fill="url(#walGrad)"/>
+          <path d="M22 18h9v6h-9a3 3 0 0 1 0-6z" fill="#92400e" stroke="#451a03" stroke-width="1"/>
+          <circle cx="24" cy="21" r="1.5" fill="#fde047"/>
+        </svg>
+      </div>
+      <div class="menu-title">Wallet</div>
+    </div>
+    <div class="menu-right">
+      <span>0 Coins</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a1a1aa" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+    </div>
+  </div>
+
+  <!-- SVIP -->
+  <div class="menu-item" onclick="showToast('Get SVIP')">
+    <div class="menu-left">
+      <div class="menu-icon">
+        <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
+          <defs>
+            <linearGradient id="crownGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="55%" stop-color="#eab308"/>
+              <stop offset="100%" stop-color="#ca8a04"/>
+            </linearGradient>
+          </defs>
+          <path d="M5 24L3 11l8 5 7-9 7 9 8-5-2 13H5z" fill="url(#crownGrad)" stroke="#a16207" stroke-width="1.2" stroke-linejoin="round"/>
+          <rect x="5" y="24" width="26" height="4" rx="2" fill="#eab308" stroke="#a16207" stroke-width="1"/>
+          <circle cx="18" cy="18" r="2.2" fill="#ef4444"/>
+          <circle cx="11" cy="20" r="1.5" fill="#38bdf8"/>
+          <circle cx="25" cy="20" r="1.5" fill="#38bdf8"/>
+        </svg>
+      </div>
+      <div class="menu-title">SVIP</div>
+    </div>
+    <div class="menu-right">
+      <span class="svip-btn">
+        Get SVIP
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#3d2c0b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </span>
+    </div>
+  </div>
+
+  <!-- Level -->
+  <div class="menu-item" onclick="showToast('Your Level: LV. 0')">
+    <div class="menu-left">
+      <div class="menu-icon">
+        <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
+          <defs>
+            <linearGradient id="starGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="50%" stop-color="#facc15"/>
+              <stop offset="100%" stop-color="#d97706"/>
+            </linearGradient>
+          </defs>
+          <path d="M18 4l4.1 8.3 9.2 1.3-6.6 6.5 1.6 9.1L18 24.9 9.7 29.2l1.6-9.1-6.6-6.5 9.2-1.3L18 4z" fill="url(#starGrad)" stroke="#ca8a04" stroke-width="1.2" stroke-linejoin="round"/>
+          <path d="M18 7l2.5 5.2" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" opacity="0.7"/>
+        </svg>
+      </div>
+      <div class="menu-title">Level</div>
+    </div>
+    <div class="menu-right">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a1a1aa" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+    </div>
+  </div>
+
+  <!-- Store -->
+  <div class="menu-item" onclick="showToast('Browse Store Items')">
+    <div class="menu-left">
+      <div class="menu-icon">
+        <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
+          <rect x="6" y="15" width="24" height="15" rx="2" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.2"/>
+          <rect x="11" y="21" width="6" height="9" rx="1" fill="#38bdf8"/>
+          <rect x="20" y="20" width="7" height="6" rx="1" fill="#bae6fd"/>
+          <path d="M4 15l2.5-7h23l2.5 7H4z" fill="#ef4444"/>
+          <path d="M10 15l1.2-7h4.5l-.6 7H10zM21 15l-.6-7h4.5l1.2 7H21z" fill="#ffffff"/>
+          <path d="M4 15a3.5 3.5 0 0 0 7 0 3.5 3.5 0 0 0 7 0 3.5 3.5 0 0 0 7 0 3.5 3.5 0 0 0 7 0" fill="#dc2626"/>
+        </svg>
+      </div>
+      <div class="menu-title">Store</div>
+    </div>
+    <div class="menu-right">
+      <span>Browse Items</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a1a1aa" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+    </div>
+  </div>
+
+  <!-- My Items -->
+  <div class="menu-item" onclick="showToast('My Items: Bags & Frames')">
+    <div class="menu-left">
+      <div class="menu-icon">
+        <svg width="32" height="32" viewBox="0 0 36 36" fill="none">
+          <defs>
+            <linearGradient id="bagGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#a78bfa"/>
+              <stop offset="100%" stop-color="#6d28d9"/>
+            </linearGradient>
+          </defs>
+          <path d="M13 10V7a4 4 0 0 1 8 0v3" stroke="#5b21b6" stroke-width="2.5" stroke-linecap="round"/>
+          <rect x="7" y="10" width="19" height="20" rx="6" fill="url(#bagGrad)"/>
+          <rect x="10" y="18" width="13" height="9" rx="3" fill="#c4b5fd"/>
+          <rect x="19" y="19" width="11" height="10" rx="2" fill="#f59e0b"/>
+          <rect x="23.5" y="19" width="2" height="10" fill="#ef4444"/>
+        </svg>
+      </div>
+      <div class="menu-title">My Items</div>
+    </div>
+    <div class="menu-right">
+      <span>Bags &amp; Frames</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a1a1aa" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+    </div>
+  </div>
+
+  <!-- Settings & Privacy -->
+  <div class="menu-item" onclick="showToast('Settings & Privacy')">
+    <div class="menu-left">
+      <div class="menu-icon">
+        <svg width="30" height="30" viewBox="0 0 36 36" fill="none">
+          <defs>
+            <linearGradient id="gearGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#cbd5e1"/>
+              <stop offset="100%" stop-color="#64748b"/>
+            </linearGradient>
+          </defs>
+          <path d="M15.4 4h5.2l.8 3.6a10 10 0 0 1 2.7 1.1l3.3-1.7 3.7 3.7-1.7 3.3a10 10 0 0 1 1.1 2.7l3.5.8v5.2l-3.5.8a10 10 0 0 1-1.1 2.7l1.7 3.3-3.7 3.7-3.3-1.7a10 10 0 0 1-2.7 1.1l-.8 3.5h-5.2l-.8-3.5a10 10 0 0 1-2.7-1.1l-3.3 1.7-3.7-3.7 1.7-3.3a10 10 0 0 1-1.1-2.7L2 20.6v-5.2l3.5-.8a10 10 0 0 1 1.1-2.7l-1.7-3.3 3.7-3.7 3.3 1.7a10 10 0 0 1 2.7-1.1L15.4 4z" fill="url(#gearGrad)" stroke="#475569" stroke-width="1.2"/>
+          <circle cx="18" cy="18" r="5" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <div class="menu-title">Settings &amp; Privacy</div>
+    </div>
+    <div class="menu-right">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a1a1aa" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+    </div>
+  </div>
+</main>
+
+</div>
+
+
+<div class="mbg" id="checkinModal"><div class="mbox"><h3>📅 Weekly Check-in</h3><div class="cg" id="checkinGrid"></div><button class="sb" style="width:100%;padding:11px" onclick="claimDaily()">Claim Reward</button><button class="btn btn-o" style="margin:10px auto 0;padding:9px" onclick="closeModal('checkinModal')">Close</button></div></div>
+<div class="mbg" id="walletModal"><div class="mbox"><h3>🪙 Free Coins</h3><div class="ri"><span>🪙 10,000</span><button class="sb" onclick="addCoins(10000)">FREE</button></div><div class="ri"><span>🪙 50,000</span><button class="sb" onclick="addCoins(50000)">FREE</button></div><div class="ri"><span>🪙 10,00,00,00,000</span><button class="sb" onclick="addCoins(10000000000)">FREE</button></div><button class="btn btn-o" style="margin:12px auto 0;padding:9px" onclick="closeModal('walletModal')">Close</button></div></div>
+
+<nav>
+  <div class="sel" onclick="switchTab('pageHome',0)"><b>🏠</b>Home</div>
+  <div onclick="switchTab('pageEvent',1)"><b>🎉</b>Event</div>
+  <div onclick="switchTab('pageMessages',2)"><b>💬</b>Chat</div>
+  <div onclick="switchTab('pageMe',3)"><b>👤</b>Me</div>
+</nav>
+
+<div class="vr" id="voiceRoom">
+  <div class="sk-head">
+  <div class="sk-dp">💎</div>
+  <div style="flex:1;min-width:0"><b id="vrTitle">Room</b><div id="vrId" style="font-size:12px;color:var(--mut)">ID: 888888</div></div>
+  <button onclick="toggleRoomMenu()" style="background:none;border:none;color:var(--gold);font-size:22px;cursor:pointer;padding:2px 8px">⋮</button>
+  <div id="roomMenu" style="display:none;position:absolute;top:44px;right:10px;background:#0b5d45;border:1px solid var(--gold);border-radius:12px;padding:6px;z-index:99;min-width:155px;box-shadow:0 4px 12px rgba(0,0,0,0.5)">
+    <div onclick="shareRoom()" style="padding:10px 12px;cursor:pointer;color:#fff;font-size:13px;border-bottom:1px solid rgba(255,255,255,0.12)">📤 Share Room</div>
+    <div onclick="minimizeRoom()" style="padding:10px 12px;cursor:pointer;color:#fff;font-size:13px;border-bottom:1px solid rgba(255,255,255,0.12)">➖ Minimize</div>
+    <div onclick="closeRoom();toggleRoomMenu()" style="padding:10px 12px;cursor:pointer;color:#ff6b6b;font-size:13px">✕ Exit Room</div>
+  </div>
+</div>
+  <div class="sk-pill" onclick="closeRoom();switchTab('pageEvent',1)">🏆 Top 50+</div>
+  
+  <div class="sg" id="seatGrid"></div>
+  <div class="cb" id="roomChatBox"></div>
+  <div class="cib" id="chatInputBar"><input id="chatInput" placeholder="Kuch likhein..." onkeydown="if(event.key==='Enter')sendChatMessage()"><button class="sb" onclick="sendChatMessage()">Send</button></div>
+  <div class="rb" style="position:fixed;bottom:0;left:0;right:0;z-index:25;display:flex;align-items:center;justify-content:space-around;gap:8px;padding:8px 10px;background:rgba(12,8,24,0.95);border-top:1px solid rgba(255,215,0,0.3)">
+    
+  <button id="micBtn" onclick="toggleMic()" style="width:42px;height:42px;border-radius:50%;background:rgba(255,215,0,0.12);border:1px solid #ffd700;display:flex;align-items:center;justify-content:center;cursor:pointer">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffd700" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+  </button>
+    <div style="flex:1;display:flex;align-items:center;background:rgba(255,255,255,0.08);border:1px solid rgba(255,215,0,0.3);border-radius:20px;padding:0 6px 0 12px;height:40px">
+    <input id="roomMsgInput" type="text" placeholder="Say something..." onkeypress="if(event.key==='Enter')sendRoomMsg()" style="flex:1;background:none;border:none;color:#fff;font-size:13px;outline:none;min-width:0">
+    <button onclick="sendRoomMsg()" style="background:#ffd700;color:#12061c;border:none;border-radius:14px;padding:5px 12px;font-size:12px;font-weight:bold;cursor:pointer">Send</button>
+  </div>
+
+  <button onclick="openGameMenu()" style="width:42px;height:42px;border-radius:50%;background:rgba(255,215,0,0.12);border:1px solid rgba(255,215,0,0.4);display:flex;align-items:center;justify-content:center;cursor:pointer">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffd700" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+  </button>
+  <button onclick="openGiftPanel()" style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#ff4b2b,#ffd700);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 0 12px rgba(255,215,0,0.45)">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1a061c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+  </button>
+</div>
+
+<div class="sk-side">
+  <div onclick="alert('Khazana box jald aayega!')"><svg viewBox="0 0 64 64" width="62" height="62" role="img" aria-label="Khazana"><defs><linearGradient id="kzwood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0442f"/><stop offset="0.5" stop-color="#a51d17"/><stop offset="1" stop-color="#56090b"/></linearGradient><linearGradient id="kzgold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6b8"/><stop offset="0.35" stop-color="#f5c33b"/><stop offset="0.7" stop-color="#b97a0c"/><stop offset="1" stop-color="#ffe27a"/></linearGradient><radialGradient id="kzcoin" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fffbd0"/><stop offset="0.45" stop-color="#ffcc33"/><stop offset="1" stop-color="#a86800"/></radialGradient></defs><ellipse cx="32" cy="60" rx="24" ry="3.5" fill="#000" opacity=".5"/><path d="M9 24C9 11 17 6 32 6s23 5 23 18z" fill="url(#kzwood)" stroke="url(#kzgold)" stroke-width="3"/><path d="M19 9v15M45 9v15" stroke="url(#kzgold)" stroke-width="4"/><path d="M9 28h46v-3H9z" fill="#2a0506"/><circle cx="17" cy="27" r="5" fill="url(#kzcoin)" stroke="#9a6200" stroke-width=".8"/><circle cx="17" cy="27" r="2.75" fill="none" stroke="#fff3b0" stroke-width=".7"/><circle cx="26" cy="24" r="6" fill="url(#kzcoin)" stroke="#9a6200" stroke-width=".8"/><circle cx="26" cy="24" r="3.3000000000000003" fill="none" stroke="#fff3b0" stroke-width=".7"/><circle cx="36" cy="25" r="6" fill="url(#kzcoin)" stroke="#9a6200" stroke-width=".8"/><circle cx="36" cy="25" r="3.3000000000000003" fill="none" stroke="#fff3b0" stroke-width=".7"/><circle cx="46" cy="27" r="5" fill="url(#kzcoin)" stroke="#9a6200" stroke-width=".8"/><circle cx="46" cy="27" r="2.75" fill="none" stroke="#fff3b0" stroke-width=".7"/><circle cx="31" cy="29" r="5" fill="url(#kzcoin)" stroke="#9a6200" stroke-width=".8"/><circle cx="31" cy="29" r="2.75" fill="none" stroke="#fff3b0" stroke-width=".7"/><path d="M8 30h48l-3 24q0 4-4 4H15q-4 0-4-4z" fill="url(#kzwood)"/><path d="M8 30h48v5H8zM11 52h42l-.6 6H11.600z" fill="url(#kzgold)"/><path d="M17 33l1 23M47 33l-1 23" stroke="url(#kzgold)" stroke-width="4"/><rect x="25" y="33" width="14" height="15" rx="4" fill="url(#kzgold)" stroke="#7a4a00"/><circle cx="32" cy="39" r="2.600" fill="#3b1800"/><path d="M31 40h2v5h-2z" fill="#3b1800"/></svg><small>3000</small></div>
+  <div onclick="openRocketPanel()"><svg viewBox="0 0 64 64" width="62" height="62" role="img" aria-label="Rocket"><defs><linearGradient id="rkbody" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8d93b8"/><stop offset="0.3" stop-color="#ffffff"/><stop offset="0.6" stop-color="#dfe3f5"/><stop offset="1" stop-color="#5f648c"/></linearGradient><linearGradient id="rkred" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8aa0"/><stop offset="0.45" stop-color="#e3174f"/><stop offset="1" stop-color="#7a0630"/></linearGradient><radialGradient id="rkglass" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#e6fbff"/><stop offset="0.4" stop-color="#35b7f5"/><stop offset="1" stop-color="#062f6e"/></radialGradient><linearGradient id="rkfire" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff7a8"/><stop offset="0.45" stop-color="#ffa41c"/><stop offset="1" stop-color="#ff3b1f00"/></linearGradient><linearGradient id="rkgold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6b8"/><stop offset="0.5" stop-color="#e8ac1e"/><stop offset="1" stop-color="#8a5600"/></linearGradient></defs><ellipse cx="32" cy="60" rx="24" ry="3.5" fill="#000" opacity=".5"/><g transform="rotate(28 32 32)"><path d="M25 46q7 4 14 0-2 12-7 17-5-5-7-17z" fill="url(#rkfire)"/><path d="M23 30Q11 36 12 52l13-9zM41 30q12 6 11 22l-13-9z" fill="url(#rkred)"/><path d="M32 1c13 10 16 27 8 45H24C16 28 19 11 32 1z" fill="url(#rkbody)"/><path d="M32 1q7 5.500 10 13H22q3-7.500 10-13z" fill="url(#rkred)"/><circle cx="32" cy="25" r="8" fill="url(#rkgold)"/><circle cx="32" cy="25" r="5.500" fill="url(#rkglass)"/><ellipse cx="30" cy="23" rx="2.200" ry="1.400" fill="#fff"/><rect x="24" y="43" width="16" height="5" rx="2" fill="url(#rkgold)"/><path d="M30.500 33h3v12h-3z" fill="url(#rkred)"/></g></svg><small id="rocketPct">0%</small></div>
+  <div onclick="openGameMenu()"><svg viewBox="0 0 64 64" width="62" height="62" role="img" aria-label="Game"><defs><linearGradient id="gmbox" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b06bff"/><stop offset="0.5" stop-color="#6a1fd0"/><stop offset="1" stop-color="#2b0866"/></linearGradient><linearGradient id="gmgold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6b8"/><stop offset="0.5" stop-color="#efb726"/><stop offset="1" stop-color="#935d00"/></linearGradient><linearGradient id="gmreel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fa3b5"/><stop offset="0.5" stop-color="#ffffff"/><stop offset="1" stop-color="#8b8fa3"/></linearGradient><radialGradient id="gmch" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ff9a9a"/><stop offset="0.4" stop-color="#e3122f"/><stop offset="1" stop-color="#66000f"/></radialGradient></defs><ellipse cx="32" cy="60" rx="24" ry="3.5" fill="#000" opacity=".5"/><rect x="4" y="9" width="56" height="49" rx="11" fill="url(#gmbox)" stroke="url(#gmgold)" stroke-width="3.500"/><ellipse cx="32" cy="16" rx="22" ry="3.500" fill="#fff" opacity=".25"/><rect x="10" y="23" width="44" height="25" rx="5" fill="url(#gmgold)"/><rect x="13" y="26" width="12" height="19" rx="2" fill="url(#gmreel)"/><path d="M15.5 31h7l-4.500 10" fill="none" stroke="#d5102e" stroke-width="3" stroke-linejoin="round"/><rect x="26" y="26" width="12" height="19" rx="2" fill="url(#gmreel)"/><path d="M28.5 31h7l-4.500 10" fill="none" stroke="#d5102e" stroke-width="3" stroke-linejoin="round"/><rect x="39" y="26" width="12" height="19" rx="2" fill="url(#gmreel)"/><path d="M41.5 31h7l-4.500 10" fill="none" stroke="#d5102e" stroke-width="3" stroke-linejoin="round"/><path d="M20 12q2-9 12-9M38 13q-2-8-6-10" fill="none" stroke="#2f9e44" stroke-width="2.400"/><circle cx="20" cy="14" r="8" fill="url(#gmch)"/><circle cx="39" cy="15" r="8" fill="url(#gmch)"/></svg></div>
+</div>
+<div id="giftModal" onclick="if(event.target===this)closeGiftPanel()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:1000;align-items:flex-end;justify-content:center">
+  <div style="width:100%;max-width:440px;background:#16161e;border-radius:18px 18px 0 0;padding:12px 10px 14px;color:#fff;position:relative">
+    <div style="display:flex;align-items:center;gap:14px;overflow-x:auto;border-bottom:1px solid #2b2b38;padding-bottom:8px;margin-bottom:10px;font-size:13px;font-weight:bold;color:#888">
+      <span class="g-tab" onclick="switchGiftTab('Gifts',this)" style="color:#fff;border-bottom:2px solid #ffd700;padding-bottom:4px;cursor:pointer;white-space:nowrap">Gifts</span>
+      <span class="g-tab" onclick="switchGiftTab('Customized',this)" style="cursor:pointer;white-space:nowrap">Customized</span>
+      <span class="g-tab" onclick="switchGiftTab('Lucky',this)" style="cursor:pointer;white-space:nowrap">Lucky</span>
+      <span class="g-tab" onclick="switchGiftTab('Friend',this)" style="cursor:pointer;white-space:nowrap">Friend</span>
+      <span class="g-tab" onclick="switchGiftTab('CP',this)" style="cursor:pointer;white-space:nowrap">CP</span>
+      <span class="g-tab" onclick="switchGiftTab('SVIP',this)" style="cursor:pointer;white-space:nowrap">SVIP</span>
+    </div>
+
+    <div id="giftGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-height:210px;overflow-y:auto;margin-bottom:12px"></div>
+
+    <div id="comboMenu" style="display:none;position:absolute;right:82px;bottom:52px;background:#262632;border:1px solid #444;border-radius:10px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,0.6);z-index:1010;min-width:68px;text-align:center">
+      <div onclick="pickCombo(7777)" style="padding:8px 12px;color:#fff;font-weight:bold;font-size:13px;cursor:pointer;border-bottom:1px solid #353545">7777</div>
+      <div onclick="pickCombo(777)" style="padding:8px 12px;color:#fff;font-weight:bold;font-size:13px;cursor:pointer;border-bottom:1px solid #353545">777</div>
+      <div onclick="pickCombo(77)" style="padding:8px 12px;color:#fff;font-weight:bold;font-size:13px;cursor:pointer;border-bottom:1px solid #353545">77</div>
+      <div onclick="pickCombo(17)" style="padding:8px 12px;color:#fff;font-weight:bold;font-size:13px;cursor:pointer;border-bottom:1px solid #353545">17</div>
+      <div onclick="pickCombo(7)" style="padding:8px 12px;color:#fff;font-weight:bold;font-size:13px;cursor:pointer;border-bottom:1px solid #353545">7</div>
+      <div onclick="pickCombo(1)" style="padding:8px 12px;color:#ffd700;font-weight:bold;font-size:13px;cursor:pointer">1</div>
+    </div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;padding-top:6px;border-top:1px solid #2b2b38">
+      <div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:bold">
+        <span id="giftWalletCoins" style="color:#ffd700">🟡 0</span>
+        <span onclick="alert('Recharge option coming soon!')" style="color:#ffd700;cursor:pointer;font-size:12px">Recharge ›</span>
+      </div>
+      <div style="display:flex;align-items:center;background:#262632;border:1px solid #ffd700;border-radius:20px;overflow:hidden">
+        <button onclick="toggleComboMenu()" style="background:none;border:none;color:#fff;font-weight:bold;font-size:13px;padding:7px 12px;cursor:pointer;display:flex;align-items:center;gap:6px">
+          <span id="comboNum">1</span> <span style="font-size:10px">▲</span>
+        </button>
+        <button onclick="sendGift()" style="background:#ffe047;border:none;color:#111;font-weight:bold;font-size:13px;padding:7px 18px;cursor:pointer">Send</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<div id="giftAnimLayer" style="display:none;position:fixed;inset:0;pointer-events:none;z-index:2000;align-items:center;justify-content:center;flex-direction:column">
+  <div id="giftAnimIcon" style="font-size:80px;transition:transform 0.4s"></div>
+  <div id="giftAnimText" style="margin-top:8px;background:#ffd700;color:#000;padding:6px 16px;border-radius:20px;font-size:15px;font-weight:bold"></div>
+</div>
+
+</div>
+<div id="miniRoom" onclick="restoreRoom()" style="display:none;position:fixed;bottom:78px;right:14px;background:linear-gradient(145deg,#0b5d45,#042b20);border:2px solid var(--gold);color:var(--gl);padding:10px 14px;border-radius:30px;font-size:12px;font-weight:bold;z-index:999;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,0.5)">🎤 <span id="miniRoomTitle">Room</span></div>
+<div id="rocketModal" onclick="if(event.target===this)closeRocketPanel()">
+  <div class="rr-box">
+    <div class="rr-title">ROCKET<br>REWARD</div>
+    <div class="rr-sheet">
+      <div class="rr-sky"><i style="left:43%;top:21%;animation-delay:1.2s"></i><i style="left:8%;top:11%;animation-delay:2.5s"></i><i style="left:14%;top:48%;animation-delay:1.7s"></i><i style="left:66%;top:29%;animation-delay:0.1s"></i><i style="left:57%;top:55%;animation-delay:0.2s"></i><i style="left:13%;top:56%;animation-delay:0.2s"></i><i style="left:74%;top:17%;animation-delay:2.8s"></i><i style="left:82%;top:9%;animation-delay:1.7s"></i><i style="left:52%;top:8%;animation-delay:2.9s"></i><i style="left:7%;top:19%;animation-delay:0.9s"></i><i style="left:20%;top:17%;animation-delay:1.7s"></i><i style="left:73%;top:25%;animation-delay:0.3s"></i><i style="left:75%;top:26%;animation-delay:1.1s"></i><i style="left:72%;top:10%;animation-delay:1.7s"></i><i style="left:81%;top:28%;animation-delay:1.5s"></i><i style="left:70%;top:56%;animation-delay:2.3s"></i><i style="left:61%;top:60%;animation-delay:1.1s"></i><i style="left:33%;top:25%;animation-delay:2.1s"></i><i style="left:33%;top:12%;animation-delay:1.7s"></i><i style="left:69%;top:65%;animation-delay:2.6s"></i><i style="left:95%;top:59%;animation-delay:0.9s"></i><i style="left:11%;top:17%;animation-delay:1.5s"></i><i style="left:23%;top:45%;animation-delay:0.5s"></i><i style="left:64%;top:55%;animation-delay:0.1s"></i><i style="left:87%;top:11%;animation-delay:2.3s"></i><i style="left:75%;top:42%;animation-delay:1.0s"></i><i style="left:46%;top:65%;animation-delay:1.7s"></i><i style="left:60%;top:10%;animation-delay:2.5s"></i><i style="left:36%;top:62%;animation-delay:2.1s"></i><i style="left:10%;top:9%;animation-delay:2.2s"></i><i style="left:41%;top:59%;animation-delay:0.9s"></i><i style="left:51%;top:46%;animation-delay:0.1s"></i><i style="left:61%;top:47%;animation-delay:0.5s"></i><i style="left:16%;top:65%;animation-delay:0.2s"></i><i style="left:38%;top:18%;animation-delay:2.2s"></i><i style="left:52%;top:52%;animation-delay:2.8s"></i><i style="left:65%;top:12%;animation-delay:0.5s"></i><i style="left:53%;top:37%;animation-delay:2.7s"></i><b class="rr-shoot"></b></div>
+      <button class="rr-round rr-x" onclick="closeRocketPanel()" aria-label="Band karo">✕</button>
+      <button class="rr-round rr-q" aria-label="Help" onclick="alert('Har boost 100 coins ka hai aur fuel 10% badhta hai. 100% hone par rocket launch hota hai aur 500 coins milte hain.')">?</button>
+      <button class="rr-rank" onclick="closeRocketPanel();closeRoom();switchTab('pageEvent',1)">⭐<small>RANK</small></button>
+      <div class="rr-stage"><svg class="rr-land" viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><radialGradient id="rrMoon" cx=".4" cy=".35" r=".7"><stop stop-color="#fff"/><stop offset="1" stop-color="#8fd9bb"/></radialGradient></defs>
+<circle cx="200" cy="150" r="118" fill="url(#rrMoon)" opacity=".85"/>
+<path d="M0 90 45 130 80 115 140 200 0 230ZM400 80 360 125 325 108 260 200 400 230Z" fill="#06301f"/>
+<path d="M0 170 60 150 130 215 200 195 280 220 345 145 400 165V260H0Z" fill="#021a12"/>
+<g fill="#2ee59d" opacity=".85"><path d="M18 260 8 205 24 188 38 208 32 260ZM48 260 40 228 52 216 62 232 58 260ZM378 260 366 200 384 182 396 206 390 260ZM345 260 338 232 350 220 358 236 355 260Z"/></g></svg><div class="rr-pad"></div><div id="rrRocket"><svg class="rr-ship" viewBox="0 0 120 200" aria-hidden="true">
+<defs><linearGradient id="rrBody" x1="0" x2="1"><stop stop-color="#8d1247"/><stop offset=".35" stop-color="#ffb3d1"/><stop offset=".65" stop-color="#e83e82"/><stop offset="1" stop-color="#6d0b35"/></linearGradient>
+<linearGradient id="rrGold" x1="0" x2="1"><stop stop-color="#8a5600"/><stop offset=".4" stop-color="#fff0a8"/><stop offset="1" stop-color="#a87000"/></linearGradient></defs>
+<g class="rr-fire"><path d="M46 162q14 8 28 0-2 22-14 36-12-14-14-36Z" fill="#ffa41c"/><path d="M52 164q8 5 16 0-1 13-8 22-7-9-8-22Z" fill="#fff7a8"/></g>
+<path d="M36 112 14 140v18l26-14ZM84 112l22 28v18l-26-14Z" fill="url(#rrBody)"/>
+<rect x="8" y="124" width="18" height="44" rx="9" fill="url(#rrBody)"/><rect x="94" y="124" width="18" height="44" rx="9" fill="url(#rrBody)"/>
+<path d="M60 8C90 36 95 90 82 148H38C25 90 30 36 60 8Z" fill="url(#rrBody)"/>
+<path d="M60 8q15 14 21 34L60 54 39 42q6-20 21-34Z" fill="#fff" opacity=".35"/>
+<circle cx="60" cy="78" r="19" fill="url(#rrGold)"/><circle cx="60" cy="78" r="13" fill="#0b4f8f"/><ellipse cx="55" cy="72" rx="5" ry="4" fill="#cdefff"/>
+<rect x="42" y="146" width="36" height="16" rx="5" fill="url(#rrGold)"/></svg></div>
+        <div class="rr-meter"><div class="rr-tube"><div id="rocketBarFill"></div></div><span id="rocketModalPct">0%</span></div>
+      </div>
+      <div class="rr-lv">LV.1</div>
+      <div class="rr-prog">Current Progress 🪙 <b id="rrNow">0</b>/1000</div>
+      <button class="rr-boost" onclick="boostRocket()">🔥 Boost Rocket (100 Coins)</button>
+      <div class="rr-rewards"><h4>REWARDS</h4>
+        <div class="rr-item"><i>🪙</i>500 Coins</div>
+        <div class="rr-item"><i>✨</i>EXP<small>Jald</small></div>
+        <div class="rr-item"><i>🖼️</i>Rocket Frame<small>Jald</small></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="gameModal" onclick="if(event.target===this)closeGamePanel()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.78);backdrop-filter:blur(5px);z-index:1000;align-items:flex-end;justify-content:center">
+  <div style="width:100%;max-width:440px;background:linear-gradient(180deg,#2b0f3e 0%,#12061c 100%);border-top:2px solid #ffd700;border-radius:24px 24px 0 0;padding:16px 14px 22px;color:#fff;box-shadow:0 -10px 35px rgba(255,215,0,0.22)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <div>
+        <b style="font-size:17px;color:#ffd700">Greedy Fruit</b>
+        <div style="font-size:11px;color:#c9a9ff">Choose a fruit & multiply coins!</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span id="gameWallet" style="background:rgba(255,215,0,0.15);border:1px solid #ffd700;color:#ffd700;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold">0</span>
+        <button onclick="closeGamePanel()" style="background:rgba(255,255,255,0.1);border:none;color:#fff;width:30px;height:30px;border-radius:50%;font-size:16px;cursor:pointer">✕</button>
+      </div>
+    </div>
+    <div id="fruitGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.06);border:1px solid rgba(255,215,0,0.25);border-radius:14px;padding:8px 10px;margin-bottom:10px">
+      <div style="display:flex;gap:6px">
+        <button class="gf-bet" onclick="setGameBet(10,this)" style="padding:6px 10px;border-radius:10px;border:1px solid #ffd700;background:#ffd700;color:#12061c;font-weight:bold;font-size:12px;cursor:pointer">10</button>
+        <button class="gf-bet" onclick="setGameBet(100,this)" style="padding:6px 10px;border-radius:10px;border:1px solid rgba(255,215,0,0.5);background:transparent;color:#ffd700;font-weight:bold;font-size:12px;cursor:pointer">100</button>
+        <button class="gf-bet" onclick="setGameBet(500,this)" style="padding:6px 10px;border-radius:10px;border:1px solid rgba(255,215,0,0.5);background:transparent;color:#ffd700;font-weight:bold;font-size:12px;cursor:pointer">500</button>
+      </div>
+      <div id="gameStatus" style="font-size:12px;color:#ffd700;font-weight:bold">Pick & Spin!</div>
+    </div>
+    <button id="spinBtn" onclick="spinFruitGame()" style="width:100%;padding:12px;border:none;border-radius:14px;background:linear-gradient(90deg,#ffd700,#ff8c00);color:#12061c;font-size:15px;font-weight:bold;cursor:pointer;box-shadow:0 4px 16px rgba(255,215,0,0.45)">SPIN NOW</button>
+  </div>
+</div>
+  
+<div id="wheelModal">
+  <div class="sg-box">
+    <div class="sg-top"><button class="rr-round sg-b" onclick="closeWheelGame()" aria-label="Band karo">✕</button><button class="rr-round sg-b" onclick="sgHelp()" aria-label="Help">?</button><button class="rr-round sg-b" id="sgMusicBtn" onclick="sgToggleMusic()" aria-label="Music">🔊</button><b>SKY FOOD WHEEL</b></div>
+    <div class="sg-free">Sirf manoranjan • Coins muft hain, inki koi ₹ keemat nahi</div>
+    <div class="sg-wheel" id="sgWheel"><div class="sg-center"><div style="font-size:46px">👨‍🍳</div><div id="sgPhase">Food chuno</div><b id="sgTime">20s</b></div></div>
+    <div class="sg-chips" id="sgChips"></div>
+    <div class="sg-info"><div>Wallet coins<b id="sgWallet">0</b></div><div>Aaj jeete<b id="sgWon">0</b></div></div>
+    <div class="sg-res">Result: <span id="sgRes"></span></div>
+    <div class="sg-pop" id="sgPop"></div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+  let auth=null,db=null,currentUser=null,micOn=true,activeRoomId=null,roomMsgRef=null,roomSeatsRef=null,currentSeats={};
+  
+  const firebaseConfig={apiKey:"AIzaSyBp7iRIL51f2zUTRG42q5psK4tT_UBcuP0",authDomain:"sky-chat-fc55b.firebaseapp.com",databaseURL:"https://sky-chat-fc55b-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"sky-chat-fc55b",storageBucket:"sky-chat-fc55b.firebasestorage.app",messagingSenderId:"231171225153",appId:"1:231171225153:web:eda6d6e5013739bbddb8c0"};
+  try{if(typeof firebase!=='undefined'){firebase.initializeApp(firebaseConfig);auth=firebase.auth();db=firebase.database();}}catch(e){alert("Firebase Error: "+e.message);}
+  let userData={name:"SKY User",uid:"100001",photo:"",coins:1000,level:1,checkinDay:0,lastCheckin:""};
+  let activeRoomOwner=null;
+  const dailyRewards=[500,800,1000,1500,2000,3000,5000];
+  const gifts=[{id:'rose',icon:'🌹',name:'Rose',price:10},{id:'heart',icon:'❤️',name:'Heart',price:50},{id:'mic',icon:'🎤',name:'Mic',price:100},{id:'ring',icon:'💍',name:'Ring',price:200},{id:'crown',icon:'👑',name:'Crown',price:500},{id:'car',icon:'🏎️',name:'Car',price:1000},{id:'castle',icon:'🏰',name:'Castle',price:2500},{id:'rocket',icon:'🚀',name:'Rocket',price:5000}];
+  let selectedGift=gifts[0];
+  const $=id=>document.getElementById(id);
+
+  function updateUI(){
+  if($('meName')) $('meName').innerText = userData.name;
+  if($('meId')) $('meId').innerText = 'ID: ' + String(userData.uid).slice(0,8);
+  if($('meLevel')) $('meLevel').innerText = 'LV. ' + userData.level;
+  if($('meCoins')) $('meCoins').innerText = userData.coins.toLocaleString() + ' Coins';
+  if($('giftWalletCoins')) $('giftWalletCoins').innerText = '🪙 ' + userData.coins.toLocaleString();
+  if(userData.photo && $('meAvatar')) $('meAvatar').innerHTML = `<img src="${userData.photo}" style="width:100%;height:100%;border-radius:20px;object-fit:cover;">`;
+  renderCheckin();
+}
+
+  function saveUserData(){if(currentUser&&!currentUser.isGuest&&db)db.ref('users/'+currentUser.uid).set(userData);else try{localStorage.setItem('skychat_guest',JSON.stringify(userData))}catch(e){}}
+  function googleLogin(){
+    if(!auth){alert("Firebase load nahi hua! Guest button dabayein.");return;}
+    auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(res=>{
+      currentUser=res.user;$('loginScreen').style.display='none';
+      if(db){const ref=db.ref('users/'+currentUser.uid);ref.once('value').then(s=>{if(s.exists())userData=s.val();else{userData={name:currentUser.displayName||"SKY User",uid:currentUser.uid,photo:currentUser.photoURL||"",coins:1000,level:1,checkinDay:0,lastCheckin:""};ref.set(userData);}updateUI();}).catch(e=>{alert("DB Error: "+e.message);updateUI();});}else updateUI();
+    }).catch(e=>alert("Google Login Error: "+e.message));
+  }
+  function guestLogin(){currentUser={isGuest:true};try{const s=localStorage.getItem('skychat_guest');if(s)userData=JSON.parse(s)}catch(e){}$('loginScreen').style.display='none';updateUI();}
+  function logoutUser(){if(currentUser&&!currentUser.isGuest&&auth)auth.signOut();currentUser=null;localStorage.removeItem('skychat_mode');$('loginScreen').style.display='flex';}
+if(auth){auth.onAuthStateChanged(u=>{if(u){currentUser=u;$('loginScreen').style.display='none';if(db){db.ref('users/'+u.uid).once('value').then(s=>{if(s.exists())userData=s.val();updateUI();});}else updateUI();}else if(localStorage.getItem('skychat_mode')==='guest'){guestLogin();}});}
+  
+  function switchTab(id,i){document.querySelectorAll('.page').forEach(p=>p.classList.remove('show'));$(id).classList.add('show');document.querySelectorAll('nav div').forEach((b,idx)=>b.classList.toggle('sel',idx===i));}
+  function ensureSixDigitId(){
+  if(!userData.uid||String(userData.uid).length>8||String(userData.uid)==='100001'){
+    let saved=localStorage.getItem('skychat_uid6');
+    if(!saved){
+      saved=String(100000+Math.floor(Math.random()*899999));
+      localStorage.setItem('skychat_uid6',saved);
+    }
+    userData.uid=saved;
+  }
+}
+
+function openMyRoom(){
+  ensureSixDigitId();
+  openRoom((userData.name||'SKY')+"'s Room", userData.uid, userData.uid);
+}
+
+function openRoom(name,id,ownerUid){
+  ensureSixDigitId();
+  activeRoomId=String(id);
+  activeRoomOwner=String(ownerUid||activeRoomId);
+  $('vrTitle').innerText=name;
+  $('vrId').innerText='Room ID: '+activeRoomId;
+  $('voiceRoom').style.display='flex';
+  $('roomChatBox').innerHTML='<div class="cm">💎 Welcome to '+name+'!</div>';
+  currentSeats={};
+  if(db){
+    try{if(roomMsgRef)roomMsgRef.off();if(roomSeatsRef)roomSeatsRef.off();}catch(e){}
+    roomMsgRef=db.ref('rooms/'+activeRoomId+'/messages');
+    roomMsgRef.limitToLast(50).on('child_added',s=>{const m=s.val();if(m)appendMsg(m.n,m.t,m.g);});
+    roomSeatsRef=db.ref('rooms/'+activeRoomId+'/seats');
+    let firstLoad=true;
+    roomSeatsRef.on('value',s=>{
+      currentSeats=s.val()||{};
+      if(firstLoad){firstLoad=false;seatOwner();}
+      renderSeats();
+    });
+  }else{
+    seatOwner();
+    renderSeats();
+  }
+}
+
+// Room owner khud seat 1 par baithta hai
+function seatOwner(){
+  if(String(userData.uid)!==activeRoomOwner)return;
+  for(const k in currentSeats){
+    if(k!=='owner'&&currentSeats[k]&&currentSeats[k].uid===userData.uid)return;
+  }
+  currentSeats['seat1']={uid:userData.uid,name:userData.name,photo:userData.photo||''};
+  if(db)db.ref('rooms/'+activeRoomId+'/seats/seat1').set(currentSeats['seat1']);
+}
+
+function closeRoom(){if(roomMsgRef)roomMsgRef.off();if(roomSeatsRef)roomSeatsRef.off();$('voiceRoom').style.display='none';activeRoomId=null;}
+function toggleRoomMenu(){
+  const m=$('roomMenu');
+  if(m)m.style.display=m.style.display==='block'?'none':'block';
+}
+function shareRoom(){
+  toggleRoomMenu();
+  const id=activeRoomId||'';
+  const title=$('vrTitle').innerText||'SKY CHAT Room';
+  const url=window.location.href.split('?')[0]+'?room='+id;
+  const text=`Aao mere SKY CHAT room "${title}" mein! Room ID: ${id}\n${url}`;
+  if(navigator.share){
+    navigator.share({title:'SKY CHAT',text:text}).catch(()=>{});
+  }else if(navigator.clipboard){
+    navigator.clipboard.writeText(text).then(()=>alert('Room link & ID copy ho gaya!')).catch(()=>prompt('Yeh link copy karo:',text));
+  }else{
+    prompt('Yeh link copy karo:',text);
+  }
+}
+function minimizeRoom(){
+  toggleRoomMenu();
+  $('voiceRoom').style.display='none';
+  $('miniRoomTitle').innerText=$('vrTitle').innerText||'Room';
+  $('miniRoom').style.display='block';
+}
+function restoreRoom(){
+  $('miniRoom').style.display='none';
+  $('voiceRoom').style.display='flex';
+}
+
+function renderSeats(){
+  const g = $('seatGrid');
+  g.innerHTML = '';
+  for (let i = 1; i <= 10; i++) {
+    const s = currentSeats['seat' + i];
+    const isOwner = (i === 1);
+    const label = isOwner
+      ? (s ? (s.name || s.displayName || 'Owner') : 'Owner')
+      : (s ? (s.name || s.displayName || (i - 1)) : (i - 1));
+    const avatar = s
+      ? (s.photo ? `<img src="${s.photo}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">` : (s.name || 'U').charAt(0).toUpperCase())
+      : `<svg viewBox="0 0 24 24" width="22" height="22" fill="#fff"><path d="M4 11V7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v4a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1h-2v2h-2v-2H7v2H5v-2H3a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2zm2-4v4h12V7a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/></svg>`;
+    g.innerHTML += `<div class="st ${s ? 'on' : ''}" onclick="toggleSeat(${i})"><div class="av">${avatar}</div><span>${label}</span></div>`;
+  }
+}
+
+  async function toggleSeat(n) {
+  if (!activeRoomId) return;
+  const k = 'seat' + n;
+  const ex = currentSeats[k];
+  const myUserId = String((typeof userData !== 'undefined' && (userData.uid || userData.id)) || localStorage.getItem('skychat_uid6') || '');
+
+  // Check karein ki click karne wala Owner ya Admin hai ya nahi (sabhi rooms ke liye)
+  const isOwner = (activeRoomOwner && String(activeRoomOwner) === myUserId) || (String(activeRoomId) === myUserId);
+  const role = isOwner ? "owner" : await checkUserRole(activeRoomId, myUserId);
+
+  if (role === "owner" || role === "admin") {
+      currentRoomRole = role;  
+    const targetUserId = ex ? (ex.uid || ex.id || ex.userId || null) : null;
+    openAdminMenu(activeRoomId, n - 1, targetUserId);
+    return;
+  }
+
+  // Normal User ke liye: agar seat pehle se kisi aur se bhari hai to rokein
+  if (ex && String(ex.uid || ex.id || ex.userId) !== myUserId) {
+    alert("Yeh seat pehle se bhari hui hai!");
+    return;
+  }
+
+  if (typeof db !== 'undefined' && db) {
+    // Single-seat rule: purani seat khali karein
+    for (let i = 1; i <= 10; i++) {
+      const oldKey = 'seat' + i;
+      const oldSeat = currentSeats[oldKey];
+      if (oldSeat && String(oldSeat.uid || oldSeat.id || oldSeat.userId) === myUserId) {
+        await db.ref(`rooms/${activeRoomId}/seats/${oldKey}`).remove();
+      }
+    }
+
+    // Nayi seat par baithein ya apni seat se utrein
+    if (!ex || String(ex.uid || ex.id || ex.userId) !== myUserId) {
+      db.ref(`rooms/${activeRoomId}/seats/${k}`).set({
+        id: myUserId,
+        uid: myUserId,
+        name: (typeof userData !== 'undefined' && (userData.name || userData.displayName)) ? (userData.name || userData.displayName) : 'User',
+        photo: (typeof userData !== 'undefined' && userData.photo) ? userData.photo : ''
+      });
+    }
+  }
+}
+
+  function toggleChatInput(){$('chatInputBar').classList.toggle('open');if($('chatInputBar').classList.contains('open'))$('chatInput').focus();}
+  function sendChatMessage(){const t=$('chatInput').value.trim();if(!t||!activeRoomId)return;if(db)db.ref('rooms/'+activeRoomId+'/messages').push({name:userData.name,text:t,type:'text',time:Date.now()});else appendMsg(userData.name,t,false);$('chatInput').value='';}
+  function appendMsg(n,t,g){const b=$('roomChatBox'),d=document.createElement('div');d.className='cm'+(g?' ga':'');d.innerHTML=g?t:`<b>${n}:</b> ${t}`;b.appendChild(d);b.scrollTop=b.scrollHeight;}
+  function toggleMic(){micOn=!micOn;$('micBtn').innerText=micOn?'🎤':'🔇';}
+  function openGiftPanel(){renderGifts();$('giftWalletCoins').innerText='🪙 '+userData.coins.toLocaleString();$('giftSheet').classList.add('open');}
+  function closeGiftPanel(){$('giftSheet').classList.remove('open');}
+  function renderGifts(){$('giftGrid').innerHTML=gifts.map(g=>`<div class="gi ${selectedGift.id===g.id?'sel':''}" onclick="selectedGift=gifts.find(x=>x.id==='${g.id}');renderGifts()"><div style="font-size:26px">${g.icon}</div><div style="font-size:11px">${g.name}</div><div style="font-size:10px;color:var(--gl)">🪙${g.price}</div></div>`).join('');}
+  function sendSelectedGift(){if(!selectedGift||!activeRoomId)return;if(userData.coins<selectedGift.price){alert('Coins kam hain!');return;}userData.coins-=selectedGift.price;saveUserData();updateUI();const t=`🎁 <b>${userData.name}</b> ne <b>${selectedGift.icon} ${selectedGift.name}</b> bheja!`;if(db)db.ref('rooms/'+activeRoomId+'/messages').push({name:userData.name,text:t,type:'gift',time:Date.now()});else appendMsg(userData.name,t,true);closeGiftPanel();}
+  function openCheckin(){renderCheckin();$('checkinModal').classList.add('open');}
+  function openWallet(){$('walletModal').classList.add('open');}
+  function closeModal(id){$(id).classList.remove('open');}
+  function renderCheckin(){$('checkinGrid').innerHTML=dailyRewards.map((r,i)=>`<div class="db ${i<userData.checkinDay?'cl':''}">Day ${i+1}<b>+${r}</b></div>`).join('');}
+  function claimDaily(){const td=new Date().toISOString().slice(0,10);if(userData.lastCheckin===td){alert("Aaj ka reward mil chuka!");return;}const d=userData.checkinDay%7,r=dailyRewards[d];userData.coins+=r;userData.checkinDay=d+1;userData.lastCheckin=td;saveUserData();updateUI();alert(`🎉 +${r} Coins mile!`);}
+  function addCoins(a){userData.coins+=a;saveUserData();updateUI();alert(`✅ +${a.toLocaleString()} Coins add hue!`);closeModal('walletModal');}
+  const rankData={
+    wealth:[
+      {n:"Royal King",v:"125,000 🪙",e:"👑"},
+      {n:"Sky Prince",v:"98,500 🪙",e:"🦁"},
+      {n:"Aarav",v:"76,200 🪙",e:"🔥"},
+      {n:"Simran",v:"54,000 🪙",e:"💎"},
+      {n:"Kabir",v:"41,800 🪙",e:"⭐"}
+    ],
+    charm:[
+      {n:"Ananya",v:"89,400 💖",e:"🌹"},
+      {n:"Priya",v:"67,100 💖",e:"🦋"},
+      {n:"Zoya",v:"52,300 💖",e:"✨"},
+      {n:"Riya",v:"39,900 💖",e:"🎀"},
+      {n:"Neha",v:"28,500 💖",e:"💫"}
+    ],
+    couple:[
+      {n:"King ❤️ Ananya",v:"210,000 CP",e:"💍"},
+      {n:"Aarav ❤️ Priya",v:"145,000 CP",e:"💞"},
+      {n:"Kabir ❤️ Zoya",v:"98,000 CP",e:"💘"}
+    ]
+  };
+  function showRank(type){
+    ['Wealth','Charm','Couple'].forEach(t=>{$('rt'+t).className=t.toLowerCase()===type?'active':'inactive';});
+    $('rankList').innerHTML=rankData[type].map((x,i)=>`<div class="card" style="margin:0 0 10px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;border-color:${i<3?'var(--gold)':'var(--bd)'}"><div style="display:flex;align-items:center;gap:12px"><b style="color:var(--gl);font-size:17px;width:22px">#${i+1}</b><div style="width:42px;height:42px;border-radius:50%;background:var(--mid);border:1.5px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:20px">${x.e}</div><div><b style="font-size:14px">${x.n}</b><div style="font-size:11px;color:var(--mut)">LV.${15-i}</div></div></div><b style="color:var(--gl);font-size:13px">${x.v}</b></div>`).join('');
+  }
+  showRank('wealth');
+// === ROCKET & GREEDY FRUIT GAME LOGIC ===
+let rocketLevel = 0;
+let gfBet = 10;
+let gfSelected = 0;
+let gfSpinning = false;
+
+const gfFruits = [
+  { icon: '🍓', name: 'Berry', mult: 5 },
+  { icon: '🍊', name: 'Orange', mult: 5 },
+  { icon: '🍉', name: 'Melon', mult: 5 },
+  { icon: '🍎', name: 'Apple', mult: 5 },
+  { icon: '🍇', name: 'Grape', mult: 10 },
+  { icon: '🥭', name: 'Mango', mult: 15 },
+  { icon: '👑', name: 'Crown', mult: 25 },
+  { icon: '💎', name: 'Diamond', mult: 45 }
+];
+
+function openRocketPanel() {
+  $('rocketModal').style.display = 'flex';
+  updateRocketUI();
+}
+function closeRocketPanel() {
+  $('rocketModal').style.display = 'none';
+}
+function updateRocketUI() {
+  const pct = Math.min(100, rocketLevel);
+  if ($('rocketPct')) $('rocketPct').innerText = pct + '%';
+  if ($('rocketModalPct')) $('rocketModalPct').innerText = pct + '%';
+  if ($('rocketBarFill')) $('rocketBarFill').style.height = pct + '%';
+  if ($('rrNow')) $('rrNow').innerText = pct * 10;
+}
+let rocketBusy = false;
+function playRocket(name) {
+  const r = $('rrRocket');
+  r.classList.remove('kick', 'launch');
+  void r.offsetWidth;
+  r.classList.add(name);
+}
+function boostRocket() {
+  if (rocketBusy) return;
+  if (userData.coins < 100) return alert('Kam se kam 100 coins chahiye!');
+  userData.coins -= 100;
+  rocketLevel += 10;
+  updateRocketUI();
+  if (rocketLevel >= 100) {
+    rocketBusy = true;
+    userData.coins += 500;
+    playRocket('launch');
+    setTimeout(() => {
+      rocketLevel = 0;
+      rocketBusy = false;
+      $('rrRocket').classList.remove('launch');
+      updateRocketUI();
+      alert('🚀 BOOM! Rocket Launch hua! Aapko 500 Lucky Coins mile!');
+    }, 1500);
+  } else {
+    playRocket('kick');
+  }
+  updateUI();
+  saveUserData();
+}
+
+function openGamePanel() {
+  $('gameModal').style.display = 'flex';
+  $('gameWallet').innerText = userData.coins.toLocaleString();
+  renderFruitGrid();
+}
+function closeGamePanel() {
+  if (gfSpinning) return;
+  $('gameModal').style.display = 'none';
+}
+function renderFruitGrid(activeIdx = -1) {
+  const grid = $('fruitGrid');
+  if (!grid) return;
+  grid.innerHTML = gfFruits.map((f, i) => {
+    const isSel = i === gfSelected;
+    const isAct = i === activeIdx;
+    const border = isAct ? '2px solid #00f2fe' : (isSel ? '2px solid #ffd700' : '1px solid rgba(255,215,0,0.25)');
+    const bg = isAct ? 'rgba(0,242,254,0.25)' : (isSel ? 'rgba(255,215,0,0.22)' : 'rgba(255,255,255,0.06)');
+    return `<div onclick="selectFruit(${i})" style="cursor:pointer;border:${border};background:${bg};border-radius:12px;padding:8px 4px;text-align:center;transition:0.15s">
+      <div style="font-size:24px">${f.icon}</div>
+      <div style="font-size:10px;color:#ffd700;font-weight:bold;margin-top:2px">x${f.mult}</div>
+    </div>`;
+  }).join('');
+}
+function selectFruit(i) {
+  if (gfSpinning) return;
+  gfSelected = i;
+  renderFruitGrid();
+}
+function setGameBet(amt, btn) {
+  if (gfSpinning) return;
+  gfBet = amt;
+  document.querySelectorAll('.gf-bet').forEach(b => {
+    b.style.background = 'transparent';
+    b.style.color = '#ffd700';
+    b.style.borderColor = 'rgba(255,215,0,0.5)';
+  });
+  btn.style.background = '#ffd700';
+  btn.style.color = '#12061c';
+  btn.style.borderColor = '#ffd700';
+}
+function spinFruitGame() {
+  if (gfSpinning) return;
+  if (userData.coins < gfBet) return alert('Itne coins nahi hain!');
+  userData.coins -= gfBet;
+  $('gameWallet').innerText = userData.coins.toLocaleString();
+  updateUI();
+  saveUserData();
+
+  gfSpinning = true;
+  $('spinBtn').innerText = 'SPINNING...';
+  $('gameStatus').innerText = 'Good luck!';
+
+  let step = 0;
+  const totalSteps = 16 + Math.floor(Math.random() * 8);
+  const timer = setInterval(() => {
+    const idx = step % gfFruits.length;
+    renderFruitGrid(idx);
+    step++;
+    if (step > totalSteps) {
+      clearInterval(timer);
+      gfSpinning = false;
+      $('spinBtn').innerText = 'SPIN NOW';
+      const winFruit = gfFruits[idx];
+      if (idx === gfSelected) {
+        const winAmt = gfBet * winFruit.mult;
+        userData.coins += winAmt;
+        $('gameStatus').innerText = `🎉 WON +${winAmt}!`;
+        alert(`🎉 Congrats! ${winFruit.icon} ${winFruit.name} aaya! Aapne ${winAmt} coins jeete!`);
+      } else {
+        $('gameStatus').innerText = `Result: ${winFruit.icon} (Try again)`;
+      }
+      $('gameWallet').innerText = userData.coins.toLocaleString();
+      updateUI();
+      saveUserData();
+    }
+  }, 110);
+}
+// === SKY FOOD WHEEL (sirf free points, app coins se koi lena-dena nahi) ===
+const sgShort=n=>n>=100000?(n/100000)+'L':n>=1000?(n/1000)+'K':String(n);
+const sgFood=[['🍅',5],['🥬',5],['🌽',5],['🥕',5],['🌭',10],['🍢',15],['🍗',25],['🥩',45]];
+const sgChipList=[1000,10000,50000,100000,500000,1000000,2000000,5000000,10000000,100000000 ];
+let sg={won:0,day:'',history:[]}, sgBets={}, sgChip=1000, sgLeft=20, sgTimer=null, sgSpinning=false, sgRun=0;
+function sgSave(){try{localStorage.setItem('skychat_wheel',JSON.stringify(sg))}catch(e){}}
+function sgLoad(){
+  try{const d=localStorage.getItem('skychat_wheel');if(d)sg=JSON.parse(d)}catch(e){}
+  const today=new Date().toDateString();
+  if(sg.day!==today){sg.day=today;sg.won=0;sgSave();}
+}
+function sgDraw(active=-1){
+  document.querySelectorAll('.sg-item').forEach((el,i)=>{
+    el.classList.toggle('lit',i===active);
+    el.querySelector('em').textContent=sgBets[i]?sgShort(sgBets[i]):'';
+  });
+  $('sgWallet').innerText=userData.coins.toLocaleString();
+  $('sgWon').innerText=sg.won.toLocaleString();
+  $('sgRes').innerHTML=sg.history.map(i=>'<i>'+sgFood[i][0]+'</i>').join('');
+  $('sgChips').innerHTML=sgChipList.map(c=>`<button class="${c===sgChip?'sel':''}" onclick="sgChip=${c};sgDraw()">${sgShort(c)}</button>`).join('');
+}
+function sgBuild(){
+  if(document.querySelector('.sg-item'))return;
+  sgFood.forEach((f,i)=>{
+    const a=i*Math.PI/4-Math.PI/2, b=document.createElement('button');
+    b.className='sg-item';
+    b.style.left=(50+38*Math.cos(a))+'%';
+    b.style.top=(50+38*Math.sin(a))+'%';
+    b.innerHTML=`<span>${f[0]}</span><small>×${f[1]}</small><em></em>`;
+    b.onclick=()=>sgBet(i);
+    $('sgWheel').appendChild(b);
+  });
+}
+// halki melody, phone khud bajata hai (koi audio file nahi)
+let sgAudio=null, sgMusic=null, sgNote=0, sgMuted=false;
+try{sgMuted=localStorage.getItem('skychat_mute')==='1'}catch(e){}
+// 4 step = 1 second: har second par dhol, beech mein ghunghru, upar melody
+const sgTune=[659,0,784,880, 988,0,880,784, 659,784,880,0, 784,659,587,0,
+              659,0,784,880, 1175,0,988,880, 784,880,988,784, 659,0,0,0];
+const sgBass=[165,196,147,196];
+function sgSound(f,type,vol,len,slide){
+  const o=sgAudio.createOscillator(), v=sgAudio.createGain(), t=sgAudio.currentTime;
+  o.type=type;o.frequency.setValueAtTime(f,t);
+  if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+len);
+  v.gain.setValueAtTime(0.0001,t);
+  v.gain.exponentialRampToValueAtTime(vol,t+0.01);
+  v.gain.exponentialRampToValueAtTime(0.0001,t+len);
+  o.connect(v);v.connect(sgAudio.destination);o.start(t);o.stop(t+len+0.05);
+}
+function sgBeep(){
+  if(!sgAudio||document.hidden)return;
+  const n=sgNote++, step=n%4, f=sgTune[n%sgTune.length];
+  if(step===0){
+    sgSound(150,'sine',0.11,0.18,50);
+    sgSound(sgBass[Math.floor(n/8)%4],'triangle',0.04,0.45);
+    if(!sgSpinning&&sgLeft<=5)sgSound(1568,'square',0.02,0.08);
+  }
+  if(step===2)sgSound(3200,'square',0.008,0.04);
+  if(f)sgSound(f,'triangle',0.045,0.32);
+}
+function sgStopMusic(){clearInterval(sgMusic);sgMusic=null;}
+function sgPlayMusic(){
+  sgStopMusic();
+  $('sgMusicBtn').innerText=sgMuted?'🔇':'🔊';
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(sgMuted||!AC)return;
+  if(!sgAudio)sgAudio=new AC();
+  sgAudio.resume();
+  sgNote=0;sgMusic=setInterval(sgBeep,250);
+}
+function sgToggleMusic(){
+  sgMuted=!sgMuted;
+  try{localStorage.setItem('skychat_mute',sgMuted?'1':'0')}catch(e){}
+  sgPlayMusic();
+}
+// points kam hote hi muft mein bhar do
+function sgMoney(n){userData.coins+=n;saveUserData();updateUI();}
+function sgRefill(){if(userData.coins<1000)sgMoney(10000000);}
+function sgBet(i){
+  if(sgSpinning)return;
+  if(userData.coins<sgChip){sgMoney(10000000);$('sgPhase').innerText='Muft coins mile';}
+  sgMoney(-sgChip);sgBets[i]=(sgBets[i]||0)+sgChip;sgDraw();
+}
+function sgRound(){
+  clearInterval(sgTimer);
+  sgBets={};sgSpinning=false;sgLeft=20;
+  sgRefill();
+  $('sgPop').style.display='none';
+  $('sgPhase').innerText='Food chuno';$('sgTime').innerText='20s';sgDraw();
+  if(sgMusic)sgPlayMusic();
+  sgTimer=setInterval(()=>{
+    sgLeft--;$('sgTime').innerText=sgLeft+'s';
+    if(sgLeft<=0){clearInterval(sgTimer);sgSpin();}
+  },1000);
+}
+function sgPick(){
+  const w=sgFood.map(f=>1/f[1]);
+  let r=Math.random()*w.reduce((a,b)=>a+b,0);
+  return w.findIndex(x=>(r-=x)<=0);
+}
+function sgSpin(){
+  sgSpinning=true;$('sgPhase').innerText='Ghoom raha hai';
+  const win=sgPick(), run=sgRun, total=24+win;
+  let step=0;
+  (function next(){
+    if(run!==sgRun)return;
+    sgDraw(step%8);
+    if(step<total){step++;setTimeout(next,60+step*step/6);}
+    else sgResult(win);
+  })();
+}
+function sgResult(win){
+  const run=sgRun, bet=Object.values(sgBets).reduce((a,b)=>a+b,0), prize=(sgBets[win]||0)*sgFood[win][1];
+  if(prize)sgMoney(prize);sg.won+=prize;
+  sg.history=[win,...sg.history].slice(0,7);
+  sgBets={};sgSave();sgDraw(win);
+  $('sgPop').innerHTML=`<div>${sgFood[win][0]}</div><b>${prize?'Aap jeete +'+prize.toLocaleString():bet?'Is baar nahi mila':'Aapne is round mein hissa nahi liya'}</b><p>Aapka daav: ${bet.toLocaleString()}</p>`;
+  $('sgPop').style.display='block';
+  setTimeout(()=>{if(run===sgRun)sgRound();},3500);
+}
+function sgHelp(){alert('Pehle chip chuno, phir food dabao. 20 second baad wheel rukta hai. Sahi food par daav × number coins milte hain. Ye sirf manoranjan ke liye hai, coins ki koi ₹ keemat nahi. Coins kam padte hi 1 crore muft milte hain.');}
+function openWheelGame() {
+  $('wheelModal').style.display = 'flex';
+  sgLoad(); sgBuild(); sgRun++; sgRound(); sgPlayMusic();
+}
+function closeWheelGame() {
+  // adhoore round ke points wapas
+  const back=Object.values(sgBets).reduce((a,b)=>a+b,0);
+  if(back)sgMoney(back);
+  sgBets={};sgRun++;clearInterval(sgTimer);sgSave();sgStopMusic();
+  $('wheelModal').style.display = 'none';
+}
+let selectedGiftCombo = 1;
+
+function openGiftPanel() {
+  $('giftModal').style.display = 'flex';
+  if ($('giftWalletCoins')) $('giftWalletCoins').innerText = 'Coins: ' + userData.coins;
+  renderGiftGrid();
+}
+
+function closeGiftPanel() {
+  $('giftModal').style.display = 'none';
+}
+
+function renderGiftGrid() {
+  const grid = $('giftGrid');
+  if (!grid || typeof gifts === 'undefined') return;
+  grid.innerHTML = gifts.map((g, i) => {
+    const sel = selectedGift && selectedGift.id === g.id;
+    return `<div onclick="selectGiftItem(${i})" style="cursor:pointer;border:${sel?'2px solid #ffd700':'1px solid #444'};background:${sel?'#3d2800':'#222'};border-radius:10px;padding:8px 4px;text-align:center">
+      <div style="font-size:26px">${g.icon}</div>
+      <div style="font-size:11px;color:#fff">${g.name}</div>
+      <div style="font-size:10px;color:#ffd700">${g.price}</div>
+    </div>`;
+  }).join('');
+}
+
+function selectGiftItem(i) {
+  selectedGift = gifts[i];
+  renderGiftGrid();
+}
+
+function toggleComboMenu() {
+  const m = $('comboMenu');
+  if (m) m.style.display = (m.style.display === 'block') ? 'none' : 'block';
+}
+
+function pickCombo(num) {
+  selectedGiftCombo = num;
+  if ($('comboNum')) $('comboNum').innerText = num;
+  if ($('comboMenu')) $('comboMenu').style.display = 'none';
+}
+
+function switchGiftTab(tabName, el) {
+  document.querySelectorAll('.g-tab').forEach(t => {
+    t.style.color = '#888';
+    t.style.borderBottom = 'none';
+  });
+  el.style.color = '#fff';
+  el.style.borderBottom = '2px solid #ffd700';
+  el.style.paddingBottom = '4px';
+  renderGiftGrid();
+}
+
+function sendGift() {
+  if (!selectedGift) return alert('Pehle gift select karo!');
+  const total = selectedGift.price * selectedGiftCombo;
+  if (userData.coins < total) return alert('Coins kam hain! ' + total + ' chahiye.');
+  userData.coins -= total;
+  updateUI();
+  saveUserData();
+  if ($('giftWalletCoins')) $('giftWalletCoins').innerText = 'Coins: ' + userData.coins;
+  const chat = $('roomChatBox');
+  if (chat) {
+    chat.innerHTML += `<div style="margin:5px 0;padding:6px 10px;background:rgba(255,215,0,0.15);border-radius:8px;font-size:12px;color:#fff"><b>${userData.name}</b> sent ${selectedGift.icon} ${selectedGift.name} x${selectedGiftCombo} (${total} coins)</div>`;
+    chat.scrollTop = chat.scrollHeight;
+  }
+  closeGiftPanel();
+  const layer = $('giftAnimLayer');
+  $('giftAnimIcon').innerText = selectedGift.icon;
+  $('giftAnimText').innerText = `${userData.name} sent ${selectedGift.name} x${selectedGiftCombo}!`;
+  layer.style.display = 'flex';
+  setTimeout(() => { layer.style.display = 'none'; }, 2200);
+}
+function sendRoomMsg() {
+  const input = $('roomMsgInput');
+  if (!input) return;
+  const text = input.value.trim();
+  if (!text) return;
+
+  if (!db || !activeRoomId) return alert('Pehle room mein jao!');
+  db.ref('rooms/' + activeRoomId + '/messages').push({
+    n: userData.name,
+    t: text,
+    p: userData.photo || '',
+    uid: userData.uid,
+    time: Date.now()
+  });
+  input.value = '';
+}
+window.onerror = (msg) => alert('Error: ' + msg);
+
+</script> 
+  
+  <!-- GAME MENU SLIDER POPUP -->
+<style>
+  #game-menu-modal {
+    display: none; position: fixed; inset: 0; z-index: 999998;
+    background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(4px);
+    align-items: flex-end; justify-content: center;
+    font-family: 'Segoe UI', sans-serif; color: #fff;
+  }
+  .gm-sheet {
+    width: 100%; max-width: 420px;
+    background: linear-gradient(180deg, #2b1055 0%, #15072b 100%);
+    border-radius: 22px 22px 0 0; border-top: 2px solid #f7c948;
+    padding: 16px 16px 26px; box-sizing: border-box;
+  }
+  .gm-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 14px; font-size: 16px; font-weight: 700;
+  }
+  .gm-close {
+    background: rgba(255,255,255,0.15); border: none; color: #fff;
+    width: 28px; height: 28px; border-radius: 50%; cursor: pointer;
+  }
+  .gm-slider {
+    display: flex; gap: 14px; overflow-x: auto;
+    scroll-snap-type: x mandatory; padding-bottom: 6px;
+  }
+  .gm-slider::-webkit-scrollbar { display: none; }
+  .gm-card {
+    min-width: 150px; scroll-snap-align: start;
+    background: rgba(255,255,255,0.1); border: 1.5px solid rgba(255,213,79,0.5);
+    border-radius: 16px; padding: 18px 12px; text-align: center;
+    cursor: pointer; flex-shrink: 0;
+  }
+  .gm-card .gm-icon { font-size: 38px; margin-bottom: 6px; }
+  .gm-card .gm-name { font-size: 14px; font-weight: 700; color: #ffd54f; }
+</style>
+
+<div id="game-menu-modal" onclick="if(event.target===this) closeGameMenu()">
+  <div class="gm-sheet">
+    <div class="gm-head">
+      <span>🎮 Select Game (Slide &rarr;)</span>
+      <button class="gm-close" onclick="closeGameMenu()">✖</button>
+    </div>
+
+    <div class="gm-slider">
+      <!-- Card 1: Aapka Purana Game -->
+      <div class="gm-card" onclick="closeGameMenu(); openGamePanel();">
+        <div class="gm-icon">🎲</div>
+        <div class="gm-name">Greedy Fruit</div>
+      </div>
+
+      <div class="gm-card" onclick="closeGameMenu(); openWheelGame();">
+        <div class="gm-icon">🎡</div>
+        <div class="gm-name">Sky Food Wheel</div>
+      </div>
+
+      <!-- Card 2: Naya Greedy Baby Game -->
+      <div class="gm-card" onclick="closeGameMenu(); openGreedyGame();">
+        <div class="gm-icon">👶</div>
+        <div class="gm-name">Greedy Baby</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function openGameMenu() {
+    document.getElementById('game-menu-modal').style.display = 'flex';
+  }
+  function closeGameMenu() {
+    document.getElementById('game-menu-modal').style.display = 'none';
+  }
+
+
+</script>
+<!-- GREEDY BABY GAME MODAL -->
+<style>
+  #greedy-modal {
+    display: none; position: fixed; inset: 0; z-index: 999999;
+    background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(4px);
+    align-items: flex-end; justify-content: center;
+    font-family: 'Segoe UI', sans-serif; color: #fff;
+  }
+  .gb-box {
+    width: 100%; max-width: 420px;
+    background: linear-gradient(180deg, #3b1368 0%, #1d0838 100%);
+    border-radius: 24px 24px 0 0; border-top: 2px solid #f7c948;
+    padding: 16px 14px 20px; box-sizing: border-box;
+    box-shadow: 0 -8px 30px rgba(0,0,0,0.6);
+  }
+  .gb-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 10px;
+  }
+  .gb-title { font-size: 18px; font-weight: 800; color: #ffd54f; }
+  .gb-coins {
+    background: rgba(0,0,0,0.4); border: 1px solid #f7c948;
+    padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: 700;
+  }
+  .gb-close {
+    background: rgba(255,255,255,0.15); border: none; color: #fff;
+    width: 30px; height: 30px; border-radius: 50%; font-size: 16px; cursor: pointer;
+  }
+  .gb-wheel {
+    position: relative; width: 290px; height: 290px; margin: 12px auto;
+    border-radius: 50%;
+    background: radial-gradient(circle, #5b21a5 0%, #2a0c52 72%);
+    border: 4px solid #f7c948; box-shadow: 0 0 24px rgba(247,201,72,0.35);
+  }
+  .gb-center {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 94px; height: 94px; border-radius: 50%;
+    background: linear-gradient(180deg, #ffca28, #f57c00);
+    border: 3px solid #fff3c4; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center;
+    color: #2b0f00; box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+  }
+  .gb-center .baby { font-size: 28px; line-height: 1; }
+  .gb-center .timer { font-size: 18px; font-weight: 900; margin-top: 2px; }
+  .gb-center .status { font-size: 10px; font-weight: 700; text-transform: uppercase; }
+  .gb-slot {
+    position: absolute; top: 50%; left: 50%;
+    width: 64px; height: 64px; margin: -32px 0 0 -32px;
+    border-radius: 14px; background: rgba(255,255,255,0.12);
+    border: 2px solid rgba(255,255,255,0.25);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer; transition: transform 0.12s, box-shadow 0.12s;
+    user-select: none;
+  }
+  .gb-slot.active {
+    background: #ffd54f; border-color: #fff; color: #000;
+    box-shadow: 0 0 18px #ffd54f, 0 0 30px #ff9800;
+    transform: scale(1.12); z-index: 5;
+  }
+  .gb-slot .icon { font-size: 24px; line-height: 1; }
+  .gb-slot .mult { font-size: 10px; font-weight: 800; color: #ffe082; margin-top: 2px; }
+  .gb-slot.active .mult { color: #3e2723; }
+  .gb-slot .bet-tag {
+    position: absolute; top: -8px; right: -8px;
+    background: #ff1744; color: #fff; font-size: 10px; font-weight: 800;
+    padding: 2px 5px; border-radius: 10px; display: none;
+  }
+  .gb-chips {
+    display: flex; justify-content: center; gap: 10px; margin: 12px 0;
+  }
+  .gb-chip {
+    padding: 7px 14px; border-radius: 20px; border: 2px solid #8e54e9;
+    background: #2c1054; color: #fff; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .gb-chip.selected {
+    background: linear-gradient(135deg, #ffd54f, #ff9800);
+    color: #2b0f00; border-color: #fff; transform: scale(1.06);
+  }
+  .gb-msg {
+    text-align: center; font-size: 13px; min-height: 20px;
+    color: #80ffb4; font-weight: 700; margin-bottom: 8px;
+  }
+  .gb-history {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(0,0,0,0.35); padding: 6px 10px; border-radius: 12px;
+    font-size: 12px; overflow-x: auto;
+  }
+  .gb-history span.h-item {
+    background: rgba(255,255,255,0.12); padding: 3px 6px;
+    border-radius: 8px; font-size: 16px;
+  }
+</style>
+
+<div id="greedy-modal">
+  <div class="gb-box">
+    <div class="gb-header">
+      <div class="gb-title">👶 Greedy Baby</div>
+      <div class="gb-coins">🪙 <span id="gb-balance">5000</span></div>
+      <button class="gb-close" onclick="closeGreedyGame()">✖</button>
+    </div>
+
+    <div class="gb-wheel" id="gb-wheel">
+      <div class="gb-center">
+        <div class="baby">👶</div>
+        <div class="timer" id="gb-timer">15s</div>
+        <div class="status" id="gb-status">Bet Now</div>
+      </div>
+    </div>
+
+    <div class="gb-msg" id="gb-msg">Chip select karo aur food par tap karo!</div>
+
+    <div class="gb-chips">
+      <button class="gb-chip selected" onclick="selectGbChip(10, this)">10</button>
+      <button class="gb-chip" onclick="selectGbChip(100, this)">100</button>
+      <button class="gb-chip" onclick="selectGbChip(500, this)">500</button>
+      <button class="gb-chip" onclick="selectGbChip(1000, this)">1K</button>
+    </div>
+
+    <div class="gb-history" id="gb-history">
+      <strong>Result:</strong>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const gbItems = [
+    { name: 'Tomato',   icon: '🍅', mult: 5 },
+    { name: 'Corn',     icon: '🌽', mult: 5 },
+    { name: 'Carrot',   icon: '🥕', mult: 5 },
+    { name: 'Broccoli', icon: '🥦', mult: 5 },
+    { name: 'Chicken',  icon: '🍗', mult: 10 },
+    { name: 'Shrimp',   icon: '🍤', mult: 15 },
+    { name: 'Steak',    icon: '🥩', mult: 25 },
+    { name: 'Burger',   icon: '🍔', mult: 45 }
+  ];
+
+  let gbCoins = 5000; // Isko apne app ke real coin variable se link kar sakte hain
+  let gbSelectedChip = 10;
+  let gbBets = new Array(8).fill(0);
+  let gbTimeLeft = 15;
+  let gbSpinning = false;
+  let gbInterval = null;
+  let gbHistory = [];
+
+  const wheel = document.getElementById('gb-wheel');
+  const radius = 104;
+
+  // 8 food slots circle mein place karna
+  gbItems.forEach((item, i) => {
+    const angle = (i * 45 - 90) * (Math.PI / 180);
+    const x = Math.round(radius * Math.cos(angle));
+    const y = Math.round(radius * Math.sin(angle));
+
+    const slot = document.createElement('div');
+    slot.className = 'gb-slot';
+    slot.id = 'gb-slot-' + i;
+    slot.style.left = `calc(50% + ${x}px)`;
+    slot.style.top = `calc(50% + ${y}px)`;
+    slot.innerHTML = `
+      <span class="bet-tag" id="gb-bet-${i}">0</span>
+      <span class="icon">${item.icon}</span>
+      <span class="mult">${item.mult}x</span>
+    `;
+    slot.onclick = () => placeGbBet(i);
+    wheel.appendChild(slot);
+  });
+
+  function updateGbUI() {
+    document.getElementById('gb-balance').innerText = gbCoins;
+    gbBets.forEach((amt, i) => {
+      const tag = document.getElementById('gb-bet-' + i);
+      if (amt > 0) {
+        tag.style.display = 'block';
+        tag.innerText = amt >= 1000 ? (amt / 1000) + 'k' : amt;
+      } else {
+        tag.style.display = 'none';
+      }
+    });
+  }
+
+  window.selectGbChip = function(val, btn) {
+    gbSelectedChip = val;
+    document.querySelectorAll('.gb-chip').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+  };
+
+  function placeGbBet(index) {
+    if (gbSpinning) return;
+    if (gbCoins < gbSelectedChip) {
+      document.getElementById('gb-msg').innerText = 'Coins kam hain! Recharge karein.';
+      return;
+    }
+    gbCoins -= gbSelectedChip;
+        userData.coins = gbCoins;
+    updateUI();
+    saveUserData();
+    gbBets[index] += gbSelectedChip;
+    document.getElementById('gb-msg').innerText = `${gbItems[index].icon} par ${gbSelectedChip} coins lagaye!`;
+    updateGbUI();
+  }
+
+  function startGbRound() {
+    gbSpinning = false;
+    gbTimeLeft = 15;
+    gbBets.fill(0);
+    updateGbUI();
+    document.querySelectorAll('.gb-slot').forEach(s => s.classList.remove('active'));
+    document.getElementById('gb-status').innerText = 'Bet Now';
+    document.getElementById('gb-timer').innerText = gbTimeLeft + 's';
+
+    clearInterval(gbInterval);
+    gbInterval = setInterval(() => {
+      gbTimeLeft--;
+      document.getElementById('gb-timer').innerText = gbTimeLeft + 's';
+      if (gbTimeLeft <= 0) {
+        clearInterval(gbInterval);
+        spinGbWheel();
+      }
+    }, 1000);
+  }
+
+  function spinGbWheel() {
+    gbSpinning = true;
+    document.getElementById('gb-status').innerText = 'Spinning';
+    document.getElementById('gb-msg').innerText = 'Wheel ghoom raha hai...';
+
+    // Weighted random (5x zyada aayega, 45x rare hoga)
+    const weights = [20, 20, 20, 20, 9, 6, 3, 2];
+    const totalW = weights.reduce((a, b) => a + b, 0);
+    let r = Math.random() * totalW, winIdx = 0;
+    for (let i = 0; i < weights.length; i++) {
+      r -= weights[i];
+      if (r <= 0) { winIdx = i; break; }
+    }
+
+    const totalSteps = 24 + winIdx;
+    let step = 0;
+
+    function nextStep() {
+      document.querySelectorAll('.gb-slot').forEach(s => s.classList.remove('active'));
+      const current = step % 8;
+      document.getElementById('gb-slot-' + current).classList.add('active');
+
+      if (step < totalSteps) {
+        step++;
+        const delay = step > totalSteps - 6 ? 180 + (step - (totalSteps - 6)) * 55 : 75;
+        setTimeout(nextStep, delay);
+      } else {
+        finishGbRound(winIdx);
+      }
+    }
+    nextStep();
+  }
+
+  function finishGbRound(winIdx) {
+    const winner = gbItems[winIdx];
+    const winAmt = gbBets[winIdx] * winner.mult;
+    document.getElementById('gb-status').innerText = winner.icon + ' Won!';
+
+    if (winAmt > 0) { 
+      gbCoins += winAmt;
+          userData.coins = gbCoins;
+    updateUI();
+    saveUserData();
+      document.getElementById('gb-msg').innerText = `🎉 Jeet gaye! +${winAmt} coins (${winner.icon} ${winner.mult}x)`;
+    } else {
+      document.getElementById('gb-msg').innerText = `Winner: ${winner.icon} ${winner.name} (${winner.mult}x)`;
+    }
+
+    gbHistory.unshift(winner.icon);
+    if (gbHistory.length > 8) gbHistory.pop();
+    document.getElementById('gb-history').innerHTML =
+      '<strong>Result:</strong> ' + gbHistory.map(ic => `<span class="h-item">${ic}</span>`).join('');
+
+    updateGbUI();
+    setTimeout(startGbRound, 4000);
+  }
+
+  window.openGreedyGame = function() {
+   gbCoins = userData.coins;
+    
+    updateGbUI(); 
+    document.getElementById('greedy-modal').style.display = 'flex';
+    if (!gbInterval && !gbSpinning) startGbRound();
+  };
+
+  window.closeGreedyGame = function() {
+    document.getElementById('greedy-modal').style.display = 'none';
+  };
+})();
+</script>
+
+  
+<script>
+// === ROOM VOICE (Agora) ===
+// Yahan apni Agora App ID likhein. Khali rahe to voice band rahega.
+const VOICE_TOKEN_URL = 'https://curly-bread-911d.ksushil33848.workers.dev/';
+(function () {
+  let client = null, track = null, channel = null, muted = false;
+  let queue = Promise.resolve();
+  const run = job => (queue = queue.then(job).catch(e => alert('Voice Error: ' + e.message)));
+  const ready = () => !!window.AgoraRTC;
+  async function getToken(id) {
+    const res = await fetch(VOICE_TOKEN_URL + '?channel=' + encodeURIComponent('room_' + id));
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.token) throw new Error(data.error || 'Token nahi mila (' + res.status + ')');
+    return data;
+  }
+  const seated = () => Object.values(currentSeats || {}).some(x => x && x.uid === userData.uid);
+  const micIcon = $('micBtn').innerHTML;
+  const drawMic = () => { $('micBtn').innerHTML = muted ? '🔇' : micIcon; };
+
+  async function dropMic() {
+    if (!track) return;
+    const t = track; track = null;
+    try { if (client) await client.unpublish(t); } finally { t.close(); }
+  }
+  async function leave() {
+    await dropMic();
+    if (client) { const c = client; client = null; channel = null; await c.leave(); }
+  }
+  async function join(id) {
+    if (channel === id) return;
+    await leave();
+    const c = AgoraRTC.createClient({ mode: 'rtc', codec: 'vp8' });
+    c.on('user-published', async (user, type) => {
+      if (type !== 'audio') return;
+      await c.subscribe(user, type);
+      user.audioTrack.play();
+    });
+    c.on('token-privilege-will-expire', () => run(async () => c.renewToken((await getToken(id)).token)));
+    const { appId, token } = await getToken(id);
+    await c.join(appId, 'room_' + id, token, null);
+    client = c; channel = id;
+  }
+  // seat par ho to mic chalu, warna sirf suno
+  async function sync() {
+    if (!client) return;
+    if (!seated()) return dropMic();
+    if (!track) {
+      const t = await AgoraRTC.createMicrophoneAudioTrack();
+      try { await client.publish(t); } catch (e) { t.close(); throw e; }
+      track = t;
+    }
+    await track.setMuted(muted);
+  }
+
+  const oldOpen = openRoom, oldClose = closeRoom, oldSeats = renderSeats, oldMic = toggleMic;
+  openRoom = function (name, id, owner) {
+    oldOpen(name, id, owner);
+    if (ready()) { const room = activeRoomId; run(async () => { await join(room); await sync(); }); }
+  };
+  closeRoom = function () { oldClose(); run(leave); };
+  renderSeats = function () { oldSeats(); if (ready()) run(sync); };
+  toggleMic = function () {
+    if (!ready()) return alert('Voice abhi chalu nahi hai.');
+    if (!seated()) return alert('Bolne ke liye pehle kisi seat par baithein.');
+    muted = !muted; drawMic(); run(sync);
+  };
+  if (window.AgoraRTC) AgoraRTC.onAutoplayFailed = () => alert('Awaaz sunne ke liye OK dabayein.');
+})();
+  /* ===== NEW HOME UI & ID SEARCH ===== */
+window.switchHomeTab = function(tab, btn) {
+  document.querySelectorAll('.nh-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+};
+
+window.openSearchModal = function() {
+  document.getElementById('nh-search-modal').style.display = 'flex';
+  document.getElementById('search-user-id').value = '';
+  document.getElementById('search-result').innerHTML = '';
+};
+
+window.closeSearchModal = function() {
+  document.getElementById('nh-search-modal').style.display = 'none';
+};
+
+window.searchUserById = function() {
+  const id = document.getElementById('search-user-id').value.trim();
+  const res = document.getElementById('search-result');
+  if (!id) {
+    res.innerHTML = '⚠️ Kripya koi ID number dalein.';
+    return;
+  }
+  res.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; background:#2b0f5e; padding:10px; border-radius:12px; margin-top:8px;">
+      <span>🆔 Room / User ID: <b>${id}</b></span>
+      <button onclick="closeSearchModal(); openRoom('Room ' + '${id}', '${id}')" style="background:#9d00ff; color:#fff; border:none; padding:6px 12px; border-radius:10px; font-weight:bold; cursor:pointer;">Join</button>
+    </div>
+  `;
+};
+window.selectNav = function(el, page) {
+  document.querySelectorAll('.nh-nav-item').forEach(i => i.classList.remove('active'));
+  if (el) el.classList.add('active');
+  if (page === 'home' && typeof switchTab === 'function') switchTab('pageHome', 0);
+  else if (page === 'family' && typeof switchTab === 'function') switchTab('pageEvent', 1);
+  else if (page === 'room' && typeof openMyRoom === 'function') openMyRoom();
+  else if (page === 'messages' && typeof switchTab === 'function') {
+    if (document.getElementById('pageMsg')) switchTab('pageMsg', 2);
+    else if (document.getElementById('pageChat')) switchTab('pageChat', 2);
+    else alert('Messages jald hi aayenge!');
+  }
+  else if (page === 'me' && typeof switchTab === 'function') {
+    if (document.getElementById('pageMe')) switchTab('pageMe', 3);
+    else if (document.getElementById('pageProfile')) switchTab('pageProfile', 3);
+  }
+};
+
+window.openSidebar = function() {
+  if (typeof openCheckin === 'function') openCheckin();
+};
+window.openRanking = function() {
+  if (typeof switchTab === 'function') switchTab('pageEvent', 1);
+};
+window.openVideoMusic = function() {
+  if (typeof openMyRoom === 'function') openMyRoom();
+};
+window.openFamily = function() {
+  if (typeof switchTab === 'function') switchTab('pageEvent', 1);
+};
+window.joinRoom = function(id) {
+  if (typeof openRoom === 'function') openRoom('Live Room', id);
+};
+// Step 1: Room Role &amp; Permission Check
+let currentRoomRole = "user"; // "owner" | "admin" | "user"
+
+// 1. Firebase se user ka role check karein
+async function checkUserRole(roomId, userId) {
+  try {
+    const snap = await db.ref("rooms/" + roomId).once("value");
+    const roomData = snap.val();
+
+    if (!roomData) return "user";
+    
+      // Owner check (Sabhi rooms ke liye dynamic)
+  const ownerId = roomData.ownerId || roomData.owner || roomData.creatorId || roomData.hostId || activeRoomOwner || "";
+  if (String(ownerId) === String(userId) || String(roomId) === String(userId)) {
+    currentRoomRole = "owner";
+    return "owner";
+  }
+    
+    // Admin check
+    if (roomData.admins && roomData.admins[userId] === true) {
+      currentRoomRole = "admin";
+      return "admin";
+    }
+
+    currentRoomRole = "user";
+    return "user";
+  } catch (err) {
+    console.error("Role check error:", err);
+    currentRoomRole = "user";
+    return "user";
+  }
+}
+
+// 2. Permission helper (Owner vs Admin)
+function canPerformAction(role, action) {
+  const permissions = {
+    owner: ["lock_seat", "mute_seat", "open_seat", "invite_user", "kick_user", "manage_admins"],
+    admin: ["lock_seat", "mute_seat", "open_seat", "invite_user", "kick_user"],
+    user: []
+  };
+
+  return (permissions[role] || []).includes(action);
+}
+
+// ===== Step 2 & 3: Seat Controls & Time-Based Kick Logic =====
+let selectedSeatIndex = null;
+let selectedTargetUserId = null;
+let activeAdminRoomId = null;
+
+// Admin control menu kholne ke liye
+async function openAdminMenu(roomId, seatIndex, targetUserId) {
+    const myUserId = String((typeof userData !== 'undefined' && (userData.uid || userData.id)) || (typeof currentUser !== 'undefined' && currentUser.uid) || localStorage.getItem('skychat_uid6') || '');
+  const role = (currentRoomRole === "owner" || currentRoomRole === "admin") ? currentRoomRole : await checkUserRole(roomId, myUserId);
+  
+  if (role === "user") {
+    alert("Sirf Room Owner ya Admin ye controls use kar sakte hain!");
+    return;
+  }
+
+  activeAdminRoomId = roomId;
+  selectedSeatIndex = seatIndex;
+  selectedTargetUserId = targetUserId || null;
+
+  const titleEl = document.getElementById("adminSheetTitle");
+  if (titleEl) {
+    titleEl.textContent = `Seat #${seatIndex + 1} Controls (${role.toUpperCase()})`;
+  }
+
+  document.getElementById("kickOptions").classList.remove("show");
+  document.getElementById("adminModalOverlay").classList.add("show");
+}
+
+// Menu band karne ke liye
+function closeAdminMenu() {
+  document.getElementById("adminModalOverlay").classList.remove("show");
+  document.getElementById("kickOptions").classList.remove("show");
+}
+
+// Kick time options (1 Hour, 1 Week, Permanent) dikhane/chhupane ke liye
+function toggleKickOptions() {
+  if (!canPerformAction(currentRoomRole, "kick_user")) {
+    alert("Aapko kick karne ki permission nahi hai!");
+    return;
+  }
+  document.getElementById("kickOptions").classList.toggle("show");
+}
+
+// Seat Lock, Open, Mute, aur Invite ka main function
+async function adminSeatAction(action) {
+  if (!canPerformAction(currentRoomRole, action)) {
+    alert("Aapko is action ki permission nahi hai!");
+    return;
+  }
+
+  if (!activeAdminRoomId || selectedSeatIndex === null) return;
+  const seatRef = db.ref(`rooms/${activeAdminRoomId}/seats/${selectedSeatIndex}`);
+
+  try {
+    if (action === "lock_seat") {
+      await seatRef.update({ locked: true, status: "locked" });
+      alert(`Seat #${selectedSeatIndex + 1} lock ho gayi.`);
+    } else if (action === "open_seat") {
+      await seatRef.update({ locked: false, muted: false, status: "open" });
+      alert(`Seat #${selectedSeatIndex + 1} open ho gayi.`);
+    } else if (action === "mute_seat") {
+      await seatRef.update({ muted: true });
+      alert(`Seat #${selectedSeatIndex + 1} mute ho gayi.`);
+    } else if (action === "invite_user") {
+      const inviteUid = selectedTargetUserId || prompt("Jis user ko invite karna hai uska User ID daalein:");
+      if (!inviteUid) return;
+      await db.ref(`rooms/${activeAdminRoomId}/invites/${inviteUid}`).set({
+        seatIndex: selectedSeatIndex,
+        invitedBy: currentRoomRole,
+        time: Date.now()
+      });
+      alert(`User (${inviteUid}) ko Seat #${selectedSeatIndex + 1} par invite bhej diya gaya!`);
+    }
+    closeAdminMenu();
+  } catch (err) {
+    console.error("Seat action error:", err);
+    alert("Action fail ho gaya, console check karein.");
+  }
+}
+
+// Time-based Kick Function (1h, 1w, perm)
+async function adminKickUser(duration) {
+  if (!canPerformAction(currentRoomRole, "kick_user")) {
+    alert("Aapko kick karne ki permission nahi hai!");
+    return;
+  }
+
+  const targetUid = selectedTargetUserId || prompt("Kick karne ke liye User ID daalein:");
+  if (!targetUid || !activeAdminRoomId) return;
+
+  let expiresAt = null;
+  let label = "Permanent";
+
+  if (duration === "1h") {
+    expiresAt = Date.now() + 60 * 60 * 1000;
+    label = "1 Hour";
+  } else if (duration === "1w") {
+    expiresAt = Date.now() + 7 * 24 * 60 * 60 * 1000;
+    label = "1 Week";
+  } else if (duration === "perm") {
+    expiresAt = "permanent";
+    label = "Permanent";
+  }
+
+  try {
+    await db.ref(`rooms/${activeAdminRoomId}/kicked/${targetUid}`).set({
+      reason: "Kicked by " + currentRoomRole,
+      duration: label,
+      expiresAt: expiresAt,
+      kickedAt: Date.now()
+    });
+
+        if (selectedSeatIndex !== null) {
+      const seatKey = 'seat' + (selectedSeatIndex + 1);
+      await db.ref(`rooms/${activeAdminRoomId}/seats/${seatKey}`).remove();
+        }
+    
+
+    alert(`User ko ${label} ke liye room se kick kar diya gaya!`);
+    closeAdminMenu();
+  } catch (err) {
+    console.error("Kick error:", err);
+    alert("User kick karne me error aaya.");
+  }
+}
+
+</script>
+  <!-- ===== Admin & Owner Seat Control Menu HTML ===== -->
+<div id="adminModalOverlay" class="admin-modal-overlay" onclick="if(event.target === this) closeAdminMenu()">
+  <div class="admin-sheet">
+    <div class="admin-sheet-header">
+      <div class="admin-sheet-title" id="adminSheetTitle">Seat Controls</div>
+      <button class="admin-close-btn" onclick="closeAdminMenu()">×</button>
+    </div>
+
+    <div class="admin-actions-grid">
+      <button class="admin-btn lock" onclick="adminSeatAction('lock_seat')">🔒 Lock Seat</button>
+      <button class="admin-btn open" onclick="adminSeatAction('open_seat')">🔓 Open Seat</button>
+      <button class="admin-btn mute" onclick="adminSeatAction('mute_seat')">🔇 Mute Seat</button>
+      <button class="admin-btn invite" onclick="adminSeatAction('invite_user')">📩 Invite User</button>
+      <button class="admin-btn kick" onclick="toggleKickOptions()">🚫 Kick User</button>
+    </div>
+
+    <!-- Time-based Kick Options -->
+    <div id="kickOptions" class="kick-options">
+      <button class="kick-time-btn" onclick="adminKickUser('1h')">1 Hour</button>
+      <button class="kick-time-btn" onclick="adminKickUser('1w')">1 Week</button>
+      <button class="kick-time-btn" onclick="adminKickUser('perm')">Permanent</button>
+    </div>
+  </div>
+</div>
+<style>
+.admin-modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 6, 20, 0.72);
+  backdrop-filter: blur(4px);
+  z-index: 99999;
+  align-items: flex-end;
+  justify-content: center;
+}
+.admin-modal-overlay.show { display: flex; }
+.admin-sheet {
+  width: 100%;
+  max-width: 440px;
+  background: linear-gradient(180deg, #24133d 0%, #150a26 100%);
+  border-top: 1px solid rgba(185, 130, 255, 0.35);
+  border-radius: 22px 22px 0 0;
+  padding: 18px 16px 24px;
+  color: #fff;
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.55);
+}
+.admin-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.admin-sheet-title { font-size: 16px; font-weight: 700; color: #f3e8ff; }
+.admin-close-btn {
+  background: rgba(255, 255, 255, 0.12);
+  border: none;
+  color: #fff;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 16px;
+  cursor: pointer;
+}
+.admin-actions-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.admin-btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 12px 10px; border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.admin-btn.lock { background: rgba(139, 92, 246, 0.28); border-color: rgba(167, 139, 250, 0.5); }
+.admin-btn.mute { background: rgba(245, 158, 11, 0.24); border-color: rgba(251, 191, 36, 0.45); }
+.admin-btn.open { background: rgba(16, 185, 129, 0.24); border-color: rgba(52, 211, 153, 0.45); }
+.admin-btn.invite { background: rgba(59, 130, 246, 0.24); border-color: rgba(96, 165, 250, 0.45); }
+.admin-btn.kick { background: rgba(239, 68, 68, 0.28); border-color: rgba(248, 113, 113, 0.55); grid-column: span 2; }
+.kick-options {
+  display: none; margin-top: 12px; padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  grid-template-columns: repeat(3, 1fr); gap: 8px;
+}
+.kick-options.show { display: grid; }
+.kick-time-btn {
+  padding: 9px 6px; border-radius: 10px;
+  border: 1px solid rgba(248, 113, 113, 0.45);
+  background: rgba(239, 68, 68, 0.2);
+  color: #fecaca; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+/* =========================================
+   SKY CHAT - NEW ME PAGE DESIGN
+   ========================================= */
+#me-screen {
+  background: #f8f7fb;
+  min-height: 100vh;
+  padding-bottom: 112px;
+  font-family: 'Inter', 'Roboto', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.top-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 18px 14px;
+  background: #ffffff;
+}
+
+.top-user-name {
+  font-size: 20px;
+  font-weight: 800;
+  color: #111111;
+  letter-spacing: 0.3px;
+}
+
+.top-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #444444;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.icon-btn {
+  background: transparent;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+}
+
+.profile-card {
+  margin: 12px 14px 16px;
+  padding: 18px 16px 16px;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.14) 0%, transparent 45%),
+    radial-gradient(circle at 85% 75%, rgba(216, 180, 254, 0.18) 0%, transparent 50%),
+    linear-gradient(135deg, #7e22ce 0%, #5b21b6 55%, #4c1d95 100%);
+  box-shadow: 0 10px 24px rgba(91, 33, 182, 0.28);
+  color: #ffffff;
+  position: relative;
+  overflow: hidden;
+}
+
+.profile-top {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  position: relative;
+  z-index: 1;
+}
+
+.avatar-wrap {
+  position: relative;
+  width: 96px;
+  height: 104px;
+  flex-shrink: 0;
+}
+
+.avatar-frame {
+  width: 100%;
+  height: 100%;
+  border-radius: 22px;
+  padding: 3.5px;
+  background: linear-gradient(145deg, #fde68a 0%, #d8b4fe 50%, #f59e0b 100%);
+  box-shadow: 0 0 16px rgba(253, 230, 138, 0.55), 0 0 6px rgba(216, 180, 254, 0.6);
+}
+
+.avatar-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 18.5px;
+  border: 2px solid #ffffff;
+  overflow: hidden;
+  background: #e9d5ff;
+}
+
+.avatar-inner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.level-badge {
+  position: absolute;
+  bottom: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #4b3556;
+  border: 1.5px solid #f5d08a;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 11px;
+  border-radius: 12px;
+  white-space: nowrap;
+}
+
+.profile-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.profile-title {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  margin-bottom: 6px;
+  color: #ffffff;
+}
+
+.edit-now {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #f3e8ff;
+  cursor: pointer;
+  margin-bottom: 12px;
+  background: transparent;
+  border: none;
+  padding: 2px 0;
+}
+
+.progress-bar {
+  width: 100%;
+  height: 9px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #fde047, #f59e0b);
+  border-radius: 10px;
+}
+
+.stats-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 22px;
+  position: relative;
+  z-index: 1;
+}
+
+.stat-pill {
+  flex: 1;
+  background: #f5f3fa;
+  border-radius: 26px;
+  padding: 8px 6px;
+  text-align: center;
+  color: #1f1f29;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+}
+
+.stat-value {
+  font-size: 16px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: #111118;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: #555566;
+  font-weight: 500;
+  margin-top: 2px;
+}
+
+.menu-card {
+  margin: 0 14px;
+  background: #ffffff;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 4px 18px rgba(30, 10, 60, 0.05);
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid #f0eef5;
+  cursor: pointer;
+}
+
+.menu-item:last-child {
+  border-bottom: none;
+}
+
+.menu-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.menu-icon {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.menu-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #18181b;
+}
+
+.menu-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #666677;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.svip-btn {
+  background: linear-gradient(180deg, #fae098 0%, #e6be6a 50%, #d4a64c 100%);
+  color: #3d2c0b;
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 7px 14px;
+  border-radius: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  box-shadow: 0 3px 10px rgba(212, 166, 76, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  border: 1px solid #d9ae55;
+}
+
+.toast {
+  position: fixed;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-20px);
+  background: rgba(24, 24, 27, 0.92);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.22s ease;
+  z-index: 200;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+</style>
+<script>
+  
+function selectNav(btn, tabName) {
+  // 1. Bottom bar ka active button badlo
+  document.querySelectorAll('.nh-nav-item').forEach(function (el) {
+    el.classList.remove('active');
+  });
+  if (btn) {
+    btn.classList.add('active');
+  }
+
+  // 2. Saare pages ko chhupao
+  document.querySelectorAll('.app-page, .page').forEach(function (p) {
+    p.classList.remove('active-page');
+    p.style.display = 'none';
+  });
+
+  // 3. Sirf select kiya hua page dikhao
+  var pageId = 'home-screen';
+  if (tabName === 'home') pageId = 'home-screen';
+  else if (tabName === 'me') pageId = 'me-screen';
+  else if (tabName === 'event' || tabName === 'room') pageId = 'pageEvent';
+  else if (tabName === 'messages') pageId = 'pageMessages';
+
+  var target = document.getElementById(pageId);
+  if (target) {
+    target.classList.add('active-page');
+    target.style.display = 'block';
+  }
+
+  // 4. Screen ko top se kholo
+  window.scrollTo(0, 0);
+  }
+</script>
+
+</body>
+</html>
