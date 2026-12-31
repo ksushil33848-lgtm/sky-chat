@@ -4107,9 +4107,9 @@ let toastTimer = null;
   function guestLogin(){currentUser={isGuest:true};try{const s=localStorage.getItem('skychat_guest');if(s)userData=JSON.parse(s)}catch(e){}$('loginScreen').style.display='none';updateUI();}
   function logoutUser(){['skySettingsFrame','skyWalletFrame','skyRoomFrame','skyEditFrame'].forEach(id=>{const f=$(id);if(f)f.remove();});if($('miniRoom'))$('miniRoom').style.display='none';if(currentUser&&!currentUser.isGuest&&auth)auth.signOut();currentUser=null;localStorage.removeItem('skychat_mode');$('loginScreen').style.display='flex';}
 if(auth){auth.onAuthStateChanged(u=>{if(u){currentUser=u;$('loginScreen').style.display='none';if(db){db.ref('users/'+u.uid).once('value').then(s=>{if(s.exists())userData=s.val();updateUI();});}else updateUI();}else if(localStorage.getItem('skychat_mode')==='guest'){guestLogin();}});}
-/* SPLASH: 2.5 second dikhao, phir login ya home */
+/* SPLASH: 1.8 second dikhao, phir login ya home */
 (function(){
-  const SPLASH_TIME=2500; // milliseconds (2500 = 2.5 second)
+  const SPLASH_TIME=1800; // milliseconds (1800 = 1.8 second)
   const box=$('skySplash'); if(!box) return;
   let timeDone=false, authDone=!auth, timerStarted=false;
   function close(){ if(box.isConnected) box.remove(); }
