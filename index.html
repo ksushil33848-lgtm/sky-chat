@@ -3385,7 +3385,7 @@ body:has(#message-screen.active-page)>nav{display:none}
           </div>
 
           <!-- 2-Column Grid of Live Voice Room Cards -->
-          <div class="grid grid-cols-2 gap-3">
+          <div id="homeLiveRoomsGrid" class="grid grid-cols-2 gap-3">
             <!-- Official Lounge -->
             <div onclick="openRoom('Official Lounge', '000000')" class="cursor-pointer active:scale-[0.98] transition">
               <div class="relative aspect-square rounded-2xl overflow-hidden border border-purple-400/25 p-3 flex flex-col justify-between"
@@ -5954,6 +5954,7 @@ function skyRoomAction(p){
       delete currentSeats[key];
       if(db)db.ref('rooms/'+activeRoomId+'/seats/'+key).remove();
     }
+    if(typeof skySyncRoomMetaCount==='function')skySyncRoomMetaCount(activeRoomId,currentSeats);
     if(typeof _skyBaseRenderSeats==='function')_skyBaseRenderSeats();
     return {ok:true};
   }
@@ -5961,6 +5962,16 @@ function skyRoomAction(p){
     var nm=String(p.name||'').trim();
     if(nm&&$('vrTitle'))$('vrTitle').innerText=nm;
     if(nm&&$('miniRoomTitle'))$('miniRoomTitle').innerText=nm;
+    if(nm&&activeRoomId){
+      if(window._skyLocalLiveRoom&&String(window._skyLocalLiveRoom.id)===String(activeRoomId)){
+        window._skyLocalLiveRoom.name=nm;
+        window._skyLocalLiveRoom.updatedAt=Date.now();
+      }
+      if(db&&String(userData.uid||'')===String(activeRoomOwner||'')){
+        try{db.ref('rooms/'+activeRoomId+'/meta').update({name:nm,updatedAt:Date.now()});}catch(e){}
+      }
+      if(typeof skyRenderHomeRooms==='function')skyRenderHomeRooms();
+    }
     return {ok:true};
   }
   if(p.type==='toggleMic'){
@@ -5976,12 +5987,236 @@ function skyRoomAction(p){
   }
   return {ok:false};
 }
+function skyEscHtml(s){
+  return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function skySafeImgUrl(u){
+  var s=String(u||'').trim();
+  if(!s)return '';
+  if(/^https?:\/\//i.test(s))return s;
+  if(/^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(s)&&s.length<=120000)return s;
+  return '';
+}
+function skyRoomSeatCount(seatsObj){
+  if(!seatsObj||typeof seatsObj!=='object')return 0;
+  var n=0;
+  Object.keys(seatsObj).forEach(function(k){
+    var s=seatsObj[k];
+    if(s&&(s.uid||s.name||s.displayName||s.id))n++;
+  });
+  return n;
+}
+var _skyRoomGradients=[
+  'linear-gradient(160deg, #6d28d9 0%, #1e1b4b 58%, #090812 100%)',
+  'linear-gradient(160deg, #0284c7 0%, #0f172a 60%, #090812 100%)',
+  'linear-gradient(160deg, #a21caf 0%, #1e1145 58%, #090812 100%)',
+  'linear-gradient(160deg, #4338ca 0%, #0b1120 62%, #090812 100%)',
+  'linear-gradient(160deg, #0f766e 0%, #0b1120 60%, #090812 100%)'
+];
+var _skyDefaultHomeRooms=[
+  {id:'000000',name:'Official Lounge',subtitle:'Voice Party',ownerName:'SKY Official',initial:'S',badge:'NEW',badgeBg:'linear-gradient(90deg,#9d4edd,#00bbf9)',cardGrad:'linear-gradient(160deg, #5b21b6 0%, #1e1b4b 58%, #090812 100%)',borderColor:'rgba(192,132,252,0.28)',avatarGrad:'linear-gradient(135deg,#7b2cbf,#00bbf9)',seatCount:2,isDefault:true},
+  {id:'000012',name:'Chill Zone',subtitle:'Open Mic',ownerName:'Guest Host',initial:'G',badge:'NEW',badgeBg:'#3b82f6',cardGrad:'linear-gradient(160deg, #1d4ed8 0%, #0f172a 60%, #090812 100%)',borderColor:'rgba(96,165,250,0.28)',avatarGrad:'linear-gradient(135deg,#3b82f6,#22d3ee)',seatCount:1,isDefault:true},
+  {id:'000024',name:'Music Room',subtitle:'Live Beats',ownerName:'Music Host',initial:'M',badge:'NEW',badgeBg:'#d946ef',cardGrad:'linear-gradient(160deg, #701a75 0%, #1e1145 58%, #090812 100%)',borderColor:'rgba(232,121,249,0.28)',avatarGrad:'linear-gradient(135deg,#d946ef,#9333ea)',seatCount:0,isDefault:true},
+  {id:'000036',name:'Night Adda',subtitle:'Late Night Chat',ownerName:'Night Host',initial:'N',badge:'NEW',badgeBg:'#6366f1',cardGrad:'linear-gradient(160deg, #312e81 0%, #0b1120 62%, #090812 100%)',borderColor:'rgba(129,140,248,0.28)',avatarGrad:'linear-gradient(135deg,#6366f1,#2563eb)',seatCount:1,isDefault:true}
+];
+var _skyRemoteLiveRooms=[];
+var _skyHomeRoomsRef=null;
+var _skyLiveDiscRef=null;
+window._skyLocalLiveRoom=null;
+
+function skyBuildRoomCard(room, idx){
+  var card=document.createElement('div');
+  card.className='cursor-pointer active:scale-[0.98] transition';
+  card.addEventListener('click',function(){
+    openRoom(room.name, room.id, room.ownerUid || room.id);
+  });
+
+  var grad=room.cardGrad || _skyRoomGradients[idx % _skyRoomGradients.length];
+  var border=room.borderColor || 'rgba(0,187,249,0.45)';
+  var badgeText=room.isDefault ? (room.badge||'NEW') : 'LIVE';
+  var badgeStyle=room.isDefault
+    ? ('background:'+room.badgeBg)
+    : 'background:linear-gradient(90deg,#ef4444,#ec4899)';
+  var count=Math.max(0, Number(room.seatCount)||0);
+  var ownerName=String(room.ownerName||'Host');
+  var initial=(ownerName.trim()[0]||'S').toUpperCase();
+  var avatarPhoto=skySafeImgUrl(room.ownerPhoto);
+  var avatarStyle=room.avatarGrad || 'linear-gradient(135deg,#7b2cbf,#00bbf9)';
+  var subtitle=room.isDefault ? (room.subtitle||'Voice Party') : ('ID: '+room.id);
+
+  var avatarHtml=avatarPhoto
+    ? '<img src="'+skyEscHtml(avatarPhoto)+'" alt="" class="w-5 h-5 rounded-full shrink-0" style="width:20px;height:20px;border-radius:999px;object-fit:cover;border:1px solid rgba(255,255,255,0.35)">'
+    : '<div class="w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold" style="width:20px;height:20px;border-radius:999px;background:'+avatarStyle+';display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;flex-shrink:0">'+skyEscHtml(initial)+'</div>';
+
+  card.innerHTML=
+    '<div class="relative aspect-square rounded-2xl overflow-hidden border p-3 flex flex-col justify-between" style="background:'+grad+';border-color:'+border+'">'+
+      '<div class="flex items-center justify-between">'+
+        '<span class="px-2 py-0.5 rounded-full text-[9px] font-bold text-white" style="'+badgeStyle+'">'+skyEscHtml(badgeText)+'</span>'+
+        '<div class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/45 text-[10px] font-semibold">'+
+          '<span class="flex items-end gap-[2px] h-3"><span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span></span>'+
+          count+
+        '</div>'+
+      '</div>'+
+      '<div>'+
+        '<p class="text-sm font-bold text-white truncate">'+skyEscHtml(room.name||'Voice Room')+'</p>'+
+        '<p class="text-[10px] text-purple-200/75 truncate">'+skyEscHtml(subtitle)+'</p>'+
+      '</div>'+
+    '</div>'+
+    '<div class="flex items-center gap-2 mt-2 px-0.5">'+
+      avatarHtml+
+      '<span class="text-xs font-medium text-slate-300 truncate">'+skyEscHtml(ownerName)+'</span>'+
+    '</div>';
+  return card;
+}
+
+function skyRenderHomeRooms(){
+  var grid=$('homeLiveRoomsGrid');
+  if(!grid)return;
+  var byId={};
+  var list=[];
+  _skyRemoteLiveRooms.forEach(function(r){
+    if(!r||!r.id)return;
+    var k=String(r.id);
+    if(byId[k])return;
+    byId[k]=true;
+    list.push(r);
+  });
+  if(window._skyLocalLiveRoom&&window._skyLocalLiveRoom.id){
+    var lk=String(window._skyLocalLiveRoom.id);
+    if(!byId[lk]){
+      byId[lk]=true;
+      list.unshift(window._skyLocalLiveRoom);
+    }
+  }
+  list.sort(function(a,b){return (Number(b.updatedAt)||0)-(Number(a.updatedAt)||0);});
+  _skyDefaultHomeRooms.forEach(function(d){
+    if(!byId[String(d.id)])list.push(d);
+  });
+  grid.innerHTML='';
+  list.forEach(function(r,i){grid.appendChild(skyBuildRoomCard(r,i));});
+}
+
+function skyStartHomeRoomsListener(){
+  if(!db||_skyHomeRoomsRef)return;
+  try{
+    _skyHomeRoomsRef=db.ref('rooms');
+    _skyHomeRoomsRef.on('value',function(snap){
+      var val=snap.val()||{};
+      var now=Date.now();
+      var maxAge=12*60*60*1000;
+      var live=[];
+      Object.keys(val).forEach(function(rid){
+        var room=val[rid];
+        if(!room||!room.meta||room.meta.isLive!==true)return;
+        var updated=Number(room.meta.updatedAt)||0;
+        if(updated&&(now-updated)>maxAge)return;
+        var sc=skyRoomSeatCount(room.seats);
+        if(sc===0&&Number(room.meta.seatCount)>0)sc=Number(room.meta.seatCount);
+        live.push({
+          id:String(room.meta.id||rid),
+          name:String(room.meta.name||'Voice Room'),
+          ownerUid:String(room.meta.ownerUid||rid),
+          ownerName:String(room.meta.ownerName||'Host'),
+          ownerPhoto:skySafeImgUrl(room.meta.ownerPhoto),
+          seatCount:Math.max(1,sc),
+          updatedAt:updated||now,
+          isDefault:false
+        });
+      });
+      _skyRemoteLiveRooms=live;
+      skyRenderHomeRooms();
+    });
+  }catch(e){}
+}
+
+function skyPublishRoomLive(name,id,ownerUid){
+  var rId=String(id||'');
+  if(!rId)return;
+  var myUid=String(userData.uid||'');
+  var owner=String(ownerUid||rId);
+  var isOwner=(!ownerUid||myUid===owner||myUid===rId);
+  var safeName=String(name||(userData.name||'SKY')+"'s Room").trim()||'Voice Room';
+  var safePhoto=skySafeImgUrl((userData.profile&&userData.profile.avatar)||userData.photo||'');
+  var sc=Math.max(1,skyRoomSeatCount(currentSeats));
+  var now=Date.now();
+  if(isOwner){
+    var meta={
+      id:rId,
+      name:safeName,
+      ownerUid:owner,
+      ownerName:String(userData.name||'SKY User'),
+      ownerPhoto:safePhoto,
+      isLive:true,
+      seatCount:sc,
+      updatedAt:now
+    };
+    window._skyLocalLiveRoom=meta;
+    if(db){
+      try{
+        db.ref('rooms/'+rId+'/meta').set(meta);
+        if(_skyLiveDiscRef)try{_skyLiveDiscRef.cancel();}catch(e){}
+        _skyLiveDiscRef=db.ref('rooms/'+rId+'/meta/isLive').onDisconnect();
+        _skyLiveDiscRef.set(false);
+      }catch(e){}
+    }
+    skyRenderHomeRooms();
+  }else if(db){
+    try{
+      db.ref('rooms/'+rId+'/meta').once('value').then(function(snap){
+        if(!snap.exists()){
+          db.ref('rooms/'+rId+'/meta').set({
+            id:rId,
+            name:safeName,
+            ownerUid:owner,
+            ownerName:safeName,
+            ownerPhoto:'',
+            isLive:true,
+            seatCount:sc,
+            updatedAt:Date.now()
+          });
+        }else{
+          db.ref('rooms/'+rId+'/meta').update({isLive:true,updatedAt:Date.now()});
+        }
+      });
+    }catch(e){}
+  }
+}
+
+function skySyncRoomMetaCount(rId,seatsObj){
+  if(!rId)return;
+  var sc=Math.max(1,skyRoomSeatCount(seatsObj));
+  if(window._skyLocalLiveRoom&&String(window._skyLocalLiveRoom.id)===String(rId)){
+    window._skyLocalLiveRoom.seatCount=sc;
+    window._skyLocalLiveRoom.updatedAt=Date.now();
+  }
+  if(db&&String(userData.uid||'')===String(activeRoomOwner||rId)){
+    try{db.ref('rooms/'+rId+'/meta').update({seatCount:sc,updatedAt:Date.now()});}catch(e){}
+  }
+}
+
+function skyUnpublishRoomLive(rId,ownerUid){
+  if(!rId)return;
+  var myUid=String(userData.uid||'');
+  var isOwner=(!ownerUid||myUid===String(ownerUid)||myUid===String(rId));
+  if(window._skyLocalLiveRoom&&String(window._skyLocalLiveRoom.id)===String(rId)){
+    window._skyLocalLiveRoom=null;
+  }
+  if(isOwner&&db){
+    try{
+      if(_skyLiveDiscRef){_skyLiveDiscRef.cancel();_skyLiveDiscRef=null;}
+      db.ref('rooms/'+rId+'/meta').update({isLive:false,updatedAt:Date.now()});
+    }catch(e){}
+  }
+  skyRenderHomeRooms();
+}
+
 function skyMinimizeRoom(){
   var f=$('skyRoomFrame');
   if(f)f.style.display='none';
   if($('voiceRoom'))$('voiceRoom').style.display='none';
   if($('miniRoomTitle'))$('miniRoomTitle').innerText=($('vrTitle')&&$('vrTitle').innerText)||'Room';
   if($('miniRoom'))$('miniRoom').style.display='block';
+  skyRenderHomeRooms();
 }
 function skyCloseRoom(){
   closeRoom();
@@ -5994,6 +6229,7 @@ openRoom=function(name,id,ownerUid){
   window._skyRoomMsgs=[];
   _skyRoomMuted=false;
   _skyBaseOpenRoom(name,id,ownerUid);
+  skyPublishRoomLive(name,activeRoomId,activeRoomOwner);
   if($('voiceRoom'))$('voiceRoom').style.display='none';
   if($('miniRoom'))$('miniRoom').style.display='none';
   var old=$('skyRoomFrame'); if(old)old.remove();
@@ -6004,7 +6240,10 @@ openRoom=function(name,id,ownerUid){
   document.body.appendChild(f);
 };
 closeRoom=function(){
+  var closingId=activeRoomId;
+  var closingOwner=activeRoomOwner;
   _skyBaseCloseRoom();
+  skyUnpublishRoomLive(closingId,closingOwner);
   var f=$('skyRoomFrame'); if(f)f.remove();
   if($('miniRoom'))$('miniRoom').style.display='none';
   updateUI(); skyMeRefresh();
@@ -6017,6 +6256,8 @@ restoreRoom=function(){
   else if($('voiceRoom'))$('voiceRoom').style.display='flex';
   skyPushRoomState();
 };
+skyStartHomeRoomsListener();
+skyRenderHomeRooms();
 renderSeats=function(){
   _skyBaseRenderSeats();
   skyPushRoomState();
