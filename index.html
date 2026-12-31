@@ -4099,17 +4099,131 @@ let toastTimer = null;
   renderCheckin();
 }
 
+  function isPermanentNumericId(id){
+    const s=String(id||'').trim();
+    return /^\d{6,7}$/.test(s)&&s!=='100001';
+  }
+  function makeRandomSevenDigitId(){
+    return String(1000000+Math.floor(Math.random()*1000000));
+  }
+  let _skyAssignUidPromise=null;
+  let _skyAssignUidFor='';
+  function assignPermanentUserId(authUid, existingData){
+    if(!authUid||!db)return Promise.resolve(userData.uid);
+    const data=existingData&&typeof existingData==='object'?existingData:userData;
+    const lockedId=isPermanentNumericId(data.skyId)?String(data.skyId):(isPermanentNumericId(data.uid)?String(data.uid):'');
+    if(lockedId){
+      if(!currentUser||currentUser.uid===authUid){
+        userData.uid=lockedId;
+        userData.skyId=lockedId;
+      }
+      try{localStorage.setItem('skychat_uid_'+authUid,lockedId);}catch(e){}
+      try{
+        db.ref('uidIndex/'+lockedId).once('value').then(s=>{
+          if(!s.exists())db.ref('uidIndex/'+lockedId).set(authUid);
+        }).catch(()=>{});
+      }catch(e){}
+      if(!currentUser||currentUser.uid===authUid){
+        updateUI();
+        if(typeof skyStartDiamondInboxListener==='function')skyStartDiamondInboxListener();
+      }
+      if(data.skyId!==lockedId||data.uid!==lockedId){
+        return db.ref('users/'+authUid).update({uid:lockedId,skyId:lockedId}).then(()=>lockedId).catch(()=>lockedId);
+      }
+      return Promise.resolve(lockedId);
+    }
+    if(_skyAssignUidPromise&&_skyAssignUidFor===authUid)return _skyAssignUidPromise;
+    _skyAssignUidFor=authUid;
+    let preferred='';
+    try{
+      const savedAcct=localStorage.getItem('skychat_uid_'+authUid)||'';
+      if(isPermanentNumericId(savedAcct))preferred=savedAcct;
+    }catch(e){}
+    const finish=(id)=>{
+      _skyAssignUidPromise=null;
+      _skyAssignUidFor='';
+      return id;
+    };
+    const tryClaim=(attempt)=>{
+      const candidate=(attempt===0&&preferred)?preferred:makeRandomSevenDigitId();
+      return db.ref('uidIndex/'+candidate).transaction(curr=>{
+        if(curr===null||curr===authUid)return authUid;
+        return undefined;
+      }).then(result=>{
+        if(result&&result.committed){
+          try{localStorage.setItem('skychat_uid_'+authUid,candidate);}catch(e){}
+          return db.ref('users/'+authUid).update({uid:candidate,skyId:candidate}).then(()=>{
+            if(!currentUser||currentUser.uid===authUid){
+              userData.uid=candidate;
+              userData.skyId=candidate;
+              updateUI();
+              if(typeof skyStartDiamondInboxListener==='function')skyStartDiamondInboxListener();
+            }
+            return finish(candidate);
+          });
+        }
+        if(attempt<15)return tryClaim(attempt+1);
+        return finish(userData.uid);
+      }).catch(()=>finish(userData.uid));
+    };
+    _skyAssignUidPromise=db.ref('users/'+authUid).once('value').then(snap=>{
+      if(snap&&snap.exists()){
+        const fresh=snap.val()||{};
+        const freshId=isPermanentNumericId(fresh.skyId)?String(fresh.skyId):(isPermanentNumericId(fresh.uid)?String(fresh.uid):'');
+        if(freshId){
+          try{localStorage.setItem('skychat_uid_'+authUid,freshId);}catch(e){}
+          if(!currentUser||currentUser.uid===authUid){
+            userData.uid=freshId;
+            userData.skyId=freshId;
+            updateUI();
+            if(typeof skyStartDiamondInboxListener==='function')skyStartDiamondInboxListener();
+          }
+          if(fresh.skyId!==freshId||fresh.uid!==freshId){
+            db.ref('users/'+authUid).update({uid:freshId,skyId:freshId});
+          }
+          return finish(freshId);
+        }
+      }
+      return tryClaim(0);
+    }).catch(()=>tryClaim(0));
+    return _skyAssignUidPromise;
+  }
+  function syncAuthUserProfile(u, isNewHint){
+    if(!u||!db)return Promise.resolve(userData);
+    const ref=db.ref('users/'+u.uid);
+    return ref.once('value').then(s=>{
+      const isNew=!s.exists()||!!isNewHint;
+      if(s.exists()){
+        const val=s.val()||{};
+        if(!val.createdAt&&u.metadata&&u.metadata.creationTime){
+          const ct=Date.parse(u.metadata.creationTime);
+          if(isFinite(ct)){val.createdAt=ct;ref.update({createdAt:ct});}
+        }
+        if(!currentUser||currentUser.uid===u.uid)userData=val;
+        return assignPermanentUserId(u.uid,val).then(()=>({isNew:isNew}));
+      }
+      const base={name:u.displayName||"SKY User",uid:u.uid,photo:u.photoURL||"",coins:1000,level:1,checkinDay:0,lastCheckin:"",createdAt:Date.now()};
+      return ref.transaction(curr=>{
+        if(curr===null)return base;
+        return undefined;
+      }).then(res=>{
+        const finalVal=(res&&res.snapshot&&res.snapshot.exists())?res.snapshot.val():base;
+        if(!currentUser||currentUser.uid===u.uid)userData=finalVal;
+        return assignPermanentUserId(u.uid,finalVal).then(()=>({isNew:isNew}));
+      });
+    });
+  }
   function saveUserData(){if(currentUser&&!currentUser.isGuest&&db)db.ref('users/'+currentUser.uid).set(userData);else try{localStorage.setItem('skychat_guest',JSON.stringify(userData))}catch(e){}}
   function googleLogin(){
     if(!auth){alert("Firebase load nahi hua! Guest button dabayein.");return;}
     auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(res=>{
       currentUser=res.user;$('loginScreen').style.display='none';
-      if(db){const ref=db.ref('users/'+currentUser.uid);ref.once('value').then(s=>{const isNew=!s.exists()||!!(res.additionalUserInfo&&res.additionalUserInfo.isNewUser);if(s.exists()){userData=s.val();if(!userData.createdAt&&currentUser.metadata&&currentUser.metadata.creationTime){const ct=Date.parse(currentUser.metadata.creationTime);if(isFinite(ct)){userData.createdAt=ct;ref.update({createdAt:ct});}}}else{userData={name:currentUser.displayName||"SKY User",uid:currentUser.uid,photo:currentUser.photoURL||"",coins:1000,level:1,checkinDay:0,lastCheckin:"",createdAt:Date.now()};ref.set(userData);}updateUI();if(typeof skyStartDiamondInboxListener==='function')skyStartDiamondInboxListener();if(isNew)skyOpenEdit(); /* naya user: Edit Profile kholo */}).catch(e=>{alert("DB Error: "+e.message);updateUI();});}else updateUI();
+      if(db){syncAuthUserProfile(currentUser,!!(res.additionalUserInfo&&res.additionalUserInfo.isNewUser)).then(info=>{updateUI();if(info&&info.isNew)skyOpenEdit();}).catch(e=>{alert("DB Error: "+e.message);updateUI();});}else updateUI();
     }).catch(e=>alert("Google Login Error: "+e.message));
   }
-  function guestLogin(){currentUser={isGuest:true};try{const s=localStorage.getItem('skychat_guest');if(s)userData=JSON.parse(s)}catch(e){}if(!userData.createdAt){userData.createdAt=Date.now();try{localStorage.setItem('skychat_guest',JSON.stringify(userData))}catch(e){}}$('loginScreen').style.display='none';updateUI();if(typeof skyStartDiamondInboxListener==='function')skyStartDiamondInboxListener();}
-  function logoutUser(){if(typeof skyStopDiamondInboxListener==='function')skyStopDiamondInboxListener();if(activeRoomId){try{closeRoom()}catch(e){}}['skySettingsFrame','skyWalletFrame','skyRoomFrame','skyEditFrame'].forEach(id=>{const f=$(id);if(f)f.remove();});if($('miniRoom'))$('miniRoom').style.display='none';if(currentUser&&!currentUser.isGuest&&auth)auth.signOut();currentUser=null;localStorage.removeItem('skychat_mode');$('loginScreen').style.display='flex';}
-if(auth){auth.onAuthStateChanged(u=>{if(u){currentUser=u;$('loginScreen').style.display='none';if(db){db.ref('users/'+u.uid).once('value').then(s=>{if(s.exists()){userData=s.val();if(!userData.createdAt&&u.metadata&&u.metadata.creationTime){const ct=Date.parse(u.metadata.creationTime);if(isFinite(ct)){userData.createdAt=ct;db.ref('users/'+u.uid+'/createdAt').set(ct);}}}updateUI();if(typeof skyStartDiamondInboxListener==='function')skyStartDiamondInboxListener();});}else updateUI();}else if(localStorage.getItem('skychat_mode')==='guest'){guestLogin();}});}
+  function guestLogin(){currentUser={isGuest:true};try{const s=localStorage.getItem('skychat_guest');if(s)userData=JSON.parse(s)}catch(e){}if(!userData.createdAt)userData.createdAt=Date.now();if(!isPermanentNumericId(userData.uid)){let gId='';try{gId=localStorage.getItem('skychat_guest_uid')||'';}catch(e){}if(!isPermanentNumericId(gId)){gId=makeRandomSevenDigitId();try{localStorage.setItem('skychat_guest_uid',gId);}catch(e){}}userData.uid=gId;userData.skyId=gId;}else{userData.skyId=String(userData.uid);try{localStorage.setItem('skychat_guest_uid',userData.skyId);}catch(e){}}try{localStorage.setItem('skychat_guest',JSON.stringify(userData))}catch(e){}$('loginScreen').style.display='none';updateUI();if(typeof skyStartDiamondInboxListener==='function')skyStartDiamondInboxListener();}
+  function logoutUser(){if(typeof skyStopDiamondInboxListener==='function')skyStopDiamondInboxListener();if(activeRoomId){try{closeRoom()}catch(e){}}['skySettingsFrame','skyWalletFrame','skyRoomFrame','skyEditFrame'].forEach(id=>{const f=$(id);if(f)f.remove();});if($('miniRoom'))$('miniRoom').style.display='none';if(currentUser&&!currentUser.isGuest&&auth)auth.signOut();currentUser=null;_skyAssignUidPromise=null;_skyAssignUidFor='';userData={name:"SKY User",uid:"100001",photo:"",coins:1000,level:1,checkinDay:0,lastCheckin:""};localStorage.removeItem('skychat_mode');$('loginScreen').style.display='flex';}
+if(auth){auth.onAuthStateChanged(u=>{if(u){currentUser=u;$('loginScreen').style.display='none';if(db){syncAuthUserProfile(u,false).then(()=>updateUI()).catch(()=>updateUI());}else updateUI();}else if(localStorage.getItem('skychat_mode')==='guest'){guestLogin();}});}
 /* SPLASH: 1.8 second dikhao, phir login ya home */
 (function(){
   const SPLASH_TIME=1800; // milliseconds (1800 = 1.8 second)
@@ -4127,15 +4241,34 @@ if(auth){auth.onAuthStateChanged(u=>{if(u){currentUser=u;$('loginScreen').style.
   
   function switchTab(id,i){document.querySelectorAll('.page').forEach(p=>p.classList.remove('show'));$(id).classList.add('show');document.querySelectorAll('nav div').forEach((b,idx)=>b.classList.toggle('sel',idx===i));}
   function ensureSixDigitId(){
-  if(!userData.uid||String(userData.uid).length>8||String(userData.uid)==='100001'){
-    let saved=localStorage.getItem('skychat_uid6');
-    if(!saved){
-      saved=String(100000+Math.floor(Math.random()*899999));
-      localStorage.setItem('skychat_uid6',saved);
+    if(isPermanentNumericId(userData.skyId)){
+      userData.uid=String(userData.skyId);
+      return;
+    }
+    if(isPermanentNumericId(userData.uid)){
+      userData.skyId=String(userData.uid);
+      return;
+    }
+    if(currentUser&&!currentUser.isGuest&&currentUser.uid){
+      let savedAcct='';
+      try{savedAcct=localStorage.getItem('skychat_uid_'+currentUser.uid)||'';}catch(e){}
+      if(isPermanentNumericId(savedAcct)){
+        userData.uid=savedAcct;
+        userData.skyId=savedAcct;
+      }else if(db){
+        assignPermanentUserId(currentUser.uid,userData);
+      }
+      return;
+    }
+    let saved='';
+    try{saved=localStorage.getItem('skychat_guest_uid')||'';}catch(e){}
+    if(!isPermanentNumericId(saved)){
+      saved=makeRandomSevenDigitId();
+      try{localStorage.setItem('skychat_guest_uid',saved);}catch(e){}
     }
     userData.uid=saved;
+    userData.skyId=saved;
   }
-}
 
 function openMyRoom(){
   ensureSixDigitId();
