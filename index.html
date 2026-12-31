@@ -4101,7 +4101,7 @@ let toastTimer = null;
     if(!auth){alert("Firebase load nahi hua! Guest button dabayein.");return;}
     auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(res=>{
       currentUser=res.user;$('loginScreen').style.display='none';
-      if(db){const ref=db.ref('users/'+currentUser.uid);ref.once('value').then(s=>{if(s.exists())userData=s.val();else{userData={name:currentUser.displayName||"SKY User",uid:currentUser.uid,photo:currentUser.photoURL||"",coins:1000,level:1,checkinDay:0,lastCheckin:""};ref.set(userData);}updateUI();}).catch(e=>{alert("DB Error: "+e.message);updateUI();});}else updateUI();
+      if(db){const ref=db.ref('users/'+currentUser.uid);ref.once('value').then(s=>{const isNew=!s.exists()||!!(res.additionalUserInfo&&res.additionalUserInfo.isNewUser);if(s.exists())userData=s.val();else{userData={name:currentUser.displayName||"SKY User",uid:currentUser.uid,photo:currentUser.photoURL||"",coins:1000,level:1,checkinDay:0,lastCheckin:""};ref.set(userData);}updateUI();if(isNew)skyOpenEdit(); /* naya user: Edit Profile kholo */}).catch(e=>{alert("DB Error: "+e.message);updateUI();});}else updateUI();
     }).catch(e=>alert("Google Login Error: "+e.message));
   }
   function guestLogin(){currentUser={isGuest:true};try{const s=localStorage.getItem('skychat_guest');if(s)userData=JSON.parse(s)}catch(e){}$('loginScreen').style.display='none';updateUI();}
