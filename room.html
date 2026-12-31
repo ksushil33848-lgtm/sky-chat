@@ -1,0 +1,2674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SKY CHAT — Voice Room</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            obsidian: '#090812',
+            midnight: '#0f142e',
+            purpleCore: '#7b2cbf',
+            purpleBright: '#9d4edd',
+            electricBlue: '#3a86ff',
+            cyanGlow: '#00bbf9',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at 20% 15%, #1d1145 0%, #090812 54%, #061228 100%);
+      color: #f8fafc;
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Centered Mobile App Frame */
+    .app-frame {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      height: 100dvh;
+      max-height: 960px;
+      background: #090812;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 32px 96px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(157, 78, 221, 0.26);
+    }
+
+    @media (min-width: 520px) {
+      .app-frame {
+        height: 94dvh;
+        border-radius: 36px;
+      }
+    }
+
+    /* Architectural Background Lines & Ambient Glow */
+    .bg-lines {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        linear-gradient(125deg, transparent 22%, rgba(123, 44, 191, 0.14) 22.3%, transparent 23%),
+        linear-gradient(55deg, transparent 68%, rgba(58, 134, 255, 0.14) 68.3%, transparent 69%),
+        radial-gradient(circle at 18% 12%, rgba(123, 44, 191, 0.28) 0%, transparent 44%),
+        radial-gradient(circle at 86% 24%, rgba(0, 187, 249, 0.16) 0%, transparent 42%),
+        linear-gradient(180deg, #0b0918 0%, #090812 52%, #070d20 100%);
+      transition: background 0.3s ease;
+    }
+
+    /* Subtle Glowing 3D Stage Pedestal Behind Chat */
+    .stage-pedestal {
+      position: absolute;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%);
+      width: 320px;
+      height: 112px;
+      pointer-events: none;
+      z-index: 1;
+      transition: opacity 0.25s ease;
+    }
+
+    /* Glassmorphic Surfaces */
+    .glass-card {
+      background: linear-gradient(145deg, rgba(22, 20, 48, 0.78), rgba(15, 20, 46, 0.84));
+      border: 1px solid rgba(157, 78, 221, 0.24);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .glass-subtle {
+      background: rgba(18, 20, 44, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .seat-glass {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: all 0.2s ease;
+    }
+
+    .seat-glass:hover {
+      border-color: rgba(0, 187, 249, 0.5);
+      background: rgba(123, 44, 191, 0.2);
+    }
+
+    /* Speaking Pulse Ring */
+    .speaking-ring {
+      animation: speakPulse 1.75s ease-out infinite;
+    }
+    @keyframes speakPulse {
+      0% { box-shadow: 0 0 0 0 rgba(0, 187, 249, 0.7); }
+      70% { box-shadow: 0 0 0 10px rgba(0, 187, 249, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(0, 187, 249, 0); }
+    }
+
+    /* Hide Scrollbars */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Bottom Sheet Modals */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      background: rgba(5, 4, 12, 0.74);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeBg 0.18s ease;
+    }
+    @keyframes fadeBg { from { opacity: 0; } to { opacity: 1; } }
+
+    .modal-sheet {
+      width: 100%;
+      background: linear-gradient(165deg, #171336 0%, #0b0d1f 100%);
+      border: 1px solid rgba(157, 78, 221, 0.38);
+      border-radius: 26px;
+      padding: 18px 18px 22px;
+      box-shadow: 0 -12px 44px rgba(0, 0, 0, 0.85);
+      animation: slideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes slideUp {
+      from { transform: translateY(34px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Subtle 3D/4D Rocket Float & Thruster Glow */
+    .rocket-3d {
+      animation: rocketFloat 2.8s ease-in-out infinite;
+      transform-style: preserve-3d;
+    }
+    @keyframes rocketFloat {
+      0%, 100% { transform: translateY(0px) rotate(-3deg) scale(1); }
+      50% { transform: translateY(-4px) rotate(2deg) scale(1.04); }
+    }
+    .rocket-flame {
+      animation: flamePulse 0.45s ease-in-out infinite alternate;
+      transform-origin: center top;
+    }
+    @keyframes flamePulse {
+      from { transform: scaleY(0.85); opacity: 0.85; }
+      to { transform: scaleY(1.2); opacity: 1; }
+    }
+
+    /* Gift Burst Overlay */
+    .gift-burst {
+      position: absolute;
+      inset: 0;
+      z-index: 95;
+      pointer-events: none;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .gift-burst.show {
+      display: flex;
+      animation: burstPop 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes burstPop {
+      0% { opacity: 0; transform: scale(0.5); }
+      20% { opacity: 1; transform: scale(1.1); }
+      75% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1.18) translateY(-18px); }
+    }
+
+    /* Emoji Popover */
+    .emoji-popover {
+      position: absolute;
+      bottom: 78px;
+      right: 14px;
+      z-index: 50;
+      display: none;
+    }
+    .emoji-popover.open {
+      display: grid;
+      animation: slideUp 0.18s ease;
+    }
+
+    /* Toast */
+    .toast {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-76px);
+      background: rgba(16, 14, 38, 0.96);
+      border: 1px solid rgba(0, 187, 249, 0.6);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
+      z-index: 120;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+      opacity: 0;
+      pointer-events: none;
+      white-space: nowrap;
+      max-width: calc(100% - 28px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-frame">
+    <!-- Background Layers -->
+    <div class="bg-lines"></div>
+
+    <!-- Subtle Glowing 3D Stage Pedestal Behind Chat -->
+    <div class="stage-pedestal">
+      <div class="relative w-full h-full flex flex-col items-center justify-end">
+        <div class="w-60 h-14 rounded-[100%] border border-purple-300/45 shadow-[0_0_32px_rgba(123,44,191,0.5)] relative z-10"
+             style="background: radial-gradient(ellipse at center, rgba(157,78,221,0.28) 0%, rgba(15,20,46,0.92) 78%);"></div>
+        <div class="w-72 h-16 -mt-8 rounded-[100%] border border-cyan-400/35 shadow-[0_0_48px_rgba(58,134,255,0.42)]"
+             style="background: radial-gradient(ellipse at center, rgba(58,134,255,0.22) 0%, rgba(9,8,18,0.96) 82%);"></div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast">Ready</div>
+
+    <!-- Gift Animation Burst -->
+    <div id="giftBurst" class="gift-burst">
+      <div id="giftBurstIcon" class="text-7xl drop-shadow-[0_0_28px_rgba(0,187,249,0.75)]">🎁</div>
+      <div id="giftBurstText" class="px-4 py-1.5 rounded-full bg-gradient-to-r from-[#7b2cbf] via-[#ec4899] to-[#00bbf9] text-white text-xs font-extrabold shadow-xl"></div>
+    </div>
+
+    <!-- ===================== 1. TOP ROOM HEADER ===================== -->
+    <header class="relative z-20 flex items-center justify-between gap-2.5 px-4 pt-6 pb-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Room Avatar Square -->
+        <div id="roomHeaderAvatarWrap" class="w-14 h-14 rounded-2xl p-[2.5px] bg-gradient-to-br from-[#00bbf9] via-[#7b2cbf] to-[#3a86ff] shadow-[0_0_18px_rgba(0,187,249,0.4)] shrink-0">
+          <div id="roomHeaderAvatar" class="w-full h-full rounded-[14px] bg-gradient-to-br from-[#0f2942] via-[#1b1544] to-[#0b132b] flex items-center justify-center font-black text-cyan-200 text-lg overflow-hidden">
+            R
+          </div>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 id="roomTitleDisplay" class="text-[18px] font-extrabold text-white tracking-wide truncate">ROOM</h1>
+            <button id="roleChip" onclick="cycleRole()" title="Tap to switch Role"
+                    class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-purple-600/35 border border-purple-400/50 text-purple-200 active:scale-95 transition shrink-0">
+              Role: Owner
+            </button>
+          </div>
+          <button onclick="copyRoomId()" class="text-[12.5px] font-medium text-slate-300/90 hover:text-cyan-300 flex items-center gap-1 mt-1">
+            <span id="roomIdText">ID: 00000000</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Controls: Avatar, Listener Count, Menu "..." -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="headerUserAvatar" class="w-9 h-9 rounded-full bg-gradient-to-br from-[#7b2cbf] to-[#3a86ff] border border-white/40 flex items-center justify-center text-sm font-extrabold text-white overflow-hidden">
+          G
+        </div>
+        <div id="listenerCount" class="px-3 py-1.5 rounded-full bg-white/10 border border-white/10 text-xs font-bold text-white tabular-nums">
+          1
+        </div>
+        <button onclick="openModal('moreMenuModal')" aria-label="Room Menu"
+                class="w-9 h-9 rounded-full hover:bg-white/10 flex items-center justify-center text-white active:scale-95 transition">
+          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M5 12a1.75 1.75 0 113.5 0 1.75 1.75 0 01-3.5 0zm5.25 0a1.75 1.75 0 113.5 0 1.75 1.75 0 01-3.5 0zm5.25 0a1.75 1.75 0 113.5 0 1.75 1.75 0 01-3.5 0z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ===================== 2. SECONDARY PILL ROW ===================== -->
+    <div class="relative z-20 flex items-center justify-between gap-2 px-3.5 pb-3">
+      <button onclick="openModal('leaderboardModal')"
+              class="px-3 py-1 rounded-full bg-black/35 border border-white/12 flex items-center gap-1.5 text-[11px] font-bold text-white shrink-0 active:scale-95 transition">
+        <span>🏆</span> Top 50+
+      </button>
+
+      <button onclick="openModal('fruitModal')"
+              class="flex-1 max-w-[235px] px-3 py-1 rounded-full border border-cyan-300/35 flex items-center justify-between gap-1.5 text-[11px] font-bold text-white shadow-[0_0_16px_rgba(58,134,255,0.3)] active:scale-95 transition"
+              style="background: linear-gradient(90deg, #4c1d95 0%, #7b2cbf 48%, #3a86ff 100%);">
+        <span class="flex items-center gap-1.5">
+          <span class="w-4 h-4 rounded-full bg-white/20 flex items-center justify-center text-[9px]">🎮</span>
+          Play
+        </span>
+        <span id="playBannerCoins" class="text-cyan-200 font-extrabold">Win 🪙 0 &gt;</span>
+      </button>
+    </div>
+
+    <!-- Live PK Battle Bar (Hidden until PK Tool toggled ON) -->
+    <div id="pkBattleBar" class="hidden relative z-20 mx-3.5 mb-2 rounded-2xl overflow-hidden border border-cyan-400/40 bg-black/50 backdrop-blur-md shadow-[0_0_20px_rgba(0,187,249,0.28)]">
+      <div class="flex items-center justify-between px-3 py-1 text-[10px] font-extrabold text-white">
+        <span id="pkRedScore" class="text-rose-300">RED 0</span>
+        <span class="px-2 py-0.5 rounded-full bg-purple-600/60 border border-white/20 text-[9px] tracking-wider">⚔️ PK LIVE</span>
+        <span id="pkBlueScore" class="text-cyan-300">0 BLUE</span>
+      </div>
+      <div class="w-full h-1.5 flex">
+        <div id="pkRedBar" class="w-1/2 h-full bg-gradient-to-r from-rose-500 to-pink-500 transition-all duration-300"></div>
+        <div id="pkBlueBar" class="w-1/2 h-full bg-gradient-to-r from-blue-500 to-cyan-400 transition-all duration-300"></div>
+      </div>
+    </div>
+
+    <!-- Live Room Status Badges (Music / Lock / Mode) -->
+    <div id="roomLiveBadges" class="relative z-20 flex items-center justify-center gap-2 px-3.5 pb-1 empty:hidden">
+      <span id="badgeRoomLocked" class="hidden px-2.5 py-0.5 rounded-full bg-rose-500/25 border border-rose-400/50 text-[10px] font-bold text-rose-200">🔒 Locked</span>
+      <span id="badgeMusicPlaying" class="hidden px-2.5 py-0.5 rounded-full bg-pink-500/25 border border-pink-400/50 text-[10px] font-bold text-pink-200 max-w-[180px] truncate">🎵 Now Playing</span>
+      <span id="badgeRoomMode" class="hidden px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/45 text-[10px] font-bold text-amber-200">✨ Voice</span>
+    </div>
+
+    <!-- ===================== 3. 10-SEAT ARMCHAIR LAYOUT ===================== -->
+    <section class="relative z-20 px-3 pt-6 pb-2">
+      <!-- Top Row: 2 Centered Seats (1, 2) -->
+      <div id="topSeatsRow" class="flex items-start justify-center gap-12 mb-5"></div>
+      <!-- Middle Row (3,4,5,6) & Bottom Row (7,8,9,10) -->
+      <div id="lowerSeatsGrid" class="grid grid-cols-4 gap-y-4 gap-x-2"></div>
+    </section>
+
+    <!-- ===================== 4. CHAT AREA + RIGHT FLOATING WIDGETS ===================== -->
+    <section class="relative z-20 flex-1 min-h-0 flex items-start gap-2 px-3.5 pt-2 pb-2">
+      <!-- Live Chat Feed -->
+      <div id="roomChatLog" class="flex-1 h-full overflow-y-auto no-scrollbar pr-1 space-y-2 text-xs flex flex-col justify-start select-none">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Right Floating Widgets -->
+      <div class="self-end flex flex-col items-center gap-3.5 shrink-0 pb-2 -mr-1">
+        <!-- Rocket Progress Widget -->
+        <button onclick="openModal('rocketModal')" class="flex flex-col items-center active:scale-95 transition">
+          <div class="relative w-[64px] h-[64px] rounded-2xl bg-gradient-to-br from-[#1d4ed8] via-[#4f46e5] to-[#00bbf9] border border-white/40 flex items-center justify-center shadow-[0_8px_24px_rgba(0,187,249,0.5),inset_0_2px_6px_rgba(255,255,255,0.45)] overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-tr from-transparent via-white/10 to-white/30 pointer-events-none"></div>
+            <svg class="w-11 h-11 rocket-3d drop-shadow-[0_6px_8px_rgba(0,0,0,0.45)]" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="rkBody" x1="20" y1="10" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#ffffff"/>
+                  <stop offset="0.55" stop-color="#cbd5e1"/>
+                  <stop offset="1" stop-color="#64748b"/>
+                </linearGradient>
+                <linearGradient id="rkNose" x1="24" y1="6" x2="40" y2="24" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#fb7185"/>
+                  <stop offset="1" stop-color="#be123c"/>
+                </linearGradient>
+                <linearGradient id="rkFin" x1="12" y1="30" x2="52" y2="48" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#38bdf8"/>
+                  <stop offset="1" stop-color="#1d4ed8"/>
+                </linearGradient>
+                <linearGradient id="rkFlame" x1="32" y1="44" x2="32" y2="60" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#fef08a"/>
+                  <stop offset="0.5" stop-color="#f97316"/>
+                  <stop offset="1" stop-color="#ef4444" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path class="rocket-flame" d="M27 45C27 45 29 58 32 59C35 58 37 45 37 45H27Z" fill="url(#rkFlame)"/>
+              <path d="M21 31L12 43L22 41L23 32Z" fill="url(#rkFin)"/>
+              <path d="M43 31L52 43L42 41L41 32Z" fill="url(#rkFin)"/>
+              <path d="M32 6C24 14 21 26 22 42H42C43 26 40 14 32 6Z" fill="url(#rkBody)"/>
+              <path d="M32 6C27.5 10.5 25 16 23.6 21H40.4C39 16 36.5 10.5 32 6Z" fill="url(#rkNose)"/>
+              <path d="M28 14C26 20 25.5 29 26 39" stroke="white" stroke-opacity="0.65" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="32" cy="29" r="5.5" fill="#0f172a" stroke="#e2e8f0" stroke-width="2"/>
+              <circle cx="32" cy="29" r="3" fill="#38bdf8"/>
+              <circle cx="30.8" cy="27.8" r="1" fill="#ffffff"/>
+              <rect x="25" y="42" width="14" height="4" rx="1.5" fill="#334155"/>
+            </svg>
+          </div>
+          <span id="rocketPctBadge" class="mt-1 px-2.5 py-0.5 rounded-full bg-slate-900/95 border border-cyan-400/45 text-[10px] font-bold text-cyan-200 tabular-nums">0%</span>
+        </button>
+
+        <!-- Mini-Game Widget -->
+        <button onclick="openModal('fruitModal')" class="flex flex-col items-center active:scale-95 transition">
+          <div class="relative w-[64px] h-[64px] rounded-2xl bg-gradient-to-br from-indigo-600 via-purple-600 to-amber-500 border border-white/40 flex items-center justify-center shadow-[0_8px_24px_rgba(123,44,191,0.6),inset_0_2px_6px_rgba(255,255,255,0.45)] overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-tr from-transparent via-white/10 to-white/30 pointer-events-none"></div>
+            <svg class="w-11 h-11 rocket-3d drop-shadow-[0_6px_8px_rgba(0,0,0,0.45)]" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="gmBody" x1="10" y1="18" x2="54" y2="48" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#ffffff"/>
+                  <stop offset="0.55" stop-color="#e2e8f0"/>
+                  <stop offset="1" stop-color="#64748b"/>
+                </linearGradient>
+                <linearGradient id="gmAccent" x1="14" y1="20" x2="50" y2="44" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#38bdf8"/>
+                  <stop offset="1" stop-color="#7b2cbf"/>
+                </linearGradient>
+              </defs>
+              <path d="M16 44C12 44 8 40 9 34L12 24C13.5 19.5 17 17 22 17H42C47 17 50.5 19.5 52 24L55 34C56 40 52 44 48 44C44.5 44 41.5 41.5 39 38.5H25C22.5 41.5 19.5 44 16 44Z" fill="#0f172a" fill-opacity="0.45" transform="translate(0,3)"/>
+              <path d="M16 43C12 43 8 39 9 33L12 23C13.5 18.5 17 16 22 16H42C47 16 50.5 18.5 52 23L55 33C56 39 52 43 48 43C44.5 43 41.5 40.5 39 37.5H25C22.5 40.5 19.5 43 16 43Z" fill="url(#gmBody)" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1"/>
+              <path d="M21 19H43C45.5 19 47.5 20 48.8 22" stroke="white" stroke-opacity="0.85" stroke-width="2" stroke-linecap="round"/>
+              <rect x="17" y="25" width="10" height="4" rx="1.2" fill="#1e293b"/>
+              <rect x="20" y="22" width="4" height="10" rx="1.2" fill="#1e293b"/>
+              <circle cx="43" cy="24" r="2.2" fill="#f43f5e"/>
+              <circle cx="47" cy="28" r="2.2" fill="#38bdf8"/>
+              <circle cx="43" cy="32" r="2.2" fill="#facc15"/>
+              <circle cx="39" cy="28" r="2.2" fill="#10b981"/>
+              <circle cx="32" cy="31" r="3" fill="url(#gmAccent)"/>
+              <circle cx="31.2" cy="30.2" r="0.9" fill="#ffffff"/>
+            </svg>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- Emoji Picker Popover -->
+    <div id="emojiPopover" class="emoji-popover grid-cols-5 gap-2 p-2.5 rounded-2xl glass-card border border-purple-400/40 shadow-2xl">
+      <button onclick="insertEmoji('🔥')" class="text-xl hover:scale-125 transition">🔥</button>
+      <button onclick="insertEmoji('😍')" class="text-xl hover:scale-125 transition">😍</button>
+      <button onclick="insertEmoji('🎉')" class="text-xl hover:scale-125 transition">🎉</button>
+      <button onclick="insertEmoji('👑')" class="text-xl hover:scale-125 transition">👑</button>
+      <button onclick="insertEmoji('💎')" class="text-xl hover:scale-125 transition">💎</button>
+      <button onclick="insertEmoji('😂')" class="text-xl hover:scale-125 transition">😂</button>
+      <button onclick="insertEmoji('🚀')" class="text-xl hover:scale-125 transition">🚀</button>
+      <button onclick="insertEmoji('❤️')" class="text-xl hover:scale-125 transition">❤️</button>
+      <button onclick="insertEmoji('🌹')" class="text-xl hover:scale-125 transition">🌹</button>
+      <button onclick="insertEmoji('👏')" class="text-xl hover:scale-125 transition">👏</button>
+    </div>
+
+    <!-- ===================== 5. BOTTOM BAR (EXACT ORDER) ===================== -->
+    <footer class="relative z-30 px-2.5 pt-3 pb-6 bg-gradient-to-t from-[#090812] via-[#090812]/96 to-transparent flex items-center gap-1.5 border-t border-white/5 shrink-0">
+      <!-- 1. Mic Toggle Icon -->
+      <button id="micToggleBtn" onclick="toggleMyMic()"
+              class="w-11 h-11 rounded-full glass-card flex items-center justify-center text-cyan-300 shrink-0 active:scale-95 transition"
+              aria-label="Toggle Microphone">
+        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.1">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"/>
+        </svg>
+      </button>
+
+      <!-- 2. "Enter message" Rounded Input Box -->
+      <form onsubmit="sendRoomChat(event)" class="flex-1 min-w-0 relative flex items-center">
+        <input id="roomChatInput" type="text" placeholder="Enter message"
+               class="w-full h-12 pl-4 pr-11 rounded-full bg-[#151428]/90 border border-purple-400/35 text-[13.5px] font-medium text-white placeholder-slate-400/90 shadow-inner shadow-black/40 backdrop-blur-md transition-all duration-200 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/25 focus:bg-[#1a1834]" />
+        <button type="submit" aria-label="Send message"
+                class="absolute right-1.5 w-9 h-9 rounded-full bg-gradient-to-tr from-[#7b2cbf] via-[#6366f1] to-[#00bbf9] flex items-center justify-center text-white shadow-[0_0_14px_rgba(0,187,249,0.45)] hover:brightness-110 active:scale-90 transition">
+          <svg class="w-4 h-4 translate-x-[0.5px]" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+          </svg>
+        </button>
+      </form>
+
+      <!-- 3. Emoji Icon Button -->
+      <button onclick="toggleEmojiPopover()"
+              class="w-10 h-10 rounded-full hover:bg-white/10 flex items-center justify-center text-slate-200 shrink-0 active:scale-95 transition"
+              aria-label="Emoji Picker">
+        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+          <circle cx="12" cy="12" r="9"/>
+          <path stroke-linecap="round" d="M8.5 14.5c1 1.5 2.3 2.2 3.5 2.2s2.5-.7 3.5-2.2"/>
+          <circle cx="9" cy="9.5" r="1" fill="currentColor" stroke="none"/>
+          <circle cx="15" cy="9.5" r="1" fill="currentColor" stroke="none"/>
+        </svg>
+      </button>
+
+      <!-- 4. Message / Inbox Icon Button -->
+      <button onclick="openInboxModal()"
+              class="relative w-10 h-10 rounded-full hover:bg-white/10 flex items-center justify-center text-white shrink-0 active:scale-95 transition"
+              aria-label="Messages">
+        <span id="inboxDotBadge" class="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-rose-500 border border-[#090812]"></span>
+        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M4.848 2.771A49.144 49.144 0 0112 2.25c2.43 0 4.817.178 7.152.52 1.978.292 3.348 2.024 3.348 3.97v6.02c0 1.946-1.37 3.678-3.348 3.97a48.901 48.901 0 01-3.476.383.39.39 0 00-.297.17l-2.755 4.133a.75.75 0 01-1.248 0l-2.755-4.133a.39.39 0 00-.297-.17 48.9 48.9 0 01-3.476-.384c-1.978-.29-3.348-2.024-3.348-3.97V6.741c0-1.946 1.37-3.68 3.348-3.97z"/>
+        </svg>
+      </button>
+
+      <!-- 5. 4-Square Grid / Tools Icon Button -->
+      <button onclick="openModal('toolsModal')"
+              class="w-10 h-10 rounded-full hover:bg-white/10 flex items-center justify-center text-white shrink-0 active:scale-95 transition"
+              aria-label="Room Tools">
+        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/>
+          <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/>
+          <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/>
+          <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/>
+        </svg>
+      </button>
+
+      <!-- 6. Glowing Gift Box Icon Button -->
+      <button onclick="openModal('giftModal')"
+              class="w-10 h-10 rounded-full bg-gradient-to-br from-[#7b2cbf] via-[#9d4edd] to-[#ec4899] border border-white/35 flex items-center justify-center shadow-[0_0_20px_rgba(157,78,221,0.65)] shrink-0 active:scale-95 transition"
+              aria-label="Send Gift">
+        <svg class="w-6 h-6 drop-shadow-[0_2px_4px_rgba(0,0,0,0.45)]" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect x="6" y="16" width="24" height="14" rx="3" fill="url(#giftBtnBody)" stroke="#fde047" stroke-width="1.2"/>
+          <rect x="4" y="11" width="28" height="6" rx="2" fill="url(#giftBtnLid)" stroke="#fef08a" stroke-width="1.2"/>
+          <rect x="15.5" y="11" width="5" height="19" fill="#fde047"/>
+          <path d="M18 11C15 11 10.5 9.5 10.5 6.8C10.5 5 12 4 13.8 4C16.2 4 18 7.5 18 11Z" fill="#facc15" stroke="#fef9c3" stroke-width="1"/>
+          <path d="M18 11C21 11 25.5 9.5 25.5 6.8C25.5 5 24 4 22.2 4C19.8 4 18 7.5 18 11Z" fill="#facc15" stroke="#fef9c3" stroke-width="1"/>
+          <circle cx="18" cy="11" r="2.2" fill="#fef08a"/>
+          <defs>
+            <linearGradient id="giftBtnBody" x1="6" y1="16" x2="30" y2="30" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#f472b6"/>
+              <stop offset="1" stop-color="#9333ea"/>
+            </linearGradient>
+            <linearGradient id="giftBtnLid" x1="4" y1="11" x2="32" y2="17" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#f9a8d4"/>
+              <stop offset="1" stop-color="#a855f7"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </button>
+    </footer>
+
+    <!-- ===================== MODAL: OWNER/ADMIN SEAT CONTROLS ===================== -->
+    <div id="seatModal" class="modal-backdrop" onclick="closeOnBackdrop(event, 'seatModal')">
+      <div class="modal-sheet">
+        <div class="w-10 h-1 bg-white/20 rounded-full mx-auto mb-3"></div>
+        <div class="text-center mb-4">
+          <h3 id="seatModalTitle" class="text-base font-extrabold text-white">Seat 1 Controls</h3>
+          <p id="seatModalSub" class="text-[11px] text-slate-400 mt-0.5">Available</p>
+        </div>
+        <div id="seatModalActions" class="space-y-2.5 mb-3"></div>
+        <button onclick="closeModal('seatModal')" class="w-full py-2.5 rounded-full bg-white/10 text-xs font-bold text-white">Cancel</button>
+      </div>
+    </div>
+
+    <!-- ===================== MODAL: INVITE USER TO SEAT ===================== -->
+    <div id="inviteModal" class="modal-backdrop" onclick="closeOnBackdrop(event, 'inviteModal')">
+      <div class="modal-sheet">
+        <div class="w-10 h-1 bg-white/20 rounded-full mx-auto mb-3"></div>
+        <div class="flex items-center justify-between mb-3">
+          <h3 id="inviteModalTitle" class="text-sm font-extrabold text-white">Invite User to Seat</h3>
+          <button onclick="closeModal('inviteModal')" class="text-slate-400 text-sm font-bold">✕</button>
+        </div>
+        <div id="inviteUsersList" class="space-y-2 mb-3"></div>
+        <button onclick="closeModal('inviteModal')" class="w-full py-2.5 rounded-full bg-white/10 text-xs font-bold text-white">Close</button>
+      </div>
+    </div>
+
+    <!-- ===================== MODAL: TOP-RIGHT "..." ROOM MENU ===================== -->
+    <div id="moreMenuModal" class="modal-backdrop" onclick="closeOnBackdrop(event, 'moreMenuModal')">
+      <div class="modal-sheet">
+        <div class="w-10 h-1 bg-white/20 rounded-full mx-auto mb-3"></div>
+        <h3 class="text-sm font-extrabold text-white mb-3">Room Settings &amp; Actions</h3>
+
+        <!-- Edit Room Name -->
+        <div class="mb-3">
+          <label class="block text-[11px] font-semibold text-slate-300 mb-1">Room Name</label>
+          <div class="flex gap-2">
+            <input id="editRoomNameInput" type="text" value="ROOM"
+                   class="flex-1 h-10 px-3.5 rounded-xl glass-subtle text-xs text-white focus:outline-none focus:border-cyan-400" />
+            <button onclick="saveRoomName()" class="px-4 rounded-xl bg-gradient-to-r from-[#7b2cbf] to-[#3a86ff] text-xs font-bold text-white active:scale-95 transition">Save</button>
+          </div>
+        </div>
+
+        <button onclick="closeModal('moreMenuModal'); openRoomSettings()" class="w-full py-2.5 mb-3 rounded-xl bg-gradient-to-r from-[#7b2cbf]/35 to-[#3a86ff]/35 border border-purple-400/40 text-xs font-bold text-cyan-200 flex items-center justify-center gap-2 active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          Room Settings / Edit
+        </button>
+
+        <!-- Toggle Role -->
+        <div class="mb-3">
+          <label class="block text-[11px] font-semibold text-slate-300 mb-1.5">Switch Role</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="setRole('Owner')" class="role-btn py-2 rounded-xl text-xs font-bold border border-purple-400 bg-purple-600/35 text-white" data-role="Owner">Owner</button>
+            <button onclick="setRole('Admin')" class="role-btn py-2 rounded-xl text-xs font-bold border border-white/10 bg-white/5 text-slate-300" data-role="Admin">Admin</button>
+            <button onclick="setRole('User')" class="role-btn py-2 rounded-xl text-xs font-bold border border-white/10 bg-white/5 text-slate-300" data-role="User">User</button>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="grid grid-cols-3 gap-2 mb-3">
+          <button onclick="shareRoom(); closeModal('moreMenuModal')" class="py-2.5 rounded-xl glass-subtle text-[11px] font-bold text-cyan-200 active:scale-95 transition">🔗 Share</button>
+          <button onclick="minimizeThisRoom()" class="py-2.5 rounded-xl glass-subtle text-[11px] font-bold text-white active:scale-95 transition">🗕 Minimize</button>
+          <button onclick="exitThisRoom()" class="py-2.5 rounded-xl bg-rose-500/15 border border-rose-400/35 text-[11px] font-bold text-rose-300 active:scale-95 transition">🚪 Exit</button>
+        </div>
+
+        <button onclick="closeModal('moreMenuModal')" class="w-full py-2.5 rounded-full bg-white/10 text-xs font-bold text-white">Close</button>
+      </div>
+    </div>
+
+    <!-- ===================== MODAL: GIFT & COMBOS ===================== -->
+    <div id="giftModal" class="modal-backdrop !p-0 !bg-black/35 !backdrop-blur-none" onclick="closeOnBackdrop(event, 'giftModal')">
+      <div class="modal-sheet rounded-b-none rounded-t-[28px] border-x-0 border-b-0 bg-[#0b101a]/95 px-3.5 pt-3 pb-5 shadow-[0_-12px_40px_rgba(0,0,0,0.85)]">
+        <!-- Row 1: To: Recipients + All Button -->
+        <div class="flex items-center justify-between gap-2 pb-3 border-b border-white/10">
+          <div class="flex items-center gap-2 min-w-0 flex-1">
+            <span class="text-xs font-bold text-slate-300 shrink-0">To:</span>
+            <div id="giftRecipientsList" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5"></div>
+          </div>
+          <button id="giftAllBtn" onclick="selectGiftRecipient('All')"
+                  class="px-4 py-1.5 rounded-full bg-teal-400 text-[#07151a] text-xs font-extrabold shrink-0 shadow-[0_0_12px_rgba(45,212,191,0.45)] active:scale-95 transition">
+            All
+          </button>
+        </div>
+
+        <!-- Row 2: Tabs + Bag Icon -->
+        <div class="flex items-center justify-between gap-2 py-2.5">
+          <div class="flex items-center gap-3 text-[12.5px] overflow-x-auto no-scrollbar">
+            <button onclick="switchGiftTab('recently', this)" class="gift-tab text-slate-400 font-semibold shrink-0 transition">Recently</button>
+            <span class="text-white/20">|</span>
+            <button onclick="switchGiftTab('gift', this)" class="gift-tab text-white font-extrabold shrink-0 transition">Gift</button>
+            <span class="text-white/20">|</span>
+            <button onclick="switchGiftTab('activity', this)" class="gift-tab text-slate-400 font-semibold shrink-0 transition">Activity</button>
+            <span class="text-white/20">|</span>
+            <button onclick="switchGiftTab('ai', this)" class="gift-tab text-slate-400 font-semibold shrink-0 transition">AI Custom</button>
+          </div>
+          <button onclick="showToast('Gift Bag is empty')" class="w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center text-slate-300 shrink-0 active:scale-95 transition" aria-label="Gift Bag">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Row 3: 4-Column Scrollable Gift Grid -->
+        <div class="grid grid-cols-4 gap-2 max-h-[250px] overflow-y-auto no-scrollbar py-1">
+          <!-- Recharge -->
+          <button onclick="openWalletFromRoom()" class="flex flex-col items-center p-2 rounded-2xl border border-white/10 bg-white/5 text-center active:scale-95 transition">
+            <div class="relative w-12 h-12 rounded-xl bg-gradient-to-br from-amber-400/20 to-yellow-600/20 flex items-center justify-center text-2xl">
+              🪙
+              <span class="absolute -bottom-1 px-2 py-[1px] rounded-full bg-gradient-to-r from-amber-400 to-yellow-500 text-[#1a1103] text-[8px] font-black">Get</span>
+            </div>
+            <div class="text-[10px] font-bold text-white mt-2 leading-tight">Recharge</div>
+            <div class="text-[9px] text-amber-300">Wallet</div>
+          </button>
+
+          <!-- SKY Rocket -->
+          <button onclick="selectGift('SKY Rocket', 100000, '🚀', this)" class="gift-opt relative flex flex-col items-center p-2 rounded-2xl border border-white/10 bg-white/5 text-center active:scale-95 transition">
+            <span class="absolute top-1 right-1 px-1 py-[1px] rounded bg-purple-600 text-[7px] font-black text-white">EXPx3</span>
+            <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-600/30 to-purple-600/30 flex items-center justify-center text-2xl">🚀</div>
+            <div class="text-[10px] font-bold text-white mt-1 truncate w-full">SKY Rocket</div>
+            <div class="text-[9px] text-slate-300">100000</div>
+          </button>
+
+          <!-- Royal Throne -->
+          <button onclick="selectGift('Royal Throne', 30000, '👑', this)" class="gift-opt relative flex flex-col items-center p-2 rounded-2xl border border-white/10 bg-white/5 text-center active:scale-95 transition">
+            <span class="absolute top-1 right-1 text-[9px] text-sky-400">★</span>
+            <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-500/20 to-red-600/20 flex items-center justify-center text-2xl">👑</div>
+            <div class="text-[10px] font-bold text-white mt-1 truncate w-full">Royal Throne</div>
+            <div class="text-[9px] text-slate-300">30000</div>
+          </button>
+
+          <!-- Wolf King -->
+          <button onclick="selectGift('Wolf King', 25000, '🐺', this)" class="gift-opt relative flex flex-col items-center p-2 rounded-2xl border border-white/10 bg-white/5 text-center active:scale-95 transition">
+            <span class="absolute top-1 right-1 text-[9px] text-sky-400">★</span>
+            <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-500/20 to-indigo-600/20 flex items-center justify-center text-2xl">🐺</div>
+            <div class="text-[10px] font-bold text-white mt-1 truncate w-full">Wolf King</div>
+            <div class="text-[9px] text-slate-300">25000</div>
+          </button>
+
+          <!-- Mom's Grace -->
+          <button onclick="selectGift('Mom Grace', 5000, '🌸', this)" class="gift-opt relative flex flex-col items-center p-2 rounded-2xl border border-white/10 bg-white/5 text-center active:scale-95 transition">
+            <span class="absolute top-1 right-1 text-[9px] text-sky-400">★</span>
+            <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-300/20 to-pink-500/20 flex items-center justify-center text-2xl">🌸</div>
+            <div class="text-[10px] font-bold text-white mt-1 truncate w-full">Mom's Grace</div>
+            <div class="text-[9px] text-slate-300">5000</div>
+          </button>
+
+          <!-- Dancing Girl -->
+          <button onclick="selectGift('Dancing Girl', 1600, '💃', this)" class="gift-opt relative flex flex-col items-center p-2 rounded-2xl border border-white/10 bg-white/5 text-center active:scale-95 transition">
+            <span class="absolute top-1 right-1 text-[9px] text-sky-400">★</span>
+            <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-pink-500/20 to-purple-500/20 flex items-center justify-center text-2xl">💃</div>
+            <div class="text-[10px] font-bold text-white mt-1 truncate w-full">Dancing Girl</div>
+            <div class="text-[9px] text-slate-300">1600</div>
+          </button>
+
+          <!-- Cannon Salute -->
+          <button onclick="selectGift('Cannon Salute', 2000, '🎉', this)" class="gift-opt relative flex flex-col items-center p-2 rounded-2xl border border-white/10 bg-white/5 text-center active:scale-95 transition">
+            <span class="absolute top-1 right-1 text-[9px] text-sky-400">★</span>
+            <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-400/20 to-orange-600/20 flex items-center justify-center text-2xl">🎉</div>
+            <div class="text-[10px] font-bold text-white mt-1 truncate w-full">Cannon Salute</div>
+            <div class="text-[9px] text-slate-300">2000</div>
+          </button>
+
+          <!-- Heart Balloon -->
+          <button onclick="selectGift('Heart Balloon', 500, '🎈', this)" class="gift-opt relative flex flex-col items-center p-2 rounded-2xl border border-white/10 bg-white/5 text-center active:scale-95 transition">
+            <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-rose-500/20 to-pink-400/20 flex items-center justify-center text-2xl">🎈</div>
+            <div class="text-[10px] font-bold text-white mt-1 truncate w-full">Heart Balloon</div>
+            <div class="text-[9px] text-slate-300">500</div>
+          </button>
+
+          <!-- Rose (Selected by default) -->
+          <button onclick="selectGift('Rose', 100, '🌹', this)" class="gift-opt relative flex flex-col items-center p-2 rounded-2xl border-2 border-teal-400 bg-white/5 shadow-[0_0_16px_rgba(45,212,191,0.28)] text-center active:scale-95 transition">
+            <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-rose-500/20 to-red-600/20 flex items-center justify-center text-2xl">🌹</div>
+            <div class="text-[10px] font-bold text-white mt-1 truncate w-full">Rose</div>
+            <div class="text-[9px] text-slate-300">100</div>
+          </button>
+
+          <!-- Throne -->
+          <button onclick="selectGift('Throne', 10000, '🪑', this)" class="gift-opt relative flex flex-col items-center p-2 rounded-2xl border border-white/10 bg-white/5 text-center active:scale-95 transition">
+            <span class="absolute top-1 right-1 text-[9px] text-sky-400">★</span>
+            <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-red-500/25 to-amber-500/25 flex items-center justify-center text-2xl">🪑</div>
+            <div class="text-[10px] font-bold text-white mt-1 truncate w-full">Throne</div>
+            <div class="text-[9px] text-slate-300">10000</div>
+          </button>
+
+          <!-- White Castle -->
+          <button onclick="selectGift('White Castle', 15000, '🏰', this)" class="gift-opt relative flex flex-col items-center p-2 rounded-2xl border border-white/10 bg-white/5 text-center active:scale-95 transition">
+            <span class="absolute top-1 right-1 text-[9px] text-sky-400">★</span>
+            <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-slate-300/20 to-amber-400/20 flex items-center justify-center text-2xl">🏰</div>
+            <div class="text-[10px] font-bold text-white mt-1 truncate w-full">White Castle</div>
+            <div class="text-[9px] text-slate-300">15000</div>
+          </button>
+
+          <!-- Golden Castle -->
+          <button onclick="selectGift('Castle', 5000, '✨', this)" class="gift-opt relative flex flex-col items-center p-2 rounded-2xl border border-white/10 bg-white/5 text-center active:scale-95 transition">
+            <span class="absolute top-1 right-1 text-[9px] text-sky-400">★</span>
+            <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-yellow-400/25 to-purple-500/25 flex items-center justify-center text-2xl">✨</div>
+            <div class="text-[10px] font-bold text-white mt-1 truncate w-full">Castle</div>
+            <div class="text-[9px] text-slate-300">5000</div>
+          </button>
+        </div>
+
+        <!-- Row 4: Coins + Join VIP + Combo Selector + Send Button -->
+        <div class="flex items-center justify-between gap-2 pt-3 mt-2 border-t border-white/10">
+          <button onclick="openWalletFromRoom()" class="px-3 py-1.5 rounded-full bg-white/10 border border-white/15 flex items-center gap-1.5 text-xs font-extrabold text-white shrink-0 active:scale-95 transition">
+            <span class="text-amber-400">🪙</span>
+            <span id="demoCoinsVal">0</span>
+            <span class="text-slate-400 text-[10px]">&gt;</span>
+          </button>
+
+          <button onclick="showToast('VIP Club coming soon!')" class="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-amber-400 via-yellow-500 to-orange-400 text-[#1b1102] text-xs font-black flex items-center gap-1 shadow-[0_0_14px_rgba(245,158,11,0.45)] shrink-0 active:scale-95 transition">
+            <span>👑</span> Join
+          </button>
+
+          <div class="flex items-center rounded-full border border-teal-400 overflow-hidden bg-black/40 shrink-0">
+            <select id="giftComboSelect" onchange="setCombo(Number(this.value))" aria-label="Combo count"
+                    class="bg-transparent text-white text-xs font-extrabold pl-3 pr-1.5 py-1.5 focus:outline-none cursor-pointer">
+              <option value="1" class="bg-[#0b101a]">1</option>
+              <option value="5" class="bg-[#0b101a]">5</option>
+              <option value="7" class="bg-[#0b101a]">7</option>
+              <option value="77" class="bg-[#0b101a]">77</option>
+              <option value="777" class="bg-[#0b101a]">777</option>
+            </select>
+            <button onclick="sendGiftAction()" class="px-4 py-1.5 bg-teal-400 text-[#06181c] text-xs font-black active:scale-95 transition">
+              Send
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== MODAL: LEADERBOARD (TOP 50+) ===================== -->
+    <div id="leaderboardModal" class="modal-backdrop" onclick="closeOnBackdrop(event, 'leaderboardModal')">
+      <div class="modal-sheet max-h-[72dvh] flex flex-col">
+        <div class="w-10 h-1 bg-white/20 rounded-full mx-auto mb-3 shrink-0"></div>
+        <div class="flex items-center justify-between mb-3 shrink-0">
+          <h3 class="text-sm font-extrabold text-white flex items-center gap-1.5"><span>🏆</span> Room Top 50+</h3>
+          <button onclick="closeModal('leaderboardModal')" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
+        </div>
+        <div id="leaderboardList" class="space-y-2 overflow-y-auto no-scrollbar pb-2"></div>
+      </div>
+    </div>
+
+    <!-- ===================== MODAL: ROCKET REWARD ===================== -->
+    <div id="rocketModal" class="modal-backdrop" onclick="closeOnBackdrop(event, 'rocketModal')">
+      <div class="modal-sheet text-center">
+        <div class="w-10 h-1 bg-white/20 rounded-full mx-auto mb-3"></div>
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-sm font-extrabold text-white">🚀 Rocket Reward</h3>
+          <button onclick="closeModal('rocketModal')" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
+        </div>
+        <p class="text-[11px] text-slate-300 mb-4">Fuel the rocket with gifts or boost directly. At 100% launch, win <span class="text-amber-300 font-bold">+500 coins</span>!</p>
+        <div class="mx-auto w-24 h-24 rounded-3xl bg-gradient-to-br from-[#1d4ed8]/40 via-[#4f46e5]/40 to-[#00bbf9]/35 border border-cyan-400/40 flex items-center justify-center shadow-[0_0_28px_rgba(0,187,249,0.35)] mb-4">
+          <span class="text-5xl rocket-3d">🚀</span>
+        </div>
+        <div class="flex items-center justify-between text-xs font-bold mb-1.5 px-1">
+          <span class="text-cyan-300">LV.1 Fuel</span>
+          <span class="text-white tabular-nums"><span id="rocketModalPct">0</span>%</span>
+        </div>
+        <div class="w-full h-3 rounded-full bg-white/10 overflow-hidden mb-4 border border-white/10">
+          <div id="rocketBarFill" class="h-full w-0 bg-gradient-to-r from-[#7b2cbf] via-[#3a86ff] to-[#00bbf9] transition-all duration-300"></div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 mb-4 text-[10px]">
+          <div class="p-2 rounded-xl glass-subtle"><div class="text-lg">🪙</div><div class="font-bold text-amber-300 mt-0.5">500 Coins</div></div>
+          <div class="p-2 rounded-xl glass-subtle"><div class="text-lg">✨</div><div class="font-bold text-cyan-200 mt-0.5">Room EXP</div></div>
+          <div class="p-2 rounded-xl glass-subtle"><div class="text-lg">🖼️</div><div class="font-bold text-purple-200 mt-0.5">Frame</div></div>
+        </div>
+        <button onclick="boostRocket()" class="w-full py-3 rounded-full bg-gradient-to-r from-[#7b2cbf] via-[#3a86ff] to-[#00bbf9] text-xs font-extrabold text-white shadow-[0_0_18px_rgba(0,187,249,0.35)] active:scale-95 transition">
+          🔥 Boost Rocket (100 Coins)
+        </button>
+      </div>
+    </div>
+
+    <!-- ===================== MODAL: GREEDY FRUIT MINI-GAME ===================== -->
+    <div id="fruitModal" class="modal-backdrop" onclick="closeOnBackdrop(event, 'fruitModal')">
+      <div class="modal-sheet">
+        <div class="w-10 h-1 bg-white/20 rounded-full mx-auto mb-3"></div>
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-sm font-extrabold text-white">🍒 Greedy Fruit</h3>
+            <p class="text-[10.5px] text-slate-400">Pick a fruit &amp; multiply your coins</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="fruitWalletCoins" class="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-[11px] font-bold text-amber-300 tabular-nums">🪙 0</span>
+            <button onclick="closeModal('fruitModal')" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-4 gap-2 mb-3">
+          <button onclick="spinFruit('Apple', 2)" class="p-2.5 rounded-2xl glass-subtle hover:border-cyan-400/60 active:scale-95 transition text-center"><div class="text-2xl">🍎</div><div class="text-[10px] font-bold text-white mt-1">x2</div></button>
+          <button onclick="spinFruit('Lemon', 3)" class="p-2.5 rounded-2xl glass-subtle hover:border-cyan-400/60 active:scale-95 transition text-center"><div class="text-2xl">🍋</div><div class="text-[10px] font-bold text-white mt-1">x3</div></button>
+          <button onclick="spinFruit('Cherry', 5)" class="p-2.5 rounded-2xl glass-subtle hover:border-cyan-400/60 active:scale-95 transition text-center"><div class="text-2xl">🍒</div><div class="text-[10px] font-bold text-white mt-1">x5</div></button>
+          <button onclick="spinFruit('Grapes', 8)" class="p-2.5 rounded-2xl glass-subtle hover:border-cyan-400/60 active:scale-95 transition text-center"><div class="text-2xl">🍇</div><div class="text-[10px] font-bold text-white mt-1">x8</div></button>
+          <button onclick="spinFruit('Orange', 10)" class="p-2.5 rounded-2xl glass-subtle hover:border-cyan-400/60 active:scale-95 transition text-center"><div class="text-2xl">🍊</div><div class="text-[10px] font-bold text-white mt-1">x10</div></button>
+          <button onclick="spinFruit('Melon', 15)" class="p-2.5 rounded-2xl glass-subtle hover:border-cyan-400/60 active:scale-95 transition text-center"><div class="text-2xl">🍉</div><div class="text-[10px] font-bold text-white mt-1">x15</div></button>
+          <button onclick="spinFruit('Mango', 25)" class="p-2.5 rounded-2xl glass-subtle hover:border-cyan-400/60 active:scale-95 transition text-center"><div class="text-2xl">🥭</div><div class="text-[10px] font-bold text-white mt-1">x25</div></button>
+          <button onclick="spinFruit('Crown', 45)" class="p-2.5 rounded-2xl bg-gradient-to-br from-amber-500/20 to-purple-600/25 border border-amber-400/40 active:scale-95 transition text-center"><div class="text-2xl">👑</div><div class="text-[10px] font-bold text-amber-300 mt-1">x45</div></button>
+        </div>
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex gap-1.5">
+            <button onclick="setFruitBet(10, this)" class="fruit-bet-btn px-3 py-1 rounded-full text-[11px] font-extrabold bg-cyan-400 text-[#06181c]">10</button>
+            <button onclick="setFruitBet(100, this)" class="fruit-bet-btn px-3 py-1 rounded-full text-[11px] font-bold bg-white/10 text-slate-200">100</button>
+            <button onclick="setFruitBet(500, this)" class="fruit-bet-btn px-3 py-1 rounded-full text-[11px] font-bold bg-white/10 text-slate-200">500</button>
+          </div>
+          <div id="fruitResult" class="text-[11px] text-slate-300 text-right truncate">Tap any fruit to spin!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== MODAL: ROOM BACKGROUND THEME PICKER ===================== -->
+    <div id="bgThemeModal" class="modal-backdrop" onclick="closeOnBackdrop(event, 'bgThemeModal')">
+      <div class="modal-sheet">
+        <div class="w-10 h-1 bg-white/20 rounded-full mx-auto mb-3"></div>
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-extrabold text-white">Room Background Theme</h3>
+          <button onclick="closeModal('bgThemeModal')" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 mb-2">
+          <button onclick="applyRoomBgTheme('obsidian')" data-theme="obsidian" class="bg-theme-card relative p-2.5 rounded-2xl border-2 border-cyan-400 bg-white/5 text-left active:scale-95 transition">
+            <div class="h-14 rounded-xl mb-2" style="background: linear-gradient(135deg,#1d1145,#090812,#061228);"></div>
+            <div class="text-xs font-bold text-white">Obsidian</div>
+            <span class="theme-active-badge absolute top-2 right-2 px-1.5 py-0.5 rounded-full bg-cyan-400 text-[#06181c] text-[9px] font-black">Active</span>
+          </button>
+          <button onclick="applyRoomBgTheme('royalGold')" data-theme="royalGold" class="bg-theme-card relative p-2.5 rounded-2xl border border-white/10 bg-white/5 text-left active:scale-95 transition">
+            <div class="h-14 rounded-xl mb-2" style="background: linear-gradient(135deg,#78350f,#1b1206,#d97706);"></div>
+            <div class="text-xs font-bold text-white">Royal Gold</div>
+            <span class="theme-active-badge hidden absolute top-2 right-2 px-1.5 py-0.5 rounded-full bg-cyan-400 text-[#06181c] text-[9px] font-black">Active</span>
+          </button>
+          <button onclick="applyRoomBgTheme('neonCyber')" data-theme="neonCyber" class="bg-theme-card relative p-2.5 rounded-2xl border border-white/10 bg-white/5 text-left active:scale-95 transition">
+            <div class="h-14 rounded-xl mb-2" style="background: linear-gradient(135deg,#0891b2,#050a16,#1d4ed8);"></div>
+            <div class="text-xs font-bold text-white">Neon Cyber</div>
+            <span class="theme-active-badge hidden absolute top-2 right-2 px-1.5 py-0.5 rounded-full bg-cyan-400 text-[#06181c] text-[9px] font-black">Active</span>
+          </button>
+          <button onclick="applyRoomBgTheme('crimson')" data-theme="crimson" class="bg-theme-card relative p-2.5 rounded-2xl border border-white/10 bg-white/5 text-left active:scale-95 transition">
+            <div class="h-14 rounded-xl mb-2" style="background: linear-gradient(135deg,#be123c,#210711,#881337);"></div>
+            <div class="text-xs font-bold text-white">Crimson</div>
+            <span class="theme-active-badge hidden absolute top-2 right-2 px-1.5 py-0.5 rounded-full bg-cyan-400 text-[#06181c] text-[9px] font-black">Active</span>
+          </button>
+          <button onclick="applyRoomBgTheme('aurora')" data-theme="aurora" class="bg-theme-card relative p-2.5 rounded-2xl border border-white/10 bg-white/5 text-left active:scale-95 transition">
+            <div class="h-14 rounded-xl mb-2" style="background: linear-gradient(135deg,#059669,#060b14,#7c3aed);"></div>
+            <div class="text-xs font-bold text-white">Aurora</div>
+            <span class="theme-active-badge hidden absolute top-2 right-2 px-1.5 py-0.5 rounded-full bg-cyan-400 text-[#06181c] text-[9px] font-black">Active</span>
+          </button>
+          <button onclick="applyRoomBgTheme('sunset')" data-theme="sunset" class="bg-theme-card relative p-2.5 rounded-2xl border border-white/10 bg-white/5 text-left active:scale-95 transition">
+            <div class="h-14 rounded-xl mb-2" style="background: linear-gradient(135deg,#ea580c,#220c14,#db2777);"></div>
+            <div class="text-xs font-bold text-white">Sunset</div>
+            <span class="theme-active-badge hidden absolute top-2 right-2 px-1.5 py-0.5 rounded-full bg-cyan-400 text-[#06181c] text-[9px] font-black">Active</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== MODAL: ROOM TOOLS (4-BOX GRID) ===================== -->
+    <div id="toolsModal" class="modal-backdrop !p-0 !bg-black/25 !backdrop-blur-none" onclick="closeOnBackdrop(event, 'toolsModal')">
+      <div class="modal-sheet rounded-b-none rounded-t-[28px] border-x-0 border-b-0 pb-7">
+        <div class="w-10 h-1 bg-white/20 rounded-full mx-auto mb-3"></div>
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-sm font-extrabold text-white tracking-wide">Room Tools</h3>
+          <button onclick="closeModal('toolsModal')" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
+        </div>
+
+        <div class="grid grid-cols-4 gap-y-5 gap-x-2 text-center">
+          <!-- 1. PK -->
+          <button onclick="toggleToolPK()" class="flex flex-col items-center gap-1.5 active:scale-95 transition">
+            <div id="toolPKIcon" class="w-[52px] h-[52px] rounded-2xl bg-[#19162e] border border-cyan-400/40 flex items-center justify-center shadow-[0_0_14px_rgba(0,187,249,0.28)]">
+              <span class="text-base font-black italic tracking-tighter text-cyan-300 drop-shadow-[2px_0_0_rgba(244,63,94,0.9)]">PK</span>
+            </div>
+            <span class="text-[11px] font-semibold text-slate-200">PK</span>
+          </button>
+
+          <!-- 2. Clear -->
+          <button onclick="toolClearChat()" class="flex flex-col items-center gap-1.5 active:scale-95 transition">
+            <div class="w-[52px] h-[52px] rounded-full bg-white/10 border border-white/15 flex items-center justify-center text-white">
+              <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </div>
+            <span class="text-[11px] font-semibold text-slate-200">Clear</span>
+          </button>
+
+          <!-- 3. Effects -->
+          <button onclick="toggleToolEffects()" class="flex flex-col items-center gap-1.5 active:scale-95 transition">
+            <div id="toolEffectsIcon" class="w-[52px] h-[52px] rounded-full bg-white/10 border border-white/15 flex items-center justify-center text-cyan-300 transition">
+              <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            </div>
+            <span id="toolEffectsLabel" class="text-[11px] font-semibold text-slate-200">Effects</span>
+          </button>
+
+          <!-- 4. Sound -->
+          <button onclick="toggleToolSound()" class="flex flex-col items-center gap-1.5 active:scale-95 transition">
+            <div id="toolSoundIcon" class="w-[52px] h-[52px] rounded-full bg-white/10 border border-white/15 flex items-center justify-center text-emerald-300 transition">
+              <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+            </div>
+            <span id="toolSoundLabel" class="text-[11px] font-semibold text-slate-200">Sound</span>
+          </button>
+
+          <!-- 5. Mode -->
+          <button onclick="cycleToolMode()" class="flex flex-col items-center gap-1.5 active:scale-95 transition">
+            <div class="w-[52px] h-[52px] rounded-full bg-white/10 border border-white/15 flex items-center justify-center text-amber-300">
+              <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+            </div>
+            <span id="toolModeLabel" class="text-[11px] font-semibold text-slate-200">Mode</span>
+          </button>
+
+          <!-- 6. Background -->
+          <button onclick="openBgThemePicker()" class="flex flex-col items-center gap-1.5 active:scale-95 transition">
+            <div class="w-[52px] h-[52px] rounded-full bg-white/10 border border-white/15 flex items-center justify-center text-purple-300">
+              <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            </div>
+            <span class="text-[11px] font-semibold text-slate-200">Background</span>
+          </button>
+
+          <!-- 7. Music -->
+          <button onclick="toggleToolMusic()" class="flex flex-col items-center gap-1.5 active:scale-95 transition">
+            <div id="toolMusicIcon" class="w-[52px] h-[52px] rounded-full bg-white/10 border border-white/15 flex items-center justify-center text-pink-300 transition">
+              <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/></svg>
+            </div>
+            <span id="toolMusicLabel" class="text-[11px] font-semibold text-slate-200">Music</span>
+          </button>
+
+          <!-- 8. Welcome -->
+          <button onclick="toolSendWelcome()" class="flex flex-col items-center gap-1.5 active:scale-95 transition">
+            <div class="w-[52px] h-[52px] rounded-full bg-white/10 border border-white/15 flex items-center justify-center text-2xl">
+              👋
+            </div>
+            <span class="text-[11px] font-semibold text-slate-200">Welcome</span>
+          </button>
+
+          <!-- 9. Lock Room -->
+          <button onclick="toggleToolLockRoom()" class="flex flex-col items-center gap-1.5 active:scale-95 transition">
+            <div id="toolLockIcon" class="w-[52px] h-[52px] rounded-full bg-white/10 border border-white/15 flex items-center justify-center text-slate-200 transition">
+              <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            </div>
+            <span id="toolLockLabel" class="text-[11px] font-semibold text-slate-200">Lock Room</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== FULL-SCREEN OVERLAY: ROOM SETTINGS / EDIT ===================== -->
+    <div id="roomSettingsPage" class="hidden absolute inset-0 z-[72] bg-[#0b0918] text-white flex flex-col">
+      <div class="flex items-center justify-between px-4 pt-6 pb-3 border-b border-white/10 shrink-0">
+        <button onclick="closeRoomSettings()" class="w-9 h-9 rounded-full hover:bg-white/10 flex items-center justify-center text-white active:scale-95 transition" aria-label="Back">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <h2 class="text-sm font-extrabold tracking-wide">Room Settings</h2>
+        <div class="w-9"></div>
+      </div>
+
+      <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-3">
+        <!-- Room DP -->
+        <input id="roomDpFileInput" type="file" accept="image/*" class="hidden" onchange="handleRoomDpUpload(event)" />
+        <button onclick="document.getElementById('roomDpFileInput').click()" class="w-full p-3.5 rounded-2xl glass-subtle flex items-center justify-between active:scale-[0.99] transition">
+          <span class="text-xs font-bold text-slate-200">Room Profile DP</span>
+          <div class="flex items-center gap-2.5">
+            <div id="settingProfileAvatar" class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#0f2942] via-[#1b1544] to-[#0b132b] border border-cyan-400/40 flex items-center justify-center font-black text-cyan-200 overflow-hidden">R</div>
+            <span class="text-slate-400 text-xs">&gt;</span>
+          </div>
+        </button>
+
+        <!-- Room Name -->
+        <button onclick="openEditTextModal('roomName')" class="w-full p-3.5 rounded-2xl glass-subtle flex items-center justify-between gap-3 active:scale-[0.99] transition">
+          <span class="text-xs font-bold text-slate-200 shrink-0">Room Name</span>
+          <span class="text-xs text-cyan-200 truncate"><span id="settingRoomNameVal">ROOM</span> <span class="text-slate-400 ml-1">&gt;</span></span>
+        </button>
+
+        <!-- Announcement -->
+        <button onclick="openEditTextModal('announcement')" class="w-full p-3.5 rounded-2xl glass-subtle text-left active:scale-[0.99] transition">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-bold text-slate-200">Announcement</span>
+            <span class="text-slate-400 text-xs">&gt;</span>
+          </div>
+          <p id="settingAnnouncementVal" class="text-[11px] text-slate-400 line-clamp-2">Welcome to my room! Join the mic, meet new friends, share your thoughts, and have fun!</p>
+        </button>
+
+        <!-- Mic Permission -->
+        <button onclick="openMicPermModal()" class="w-full p-3.5 rounded-2xl glass-subtle flex items-center justify-between active:scale-[0.99] transition">
+          <span class="text-xs font-bold text-slate-200">Who can take mic</span>
+          <span class="text-xs text-purple-200"><span id="settingMicPermVal">Everyone</span> <span class="text-slate-400 ml-1">&gt;</span></span>
+        </button>
+
+        <!-- Number of Mics -->
+        <button onclick="cycleSetting('numMic', ['10 Mics', '8 Mics', '6 Mics'], 'settingNumMicVal')" class="w-full p-3.5 rounded-2xl glass-subtle flex items-center justify-between active:scale-[0.99] transition">
+          <span class="text-xs font-bold text-slate-200">Number of Mics</span>
+          <span class="text-xs text-cyan-200"><span id="settingNumMicVal">10 Mics</span> <span class="text-slate-400 ml-1">&gt;</span></span>
+        </button>
+
+        <!-- Room Chat Permission -->
+        <button onclick="cycleSetting('roomChatPerm', ['Everyone', 'Seated', 'Admins'], 'settingChatPermVal')" class="w-full p-3.5 rounded-2xl glass-subtle flex items-center justify-between active:scale-[0.99] transition">
+          <span class="text-xs font-bold text-slate-200">Room Chat Permission</span>
+          <span class="text-xs text-cyan-200"><span id="settingChatPermVal">Everyone</span> <span class="text-slate-400 ml-1">&gt;</span></span>
+        </button>
+
+        <!-- Super Winner -->
+        <button onclick="cycleSetting('superWinner', ['On', 'Off'], 'settingSuperWinnerVal')" class="w-full p-3.5 rounded-2xl glass-subtle flex items-center justify-between active:scale-[0.99] transition">
+          <span class="text-xs font-bold text-slate-200">Super Winner Banner</span>
+          <span class="text-xs text-amber-300"><span id="settingSuperWinnerVal">On</span> <span class="text-slate-400 ml-1">&gt;</span></span>
+        </button>
+
+        <!-- Room Password -->
+        <button onclick="toggleRoomPasswordSetting()" class="w-full p-3.5 rounded-2xl glass-subtle flex items-center justify-between active:scale-[0.99] transition">
+          <span class="text-xs font-bold text-slate-200">Room Password</span>
+          <span id="settingPasswordVal" class="text-xs text-slate-300">Off</span>
+        </button>
+
+        <!-- Super Mic Toggle -->
+        <div class="w-full p-3.5 rounded-2xl glass-subtle flex items-center justify-between">
+          <div>
+            <div class="text-xs font-bold text-slate-200">Super Mic</div>
+            <div class="text-[10px] text-slate-400">Boost mic clarity for host &amp; admins</div>
+          </div>
+          <button id="superMicToggle" onclick="toggleSuperMic()" aria-label="Toggle Super Mic" class="w-11 h-6 rounded-full bg-white/15 p-0.5 transition-all flex items-center">
+            <span id="superMicKnob" class="w-5 h-5 rounded-full bg-white shadow transition-transform"></span>
+          </button>
+        </div>
+
+        <!-- Room Background Theme -->
+        <button onclick="openModal('bgThemeModal')" class="w-full p-3.5 rounded-2xl glass-subtle flex items-center justify-between active:scale-[0.99] transition">
+          <span class="text-xs font-bold text-slate-200">Room Theme</span>
+          <span class="text-xs text-purple-200">Change <span class="text-slate-400 ml-1">&gt;</span></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ===================== MODAL: MIC PERMISSION ===================== -->
+    <div id="micPermModal" class="modal-backdrop z-[82]" onclick="closeOnBackdrop(event, 'micPermModal')">
+      <div class="modal-sheet">
+        <div class="w-10 h-1 bg-white/20 rounded-full mx-auto mb-3"></div>
+        <h3 class="text-sm font-extrabold text-white mb-3">Who can take mic?</h3>
+        <div class="space-y-2 mb-3">
+          <button onclick="selectMicPerm('Everyone')" data-perm="Everyone" class="mic-perm-opt w-full p-3 rounded-2xl glass-subtle flex items-center justify-between text-xs font-bold text-cyan-200">
+            <span>Everyone</span><span class="mic-perm-check text-cyan-300">✓</span>
+          </button>
+          <button onclick="selectMicPerm('Followers')" data-perm="Followers" class="mic-perm-opt w-full p-3 rounded-2xl glass-subtle flex items-center justify-between text-xs font-bold text-white">
+            <span>Followers</span><span class="mic-perm-check hidden text-cyan-300">✓</span>
+          </button>
+          <button onclick="selectMicPerm('Members')" data-perm="Members" class="mic-perm-opt w-full p-3 rounded-2xl glass-subtle flex items-center justify-between text-xs font-bold text-white">
+            <span>Members</span><span class="mic-perm-check hidden text-cyan-300">✓</span>
+          </button>
+          <button onclick="selectMicPerm('Admins Only')" data-perm="Admins Only" class="mic-perm-opt w-full p-3 rounded-2xl glass-subtle flex items-center justify-between text-xs font-bold text-white">
+            <span>Admins Only</span><span class="mic-perm-check hidden text-cyan-300">✓</span>
+          </button>
+        </div>
+        <button onclick="closeModal('micPermModal')" class="w-full py-2.5 rounded-full bg-white/10 text-xs font-bold text-white">Cancel</button>
+      </div>
+    </div>
+
+    <!-- ===================== MODAL: EDIT ROOM NAME / ANNOUNCEMENT ===================== -->
+    <div id="editTextModal" class="modal-backdrop z-[84]" onclick="closeOnBackdrop(event, 'editTextModal')">
+      <div class="modal-sheet">
+        <div class="w-10 h-1 bg-white/20 rounded-full mx-auto mb-3"></div>
+        <h3 id="editTextModalTitle" class="text-sm font-extrabold text-white mb-3">Edit Room Name</h3>
+        <input id="editTextInput" type="text"
+               class="w-full h-11 px-4 rounded-xl glass-subtle text-sm text-white placeholder-slate-400 mb-4 focus:outline-none focus:border-cyan-400"
+               placeholder="Enter value..." />
+        <div class="flex gap-2">
+          <button onclick="closeModal('editTextModal')" class="flex-1 py-2.5 rounded-full bg-white/10 text-xs font-bold text-white">Cancel</button>
+          <button onclick="saveEditTextModal()" class="flex-1 py-2.5 rounded-full bg-gradient-to-r from-[#7b2cbf] to-[#3a86ff] text-xs font-extrabold text-white active:scale-95 transition">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== MODAL: INBOX / MESSAGES ===================== -->
+    <div id="inboxModal" class="modal-backdrop !p-0 !bg-black/30 !backdrop-blur-none z-[75]" onclick="closeOnBackdrop(event, 'inboxModal')">
+      <div class="modal-sheet rounded-b-none rounded-t-[28px] border-x-0 border-b-0 pb-6 max-h-[75dvh] flex flex-col">
+        <div class="w-10 h-1 bg-white/20 rounded-full mx-auto mb-3 shrink-0"></div>
+        <div class="flex items-center justify-between mb-3 shrink-0">
+          <div class="flex items-center gap-2">
+            <h3 id="inboxModalTitle" class="text-sm font-extrabold text-white tracking-wide">Messages</h3>
+            <span id="inboxUnreadCount" class="px-2 py-0.5 rounded-full bg-rose-500/25 border border-rose-400/40 text-[10px] font-bold text-rose-200">2 Unread</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <button id="inboxBackBtn" onclick="backToInboxList()" class="hidden text-[11px] font-bold text-cyan-300 hover:underline active:scale-95 transition">← Back</button>
+            <button id="inboxMarkAllBtn" onclick="markAllInboxRead()" class="text-[11px] font-bold text-cyan-300 hover:underline active:scale-95 transition">Mark all read</button>
+            <button onclick="closeModal('inboxModal')" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
+          </div>
+        </div>
+
+        <div id="inboxMessagesList" class="space-y-2 overflow-y-auto no-scrollbar flex-1 pb-2"></div>
+        <div id="inboxThreadView" class="hidden flex-1 overflow-y-auto no-scrollbar space-y-2 pb-2"></div>
+
+        <form id="inboxQuickForm" onsubmit="sendInboxQuickMsg(event)" class="hidden items-center gap-2 pt-3 mt-2 border-t border-white/10 shrink-0">
+          <input id="inboxQuickInput" type="text" placeholder="Write a message..."
+                 class="flex-1 h-10 px-3.5 rounded-full bg-white/10 border border-white/15 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-cyan-400" />
+          <button id="inboxQuickSendBtn" type="submit" class="px-4 h-10 rounded-full bg-gradient-to-r from-[#7b2cbf] to-[#00bbf9] text-xs font-extrabold text-white active:scale-95 transition">Send</button>
+        </form>
+
+        <div id="inboxOfficialNotice" class="hidden pt-3 mt-2 border-t border-white/10 text-center text-[11px] font-semibold text-amber-300/90 shrink-0">
+          🔒 Official channel — replies are disabled
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== FULL-SCREEN PAGE: LOCAL MUSIC PLAYER ===================== -->
+    <div id="musicPlayerPage" class="hidden absolute inset-0 z-[85] bg-white text-slate-900 flex flex-col">
+      <audio id="localAudioPlayer" class="hidden"></audio>
+      <input id="localMusicFileInput" type="file" accept="audio/*" multiple class="hidden" onchange="handleLocalMusicAdd(event)" />
+
+      <div class="flex items-center justify-between px-4 pt-6 pb-2 border-b border-slate-100 shrink-0">
+        <button onclick="closeMusicPlayerPage()" aria-label="Back"
+                class="w-9 h-9 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-800 active:scale-95 transition">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+          </svg>
+        </button>
+
+        <div class="flex items-center gap-8">
+          <button id="musicTabLocal" onclick="switchMusicTab('local')" class="relative pb-2 text-[17px] font-extrabold text-slate-900 transition">
+            Local
+            <span id="musicTabLocalBar" class="absolute left-1/2 -translate-x-1/2 bottom-0 w-4 h-1 rounded-full bg-yellow-400"></span>
+          </button>
+          <button id="musicTabPlaylist" onclick="switchMusicTab('playlist')" class="relative pb-2 text-[17px] font-semibold text-slate-400 transition">
+            Play List
+            <span id="musicTabPlaylistBar" class="hidden absolute left-1/2 -translate-x-1/2 bottom-0 w-4 h-1 rounded-full bg-yellow-400"></span>
+          </button>
+        </div>
+
+        <button onclick="document.getElementById('localMusicFileInput').click()"
+                class="px-3 py-1.5 rounded-full bg-yellow-400 text-slate-900 text-[11px] font-extrabold shadow-sm active:scale-95 transition">
+          + Add
+        </button>
+      </div>
+
+      <div class="px-4 pt-3 pb-2 shrink-0">
+        <div class="relative flex items-center">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <circle cx="11" cy="11" r="7"/>
+            <path stroke-linecap="round" d="M20 20l-3.5-3.5"/>
+          </svg>
+          <input id="musicSearchInput" type="text" oninput="renderMusicList()" placeholder="Search music"
+                 class="w-full h-10 pl-10 pr-4 rounded-full bg-slate-100 text-[13px] text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-yellow-400/60" />
+        </div>
+        <div class="flex items-center justify-between mt-2.5 px-0.5">
+          <span id="musicSongsCount" class="text-[12px] font-medium text-slate-400">0 songs</span>
+          <button onclick="document.getElementById('localMusicFileInput').click()" class="text-[11px] font-bold text-amber-500 hover:underline">
+            Add from phone
+          </button>
+        </div>
+      </div>
+
+      <div id="musicSongsList" class="flex-1 overflow-y-auto divide-y divide-slate-100 pb-4"></div>
+
+      <div id="musicVolumePanel" class="hidden bg-[#181818] px-4 py-3.5 border-b border-white/10 shrink-0">
+        <div class="flex items-center gap-3">
+          <span class="text-xs font-semibold text-white shrink-0">Music</span>
+          <input id="musicVolumeSlider" type="range" min="0" max="100" value="54" oninput="setMusicVolume(this.value)"
+                 class="flex-1 accent-white h-1.5 bg-white/30 rounded-full cursor-pointer" />
+          <span id="musicVolumeVal" class="text-xs font-bold text-slate-300 w-7 text-right tabular-nums">54</span>
+        </div>
+      </div>
+
+      <div class="bg-[#111111] px-4 py-3.5 flex items-center gap-3 shrink-0">
+        <button id="musicMainPlayBtn" onclick="toggleMusicPlayPause()" aria-label="Play or Pause"
+                class="w-11 h-11 rounded-full bg-yellow-400 flex items-center justify-center text-white shadow-lg shrink-0 active:scale-95 transition">
+          <svg id="musicMainPlayIcon" class="w-5 h-5 translate-x-[1px]" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+        </button>
+
+        <div class="flex-1 min-w-0">
+          <div id="musicNowPlayingTitle" class="text-[13px] font-semibold text-white truncate">Select a song to play</div>
+          <div class="mt-1.5 flex items-center gap-2">
+            <input id="musicSeekBar" type="range" min="0" max="100" value="0" oninput="seekMusicTrack(this.value)"
+                   class="w-full accent-white h-1 bg-white/30 rounded-full cursor-pointer" />
+          </div>
+          <div class="flex items-center justify-between text-[10px] text-slate-400 mt-1 tabular-nums">
+            <span id="musicCurrentTime">00:00</span>
+            <span id="musicTotalTime">00:00</span>
+          </div>
+        </div>
+
+        <button onclick="toggleMusicVolumePanel()" aria-label="Music Volume"
+                class="w-9 h-9 rounded-full hover:bg-white/10 flex items-center justify-center text-slate-300 shrink-0 active:scale-95 transition">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" d="M4 6h10m4 0h2M4 12h4m4 0h8M4 18h12m4 0h0"/>
+            <circle cx="16" cy="6" r="1.5" fill="currentColor"/>
+            <circle cx="10" cy="12" r="1.5" fill="currentColor"/>
+            <circle cx="18" cy="18" r="1.5" fill="currentColor"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================
+    // SKY CHAT Voice Room v2 State & Parent Bridge
+    // =========================================================
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeJsStr(str) {
+      return String(str == null ? '' : str)
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/\r?\n/g, ' ');
+    }
+
+    function isSafeImgSrc(src) {
+      const s = String(src || '').trim();
+      return /^https?:\/\//i.test(s) || /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(s);
+    }
+
+    function hasParentBridge() {
+      try {
+        return window.parent && window.parent !== window && typeof window.parent.skyGetRoomData === 'function';
+      } catch (e) {
+        return false;
+      }
+    }
+
+    let roomId = '00000000';
+    let roomName = 'ROOM';
+    let roomOwnerUid = '';
+    let currentUserUid = 'guest';
+    let CURRENT_USER = 'Guest User';
+    let currentUserPhoto = '';
+    const ONLINE_USERS = ['Guest 101', 'Guest 204', 'Arjun'];
+
+    let currentRole = 'Owner'; // 'Owner' | 'Admin' | 'User'
+    let myMicOn = true;
+    let demoCoins = 100000;
+    let fruitBet = 10;
+    let totalGameWon = 0;
+    let rocketPct = 0;
+    let selectedGift = { name: 'Rose', price: 100, icon: '🌹' };
+    let selectedCombo = 1;
+    let activeSeatIdx = null;
+    let pkRed = 0;
+    let pkBlue = 0;
+    let syncingFromParent = false;
+
+    // 10 Empty Reset Seats
+    const seats = Array.from({ length: 10 }, (_, i) => ({
+      index: i,
+      number: i + 1,
+      occupant: null,
+      uid: null,
+      photo: '',
+      locked: false,
+      muted: false
+    }));
+
+    // Initial Room Messages
+    const chatMessages = [
+      { type: 'system', text: 'Welcome to SKY CHAT voice room. Please chat respectfully, avoid violations, and have fun!' },
+      { type: 'system', text: 'Welcome to my room! Join the mic, meet new friends, share your thoughts, and have fun!' },
+      { type: 'join', user: CURRENT_USER, text: 'entered the room' },
+      { type: 'share', text: 'Share this room to invite more people' }
+    ];
+
+    const ARMCHAIR_SVG = `
+      <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M5 10.5V7a3 3 0 013-3h8a3 3 0 013 3v3.5a2.5 2.5 0 012 2.45V17a1 1 0 01-1 1h-1v1.5a.75.75 0 01-1.5 0V18h-11v1.5a.75.75 0 01-1.5 0V18H4a1 1 0 01-1-1v-4.05A2.5 2.5 0 015 10.5zm2-3.5v3.2a2.5 2.5 0 011.5 2.3V14h7v-1.5a2.5 2.5 0 011.5-2.3V7a1 1 0 00-1-1H8a1 1 0 00-1 1z"/>
+      </svg>
+    `;
+
+    const PADLOCK_SVG = `
+      <svg class="w-5 h-5 text-cyan-300 drop-shadow-[0_0_8px_rgba(0,187,249,0.75)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.1">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/>
+      </svg>
+    `;
+
+    // Parent action helper
+    function callParentAction(payload) {
+      if (!hasParentBridge() || typeof window.parent.skyRoomAction !== 'function') return null;
+      try {
+        return window.parent.skyRoomAction(payload);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function updateCoinsDisplay() {
+      const text = Number(demoCoins || 0).toLocaleString('en-US');
+      const coinEl = document.getElementById('demoCoinsVal');
+      const fruitEl = document.getElementById('fruitWalletCoins');
+      const bannerEl = document.getElementById('playBannerCoins');
+      if (coinEl) coinEl.textContent = text;
+      if (fruitEl) fruitEl.textContent = '🪙 ' + text;
+      if (bannerEl) bannerEl.textContent = 'Win 🪙 ' + Number(totalGameWon || 0).toLocaleString('en-US') + ' >';
+    }
+
+    function updateHeaderDisplay() {
+      const titleEl = document.getElementById('roomTitleDisplay');
+      const idEl = document.getElementById('roomIdText');
+      const editInput = document.getElementById('editRoomNameInput');
+      const settingName = document.getElementById('settingRoomNameVal');
+      const roomAv = document.getElementById('roomHeaderAvatar');
+      const setAv = document.getElementById('settingProfileAvatar');
+      const userAv = document.getElementById('headerUserAvatar');
+      if (titleEl) titleEl.textContent = roomName;
+      if (idEl) idEl.textContent = 'ID: ' + roomId;
+      if (editInput) editInput.value = roomName;
+      if (settingName) settingName.textContent = roomName;
+      const roomInitial = escapeHtml((roomName || 'R').charAt(0).toUpperCase());
+      if (roomAv && !roomAv.querySelector('img')) roomAv.textContent = roomInitial;
+      if (setAv && !setAv.querySelector('img')) setAv.textContent = roomInitial;
+      if (userAv) {
+        if (isSafeImgSrc(currentUserPhoto)) {
+          userAv.innerHTML = `<img src="${escapeHtml(currentUserPhoto)}" alt="" class="w-full h-full object-cover" />`;
+        } else {
+          userAv.textContent = (CURRENT_USER || 'G').charAt(0).toUpperCase();
+        }
+      }
+      updateListenerCount();
+    }
+
+    function updateListenerCount() {
+      const el = document.getElementById('listenerCount');
+      if (!el) return;
+      const seatedCount = seats.filter(s => !!s.occupant).length;
+      el.textContent = String(Math.max(1, seatedCount));
+    }
+
+    function updateRocketDisplay() {
+      const badge = document.getElementById('rocketPctBadge');
+      const modalPct = document.getElementById('rocketModalPct');
+      const fill = document.getElementById('rocketBarFill');
+      if (badge) badge.textContent = rocketPct + '%';
+      if (modalPct) modalPct.textContent = String(rocketPct);
+      if (fill) fill.style.width = rocketPct + '%';
+    }
+
+    function syncSeatsFromMap(seatMap) {
+      if (!seatMap || typeof seatMap !== 'object') return;
+      for (let i = 0; i < 10; i++) {
+        const s = seatMap['seat' + (i + 1)];
+        if (s && typeof s === 'object' && (s.name || s.displayName || s.uid || s.id)) {
+          seats[i].occupant = String(s.name || s.displayName || 'User');
+          seats[i].uid = String(s.uid || s.id || '');
+          seats[i].photo = isSafeImgSrc(s.photo) ? String(s.photo) : '';
+          seats[i].locked = !!s.locked;
+          seats[i].muted = !!s.muted;
+        } else if (s && s.locked) {
+          seats[i].occupant = null;
+          seats[i].uid = null;
+          seats[i].photo = '';
+          seats[i].locked = true;
+          seats[i].muted = !!s.muted;
+        } else {
+          seats[i].occupant = null;
+          seats[i].uid = null;
+          seats[i].photo = '';
+          seats[i].locked = false;
+          seats[i].muted = false;
+        }
+      }
+      renderSeats();
+      updateListenerCount();
+    }
+
+    function skySyncFromParent(data) {
+      if (!data || typeof data !== 'object') return;
+      syncingFromParent = true;
+      try {
+        if (data.roomId) roomId = String(data.roomId);
+        if (data.roomName) roomName = String(data.roomName);
+        if (data.ownerUid !== undefined) roomOwnerUid = String(data.ownerUid || '');
+        if (data.userUid) currentUserUid = String(data.userUid);
+        if (data.userName) CURRENT_USER = String(data.userName);
+        if (data.userPhoto !== undefined) currentUserPhoto = isSafeImgSrc(data.userPhoto) ? String(data.userPhoto) : '';
+        if (data.coins !== undefined && isFinite(Number(data.coins))) demoCoins = Math.max(0, Number(data.coins));
+        if (data.seats && typeof data.seats === 'object') syncSeatsFromMap(data.seats);
+        if (data.message && typeof data.message === 'object') {
+          const m = data.message;
+          const mType = m.type === 'gift' || m.g ? 'gift' : (m.type === 'system' ? 'system' : 'msg');
+          chatMessages.push({
+            type: mType,
+            user: String(m.n || m.name || 'User'),
+            text: escapeHtml(m.t || m.text || '')
+          });
+          if (chatMessages.length > 100) chatMessages.shift();
+          renderChat();
+        }
+        if (typeof data.micMuted === 'boolean') {
+          myMicOn = !data.micMuted;
+          drawMicButton();
+        }
+        updateHeaderDisplay();
+        updateCoinsDisplay();
+      } finally {
+        syncingFromParent = false;
+      }
+    }
+    window.skySyncFromParent = skySyncFromParent;
+
+    function hydrateFromParent() {
+      if (!hasParentBridge()) {
+        updateHeaderDisplay();
+        updateCoinsDisplay();
+        return;
+      }
+      const data = window.parent.skyGetRoomData();
+      if (!data || typeof data !== 'object') return;
+      roomId = String(data.roomId || roomId);
+      roomName = String(data.roomName || roomName);
+      roomOwnerUid = String(data.ownerUid || '');
+      currentUserUid = String(data.userUid || currentUserUid);
+      CURRENT_USER = String(data.userName || CURRENT_USER);
+      currentUserPhoto = isSafeImgSrc(data.userPhoto) ? String(data.userPhoto) : '';
+      if (isFinite(Number(data.coins))) demoCoins = Math.max(0, Number(data.coins));
+      const initialRole = data.isOwner ? 'Owner' : 'User';
+      setRole(initialRole, true);
+
+      // Update welcome join line with actual user name
+      chatMessages[2] = { type: 'join', user: CURRENT_USER, text: 'entered the room' };
+      if (Array.isArray(data.messages) && data.messages.length > 0) {
+        data.messages.forEach(m => {
+          if (!m) return;
+          const mType = m.type === 'gift' || m.g ? 'gift' : (m.type === 'system' ? 'system' : 'msg');
+          chatMessages.push({
+            type: mType,
+            user: String(m.n || m.name || 'User'),
+            text: escapeHtml(m.t || m.text || '')
+          });
+        });
+      }
+      if (data.seats && typeof data.seats === 'object') {
+        syncSeatsFromMap(data.seats);
+      }
+      if (typeof data.micMuted === 'boolean') {
+        myMicOn = !data.micMuted;
+        drawMicButton();
+      }
+      updateHeaderDisplay();
+      updateCoinsDisplay();
+    }
+
+    // Toast Helper
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function showGiftBurst(icon, text) {
+      if (!effectsOn) return;
+      const layer = document.getElementById('giftBurst');
+      const iconEl = document.getElementById('giftBurstIcon');
+      const textEl = document.getElementById('giftBurstText');
+      if (!layer || !iconEl || !textEl) return;
+      iconEl.textContent = icon || '🎁';
+      textEl.textContent = text || '';
+      layer.classList.remove('show');
+      void layer.offsetWidth;
+      layer.classList.add('show');
+      setTimeout(() => layer.classList.remove('show'), 1650);
+    }
+
+    // Mic UI & Toggle
+    function drawMicButton() {
+      const btn = document.getElementById('micToggleBtn');
+      if (!btn) return;
+      if (myMicOn) {
+        btn.className = 'w-11 h-11 rounded-full glass-card flex items-center justify-center text-cyan-300 shrink-0 active:scale-95 transition';
+        btn.innerHTML = `<svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.1"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"/></svg>`;
+      } else {
+        btn.className = 'w-11 h-11 rounded-full bg-rose-500/20 border border-rose-400/50 flex items-center justify-center text-rose-400 shrink-0 active:scale-95 transition';
+        btn.innerHTML = `<svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.1"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18"/></svg>`;
+      }
+    }
+
+    function toggleMyMic() {
+      const nextMuted = myMicOn;
+      const res = callParentAction({ type: 'toggleMic', muted: nextMuted });
+      if (res && res.ok === false) {
+        showToast(res.message || 'Take a seat to speak');
+        return;
+      }
+      myMicOn = !nextMuted;
+      drawMicButton();
+      showToast(myMicOn ? 'Mic Unmuted' : 'Mic Muted');
+      renderSeats();
+    }
+
+    // Parent Navigation Helpers
+    function minimizeThisRoom() {
+      closeModal('moreMenuModal');
+      if (hasParentBridge() && typeof window.parent.skyMinimizeRoom === 'function') {
+        window.parent.skyMinimizeRoom();
+      } else {
+        showToast('Room minimized');
+      }
+    }
+
+    function exitThisRoom() {
+      closeModal('moreMenuModal');
+      if (hasParentBridge() && typeof window.parent.skyCloseRoom === 'function') {
+        window.parent.skyCloseRoom();
+      } else {
+        showToast('Exited ' + roomName);
+      }
+    }
+
+    function openWalletFromRoom() {
+      closeModal('giftModal');
+      if (hasParentBridge() && typeof window.parent.skyOpenWallet === 'function') {
+        window.parent.skyOpenWallet();
+      } else {
+        showToast('Coins: ' + demoCoins.toLocaleString('en-US'));
+      }
+    }
+
+    // Modal Helpers
+    function openModal(id) {
+      if (id === 'giftModal') {
+        renderGiftRecipients();
+        updateCoinsDisplay();
+      }
+      if (id === 'leaderboardModal') renderLeaderboard();
+      if (id === 'fruitModal') updateCoinsDisplay();
+      if (id === 'rocketModal') updateRocketDisplay();
+      const el = document.getElementById(id);
+      if (el) el.classList.add('open');
+    }
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('open');
+    }
+    function closeOnBackdrop(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    // Leaderboard
+    function renderLeaderboard() {
+      const list = document.getElementById('leaderboardList');
+      if (!list) return;
+      const rows = [
+        { rank: 1, name: 'Royal King', val: '125,000', badge: '👑', grad: 'from-amber-400 to-orange-500' },
+        { rank: 2, name: 'Sky Prince', val: '98,500', badge: '🥈', grad: 'from-slate-300 to-cyan-400' },
+        { rank: 3, name: 'Aarav', val: '76,200', badge: '🥉', grad: 'from-orange-400 to-rose-500' },
+        { rank: 4, name: 'Simran', val: '54,000', badge: '4', grad: 'from-purple-500 to-pink-500' },
+        { rank: 5, name: 'Kabir', val: '41,800', badge: '5', grad: 'from-cyan-500 to-blue-600' },
+        { rank: 6, name: CURRENT_USER, val: Number(demoCoins || 0).toLocaleString('en-US'), badge: 'YOU', grad: 'from-teal-400 to-cyan-500' }
+      ];
+      list.innerHTML = rows.map(r => `
+        <div class="flex items-center justify-between gap-3 p-3 rounded-2xl ${r.badge === 'YOU' ? 'bg-cyan-500/15 border border-cyan-400/40' : 'glass-subtle'}">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-7 text-center text-xs font-black text-amber-300 shrink-0">${escapeHtml(r.badge)}</span>
+            <div class="w-9 h-9 rounded-full bg-gradient-to-br ${r.grad} flex items-center justify-center text-xs font-black text-white shrink-0">${escapeHtml((r.name || 'U').charAt(0).toUpperCase())}</div>
+            <span class="text-xs font-bold text-white truncate">${escapeHtml(r.name)}</span>
+          </div>
+          <span class="text-xs font-extrabold text-amber-300 tabular-nums shrink-0">🪙 ${escapeHtml(r.val)}</span>
+        </div>
+      `).join('');
+    }
+
+    // Inbox / Messages Logic (rich thread view)
+    const inboxMessages = [
+      { id: 1, name: 'Arjun', initial: 'A', grad: 'from-cyan-500 to-blue-600', text: 'Hey! Great voice room, can I take mic 2?', time: '2m ago', unread: true, isOfficial: false, replies: [{ from: 'them', text: 'Hey! Great voice room, can I take mic 2?' }] },
+      { id: 2, name: 'SKY CHAT Official', initial: 'S', grad: 'from-purple-500 to-pink-500', text: 'Welcome! You unlocked the daily room bonus 🎉', time: '15m ago', unread: true, isOfficial: true, replies: [{ from: 'them', text: 'Welcome! You unlocked the daily room bonus 🎉' }] },
+      { id: 3, name: 'Guest 101', initial: 'G', grad: 'from-amber-400 to-orange-500', text: 'Thanks for the gift earlier!', time: '1h ago', unread: false, isOfficial: false, replies: [{ from: 'them', text: 'Thanks for the gift earlier!' }] }
+    ];
+    let activeInboxId = null;
+
+    function openInboxModal() {
+      backToInboxList();
+      openModal('inboxModal');
+    }
+
+    function backToInboxList() {
+      activeInboxId = null;
+      document.getElementById('inboxModalTitle').textContent = 'Messages';
+      document.getElementById('inboxUnreadCount').classList.remove('hidden');
+      document.getElementById('inboxBackBtn').classList.add('hidden');
+      document.getElementById('inboxMarkAllBtn').classList.remove('hidden');
+      document.getElementById('inboxMessagesList').classList.remove('hidden');
+      document.getElementById('inboxThreadView').classList.add('hidden');
+      document.getElementById('inboxQuickForm').classList.add('hidden');
+      document.getElementById('inboxQuickForm').classList.remove('flex');
+      document.getElementById('inboxOfficialNotice').classList.add('hidden');
+      renderInbox();
+    }
+
+    function renderInbox() {
+      const list = document.getElementById('inboxMessagesList');
+      const countBadge = document.getElementById('inboxUnreadCount');
+      const dotBadge = document.getElementById('inboxDotBadge');
+      if (!list) return;
+
+      const unreadCount = inboxMessages.filter(m => m.unread).length;
+      if (countBadge) {
+        countBadge.textContent = unreadCount > 0 ? `${unreadCount} Unread` : 'All Read';
+        countBadge.className = unreadCount > 0
+          ? 'px-2 py-0.5 rounded-full bg-rose-500/25 border border-rose-400/40 text-[10px] font-bold text-rose-200'
+          : 'px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-[10px] font-bold text-emerald-200';
+      }
+      if (dotBadge) dotBadge.classList.toggle('hidden', unreadCount === 0);
+
+      list.innerHTML = inboxMessages.map(m => `
+        <button onclick="openInboxItem(${m.id})" class="w-full text-left flex items-center gap-3 p-3 rounded-2xl ${m.unread ? 'bg-purple-500/15 border border-purple-400/35' : 'glass-subtle'} active:scale-[0.99] transition">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-br ${m.grad} flex items-center justify-center text-sm font-black text-white shrink-0">${escapeHtml(m.initial)}</div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-white truncate flex items-center gap-1.5">
+                ${escapeHtml(m.name)}
+                ${m.isOfficial ? '<span class="px-1.5 py-[1px] rounded bg-amber-400/20 border border-amber-400/40 text-[8px] font-extrabold text-amber-300 uppercase">Official</span>' : ''}
+              </span>
+              <span class="text-[10px] text-slate-400 shrink-0">${escapeHtml(m.time)}</span>
+            </div>
+            <p class="text-[11px] ${m.unread ? 'text-cyan-200 font-semibold' : 'text-slate-300'} truncate mt-0.5">${escapeHtml(m.text)}</p>
+          </div>
+          ${m.unread ? '<span class="w-2 h-2 rounded-full bg-cyan-400 shrink-0"></span>' : ''}
+        </button>
+      `).join('');
+    }
+
+    function openInboxItem(id) {
+      const msg = inboxMessages.find(m => m.id === id);
+      if (!msg) return;
+      msg.unread = false;
+      activeInboxId = id;
+
+      document.getElementById('inboxModalTitle').textContent = msg.name;
+      document.getElementById('inboxUnreadCount').classList.add('hidden');
+      document.getElementById('inboxBackBtn').classList.remove('hidden');
+      document.getElementById('inboxMarkAllBtn').classList.add('hidden');
+      document.getElementById('inboxMessagesList').classList.add('hidden');
+
+      const thread = document.getElementById('inboxThreadView');
+      thread.classList.remove('hidden');
+      thread.innerHTML = (msg.replies || []).map(r => `
+        <div class="flex ${r.from === 'me' ? 'justify-end' : 'justify-start'}">
+          <div class="max-w-[82%] px-3.5 py-2 rounded-2xl text-xs ${r.from === 'me' ? 'bg-gradient-to-r from-[#7b2cbf] to-[#3a86ff] text-white' : 'bg-white/10 text-slate-100'}">${escapeHtml(r.text)}</div>
+        </div>
+      `).join('');
+      thread.scrollTop = thread.scrollHeight;
+
+      const form = document.getElementById('inboxQuickForm');
+      const notice = document.getElementById('inboxOfficialNotice');
+      if (msg.isOfficial) {
+        form.classList.add('hidden');
+        form.classList.remove('flex');
+        notice.classList.remove('hidden');
+      } else {
+        notice.classList.add('hidden');
+        form.classList.remove('hidden');
+        form.classList.add('flex');
+        const input = document.getElementById('inboxQuickInput');
+        input.placeholder = `Message ${msg.name}...`;
+        input.focus();
+      }
+      renderInbox();
+    }
+
+    function markAllInboxRead() {
+      inboxMessages.forEach(m => { m.unread = false; });
+      renderInbox();
+      showToast('All messages marked as read');
+    }
+
+    function sendInboxQuickMsg(e) {
+      e.preventDefault();
+      if (!activeInboxId) return;
+      const msg = inboxMessages.find(m => m.id === activeInboxId);
+      if (!msg || msg.isOfficial) {
+        showToast('Cannot reply to SKY CHAT Official');
+        return;
+      }
+      const input = document.getElementById('inboxQuickInput');
+      const text = input.value.trim();
+      if (!text) return;
+      msg.replies.push({ from: 'me', text });
+      msg.text = `You: ${text}`;
+      msg.time = 'Just now';
+      input.value = '';
+      openInboxItem(activeInboxId);
+      showToast(`Message sent to ${msg.name}`);
+    }
+
+    // Role Management
+    function setRole(role, silent) {
+      if (!['Owner', 'Admin', 'User'].includes(role)) role = 'User';
+      currentRole = role;
+      const chip = document.getElementById('roleChip');
+      if (chip) chip.textContent = 'Role: ' + role;
+      document.querySelectorAll('.role-btn').forEach(btn => {
+        const active = btn.dataset.role === role;
+        btn.className = active
+          ? 'role-btn py-2 rounded-xl text-xs font-bold border border-purple-400 bg-purple-600/35 text-white'
+          : 'role-btn py-2 rounded-xl text-xs font-bold border border-white/10 bg-white/5 text-slate-300';
+      });
+      if (!silent) showToast(`Switched role to ${role}`);
+    }
+
+    function cycleRole() {
+      const order = ['Owner', 'Admin', 'User'];
+      const next = order[(order.indexOf(currentRole) + 1) % order.length];
+      setRole(next);
+    }
+
+    // Render 10 Armchair Seats
+    function renderSeats() {
+      const topRow = document.getElementById('topSeatsRow');
+      const lowerGrid = document.getElementById('lowerSeatsGrid');
+      if (!topRow || !lowerGrid) return;
+
+      const buildSeat = (seat, isTop) => {
+        const sizeClass = isTop ? 'w-[60px] h-[60px]' : 'w-[54px] h-[54px]';
+        const isMe = seat.occupant === CURRENT_USER || (seat.uid && seat.uid === currentUserUid);
+
+        if (seat.occupant) {
+          const avContent = isSafeImgSrc(seat.photo)
+            ? `<img src="${escapeHtml(seat.photo)}" alt="" class="w-full h-full rounded-full object-cover" />`
+            : escapeHtml(seat.occupant.charAt(0).toUpperCase());
+          return `
+            <button onclick="onSeatClick(${seat.index})" class="flex flex-col items-center active:scale-95 transition">
+              <div class="relative ${sizeClass} rounded-full p-[2.5px] bg-gradient-to-br from-[#7b2cbf] via-[#9d4edd] to-[#00bbf9] ${((isMe && !myMicOn) || seat.muted) ? '' : 'speaking-ring'}">
+                <div class="w-full h-full rounded-full bg-[#161233] flex items-center justify-center font-black ${isTop ? 'text-lg' : 'text-sm'} text-white overflow-hidden">
+                  ${avContent}
+                </div>
+                ${((isMe && !myMicOn) || seat.muted) ? `<span class="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-rose-600 text-[9px] flex items-center justify-center border border-[#090812]">🔇</span>` : ''}
+              </div>
+              <span class="text-[10.5px] font-semibold ${isMe ? 'text-cyan-300' : 'text-white'} mt-1.5 max-w-[68px] truncate">${escapeHtml(seat.occupant)}</span>
+            </button>
+          `;
+        }
+
+        return `
+          <button onclick="onSeatClick(${seat.index})" class="flex flex-col items-center gap-1.5 active:scale-95 transition">
+            <div class="relative ${sizeClass} rounded-full seat-glass ${seat.locked ? 'border-cyan-400/55 shadow-[0_0_16px_rgba(0,187,249,0.28)]' : ''} flex items-center justify-center">
+              ${seat.locked ? PADLOCK_SVG : ARMCHAIR_SVG}
+              ${seat.muted ? `<span class="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-rose-600 text-[9px] flex items-center justify-center border border-[#090812]">🔇</span>` : ''}
+            </div>
+            <span class="text-[11px] font-semibold text-slate-300">${seat.number}</span>
+          </button>
+        `;
+      };
+
+      topRow.innerHTML = seats.slice(0, 2).map(s => buildSeat(s, true)).join('');
+      lowerGrid.innerHTML = seats.slice(2).map(s => buildSeat(s, false)).join('');
+      updateListenerCount();
+    }
+
+    // Seat Click Logic (Role-Based)
+    function onSeatClick(idx) {
+      const seat = seats[idx];
+      if (!seat) return;
+      activeSeatIdx = idx;
+      const isMeHere = seat.occupant === CURRENT_USER || (seat.uid && seat.uid === currentUserUid);
+
+      if (currentRole === 'User') {
+        if (seat.locked) {
+          showToast('Seat is locked by Admin');
+          return;
+        }
+        if (!seat.occupant) {
+          takeSeat(idx, CURRENT_USER, currentUserUid, currentUserPhoto);
+        } else if (isMeHere) {
+          leaveSeat(idx);
+        } else {
+          showToast(`Seat ${seat.number} is occupied by ${seat.occupant}`);
+        }
+        return;
+      }
+
+      document.getElementById('seatModalTitle').textContent = `Seat ${seat.number} Controls`;
+      const statusParts = [];
+      if (seat.occupant) statusParts.push(`Occupied by ${seat.occupant}`);
+      else if (seat.locked) statusParts.push('Locked');
+      else statusParts.push('Available');
+      if (seat.muted) statusParts.push('Muted');
+      document.getElementById('seatModalSub').textContent = statusParts.join(' • ');
+
+      const actions = document.getElementById('seatModalActions');
+      let html = '';
+      if (isMeHere) {
+        html += `<button onclick="leaveSeat(${idx}); closeModal('seatModal')" class="w-full py-3 rounded-2xl glass-subtle text-xs font-bold text-amber-300 active:scale-95 transition">👋 Leave Mic</button>`;
+      } else {
+        html += `<button onclick="takeSeat(${idx}, '${escapeJsStr(CURRENT_USER)}', '${escapeJsStr(currentUserUid)}', '${escapeJsStr(currentUserPhoto)}'); closeModal('seatModal')" class="w-full py-3 rounded-2xl bg-gradient-to-r from-[#7b2cbf] to-[#3a86ff] text-xs font-extrabold text-white active:scale-95 transition">🎙️ Get Mic (Take Seat)</button>`;
+      }
+      html += `<button onclick="toggleSeatLock(${idx}); closeModal('seatModal')" class="w-full py-3 rounded-2xl glass-subtle text-xs font-bold text-cyan-300 active:scale-95 transition">${seat.locked ? '🔓 Unlock Seat' : '🔒 Lock Seat'}</button>`;
+      html += `<button onclick="toggleSeatMute(${idx}); closeModal('seatModal')" class="w-full py-3 rounded-2xl glass-subtle text-xs font-bold text-rose-300 active:scale-95 transition">${seat.muted ? '🔊 Unmute Seat' : '🔇 Mute Seat'}</button>`;
+      if (!seat.occupant) {
+        html += `<button onclick="closeModal('seatModal'); openInviteModal(${idx})" class="w-full py-3 rounded-2xl glass-subtle text-xs font-bold text-purple-200 active:scale-95 transition">📩 Invite User</button>`;
+      }
+      if (seat.occupant && !isMeHere) {
+        html += `<button onclick="kickUserFromSeat(${idx}); closeModal('seatModal')" class="w-full py-3 rounded-2xl bg-rose-500/20 border border-rose-400/45 text-xs font-bold text-rose-300 active:scale-95 transition">🚫 Kick User (${escapeHtml(seat.occupant)})</button>`;
+      }
+      actions.innerHTML = html;
+      openModal('seatModal');
+    }
+
+    function pushSeatToParent(idx) {
+      if (syncingFromParent) return;
+      const s = seats[idx];
+      if (!s) return;
+      callParentAction({
+        type: 'seatUpdate',
+        seatNumber: s.number,
+        seat: s.occupant || s.locked || s.muted
+          ? { uid: s.uid || s.occupant, name: s.occupant || '', photo: s.photo || '', locked: !!s.locked, muted: !!s.muted }
+          : null
+      });
+    }
+
+    // Single-Seat Rule Enforcement
+    function takeSeat(idx, userName, uid, photo) {
+      const targetUid = uid || ('guest_' + userName);
+      seats.forEach((s, i) => {
+        if (s.occupant === userName || (uid && s.uid === uid)) {
+          s.occupant = null;
+          s.uid = null;
+          s.photo = '';
+          pushSeatToParent(i);
+        }
+      });
+      seats[idx].occupant = userName;
+      seats[idx].uid = targetUid;
+      seats[idx].photo = isSafeImgSrc(photo) ? photo : '';
+      seats[idx].locked = false;
+      renderSeats();
+      pushSeatToParent(idx);
+      addChat('join', userName, `took Seat ${seats[idx].number}`);
+      showToast(`${userName} is now on Seat ${seats[idx].number}`);
+    }
+
+    function leaveSeat(idx) {
+      const who = seats[idx].occupant;
+      seats[idx].occupant = null;
+      seats[idx].uid = null;
+      seats[idx].photo = '';
+      renderSeats();
+      pushSeatToParent(idx);
+      showToast(`${who} left Seat ${seats[idx].number}`);
+    }
+
+    function toggleSeatLock(idx) {
+      seats[idx].locked = !seats[idx].locked;
+      renderSeats();
+      pushSeatToParent(idx);
+      addChat('system', '', `Seat ${seats[idx].number} ${seats[idx].locked ? 'locked' : 'unlocked'}.`);
+      showToast(seats[idx].locked ? `Seat ${seats[idx].number} locked` : `Seat ${seats[idx].number} unlocked`);
+    }
+
+    function toggleSeatMute(idx) {
+      seats[idx].muted = !seats[idx].muted;
+      renderSeats();
+      pushSeatToParent(idx);
+      addChat('system', '', `Seat ${seats[idx].number} ${seats[idx].muted ? 'muted' : 'unmuted'}.`);
+      showToast(seats[idx].muted ? `Seat ${seats[idx].number} muted` : `Seat ${seats[idx].number} unmuted`);
+    }
+
+    function kickUserFromSeat(idx) {
+      const who = seats[idx].occupant;
+      if (!who) return;
+      seats[idx].occupant = null;
+      seats[idx].uid = null;
+      seats[idx].photo = '';
+      renderSeats();
+      pushSeatToParent(idx);
+      addChat('system', '', `${who} was removed from Seat ${seats[idx].number} by ${currentRole}.`);
+      showToast(`Kicked ${who} from Seat ${seats[idx].number}`);
+    }
+
+    function openInviteModal(idx) {
+      document.getElementById('inviteModalTitle').textContent = `Invite User to Seat ${seats[idx].number}`;
+      document.getElementById('inviteUsersList').innerHTML = ONLINE_USERS.map(user => `
+        <div class="flex items-center justify-between p-3 rounded-2xl glass-subtle">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-[#7b2cbf] to-[#00bbf9] flex items-center justify-center text-xs font-bold">${escapeHtml(user.charAt(0))}</div>
+            <span class="text-xs font-bold text-white">${escapeHtml(user)}</span>
+          </div>
+          <button onclick="takeSeat(${idx}, '${escapeJsStr(user)}'); closeModal('inviteModal')" class="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#7b2cbf] to-[#3a86ff] text-[11px] font-bold text-white active:scale-95 transition">Invite</button>
+        </div>
+      `).join('');
+      openModal('inviteModal');
+    }
+
+    // Live Chat Rendering
+    function mentionUser(user) {
+      if (!user) return;
+      const input = document.getElementById('roomChatInput');
+      const mention = `@${user} `;
+      if (!input.value.includes(mention)) {
+        input.value = (input.value ? input.value.trimEnd() + ' ' : '') + mention;
+      }
+      input.focus();
+      showToast(`Mentioned ${user}`);
+    }
+
+    function addChat(type, user, text) {
+      chatMessages.push({ type, user, text: escapeHtml(text) });
+      if (chatMessages.length > 120) chatMessages.shift();
+      renderChat();
+    }
+
+    function renderChat() {
+      const log = document.getElementById('roomChatLog');
+      if (!log) return;
+      log.innerHTML = chatMessages.map(m => {
+        if (m.type === 'system') {
+          return `<div class="rounded-2xl bg-black/30 px-3 py-2 text-cyan-300 leading-relaxed text-[11.5px] select-none">${m.text}</div>`;
+        }
+        if (m.type === 'join') {
+          return `<div class="rounded-full bg-black/35 px-3 py-1.5 inline-block text-slate-100 text-[11.5px] select-none"><button type="button" onclick="mentionUser('${escapeJsStr(m.user)}')" class="font-bold text-amber-300 hover:underline">${escapeHtml(m.user)}</button> <span class="text-cyan-300">${m.text}</span></div>`;
+        }
+        if (m.type === 'share') {
+          return `
+            <div class="rounded-2xl bg-black/35 px-3 py-2 flex items-center justify-between gap-2 select-none">
+              <span class="text-[11px] text-cyan-300">${m.text}</span>
+              <button type="button" onclick="shareRoom()" class="px-3 py-1 rounded-full bg-gradient-to-r from-[#7b2cbf] to-[#3a86ff] text-[10px] font-bold text-white shrink-0 active:scale-95 transition">Share</button>
+            </div>
+          `;
+        }
+        if (m.type === 'gift') {
+          return `<div class="rounded-2xl px-3 py-1.5 bg-gradient-to-r from-purple-700/60 to-pink-600/50 text-amber-200 font-semibold text-[11.5px] select-none">${m.text}</div>`;
+        }
+        return `<div class="rounded-2xl bg-white/10 px-3 py-1.5 text-slate-100 text-[11.5px] select-none"><button type="button" onclick="mentionUser('${escapeJsStr(m.user)}')" class="font-bold text-purple-300 hover:underline">${escapeHtml(m.user)}:</button> ${m.text}</div>`;
+      }).join('');
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function sendRoomChat(e) {
+      e.preventDefault();
+      const input = document.getElementById('roomChatInput');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      const res = callParentAction({ type: 'sendMessage', text, msgType: 'text' });
+      if (!res || !res.broadcasted) {
+        addChat('msg', CURRENT_USER, text);
+      }
+    }
+
+    // Emoji Popover
+    function toggleEmojiPopover() { document.getElementById('emojiPopover').classList.toggle('open'); }
+    function insertEmoji(emoji) {
+      const input = document.getElementById('roomChatInput');
+      input.value += emoji;
+      document.getElementById('emojiPopover').classList.remove('open');
+      input.focus();
+    }
+
+    // Room Name Edit
+    function saveRoomName() {
+      const val = document.getElementById('editRoomNameInput').value.trim() || 'ROOM';
+      roomName = val;
+      updateHeaderDisplay();
+      addChat('system', '', `Room name changed to: ${val}`);
+      callParentAction({ type: 'renameRoom', name: val });
+      closeModal('moreMenuModal');
+      showToast(`Room renamed to ${val}`);
+    }
+
+    // Gift & Rocket
+    let selectedGiftRecipient = 'All';
+
+    function renderGiftRecipients() {
+      const list = document.getElementById('giftRecipientsList');
+      if (!list) return;
+      const recipients = [{ name: 'Host', badge: 'Host', initial: 'H', grad: 'from-cyan-400 to-purple-500' }];
+      seats.forEach(s => {
+        if (s.occupant && s.occupant !== 'Host') {
+          recipients.push({
+            name: s.occupant,
+            badge: String(s.number),
+            initial: s.occupant.charAt(0).toUpperCase(),
+            grad: 'from-amber-400 to-pink-500'
+          });
+        }
+      });
+
+      list.innerHTML = recipients.map(r => {
+        const active = selectedGiftRecipient === r.name;
+        return `
+          <button onclick="selectGiftRecipient('${escapeJsStr(r.name)}')" class="relative flex flex-col items-center shrink-0 active:scale-95 transition">
+            <div class="w-9 h-9 rounded-full p-[2px] ${active ? 'bg-teal-400 shadow-[0_0_10px_rgba(45,212,191,0.65)]' : 'bg-white/20'}">
+              <div class="w-full h-full rounded-full bg-gradient-to-br ${r.grad} flex items-center justify-center text-xs font-black text-white">${escapeHtml(r.initial)}</div>
+            </div>
+            <span class="mt-[-7px] px-1.5 py-[1px] rounded-full ${r.badge === 'Host' ? 'bg-teal-400 text-[#06181c]' : 'bg-slate-900 text-white border border-white/20'} text-[8px] font-black">${escapeHtml(r.badge)}</span>
+          </button>
+        `;
+      }).join('');
+
+      const allBtn = document.getElementById('giftAllBtn');
+      if (allBtn) {
+        const isAll = selectedGiftRecipient === 'All';
+        allBtn.className = isAll
+          ? 'px-4 py-1.5 rounded-full bg-teal-400 text-[#07151a] text-xs font-extrabold shrink-0 shadow-[0_0_12px_rgba(45,212,191,0.45)] active:scale-95 transition'
+          : 'px-4 py-1.5 rounded-full bg-white/10 border border-white/20 text-slate-200 text-xs font-extrabold shrink-0 active:scale-95 transition';
+      }
+    }
+
+    function selectGiftRecipient(name) {
+      selectedGiftRecipient = name;
+      renderGiftRecipients();
+      showToast(`Recipient: ${name}`);
+    }
+
+    function switchGiftTab(tab, el) {
+      document.querySelectorAll('.gift-tab').forEach(btn => {
+        btn.classList.remove('text-white', 'font-extrabold');
+        btn.classList.add('text-slate-400', 'font-semibold');
+      });
+      el.classList.remove('text-slate-400', 'font-semibold');
+      el.classList.add('text-white', 'font-extrabold');
+      showToast(`${el.textContent} gifts`);
+    }
+
+    function selectGift(name, price, icon, el) {
+      selectedGift = { name, price, icon: icon || '🎁' };
+      document.querySelectorAll('.gift-opt').forEach(c => {
+        c.classList.remove('border-2', 'border-teal-400', 'shadow-[0_0_16px_rgba(45,212,191,0.28)]');
+        c.classList.add('border', 'border-white/10');
+      });
+      el.classList.remove('border', 'border-white/10');
+      el.classList.add('border-2', 'border-teal-400', 'shadow-[0_0_16px_rgba(45,212,191,0.28)]');
+    }
+
+    function setCombo(c) {
+      selectedCombo = Number(c) || 1;
+      const sel = document.getElementById('giftComboSelect');
+      if (sel) sel.value = String(selectedCombo);
+    }
+
+    function spendRoomCoins(amount, label, category) {
+      const num = Math.max(0, Number(amount) || 0);
+      if (demoCoins < num) {
+        showToast('Insufficient coins! Open Wallet to recharge.');
+        return false;
+      }
+      const res = callParentAction({ type: 'spendCoins', amount: num, label: label || 'Room Action', category: category || 'Room' });
+      if (res && res.ok === false) {
+        showToast(res.message || 'Insufficient coins');
+        return false;
+      }
+      if (res && isFinite(Number(res.coins))) {
+        demoCoins = Number(res.coins);
+      } else {
+        demoCoins -= num;
+      }
+      updateCoinsDisplay();
+      return true;
+    }
+
+    function addRoomCoins(amount, label, category) {
+      const num = Math.max(0, Number(amount) || 0);
+      if (num <= 0) return;
+      const res = callParentAction({ type: 'addCoins', amount: num, label: label || 'Room Reward', category: category || 'Reward' });
+      if (res && isFinite(Number(res.coins))) {
+        demoCoins = Number(res.coins);
+      } else {
+        demoCoins += num;
+      }
+      updateCoinsDisplay();
+    }
+
+    function sendGiftAction() {
+      const total = selectedGift.price * selectedCombo;
+      const target = selectedGiftRecipient === 'All' ? 'everyone on mic' : selectedGiftRecipient;
+      if (!spendRoomCoins(total, `Gift: ${selectedGift.name} x${selectedCombo}`, 'Gift')) return;
+
+      const boost = selectedGift.name === 'Rose' ? 5 : selectedGift.name === 'Heart Balloon' ? 8 : selectedGift.name === 'Cannon Salute' ? 15 : 30;
+      advanceRocket(boost);
+
+      if (pkActive) {
+        if (Math.random() > 0.5) pkRed += total;
+        else pkBlue += total;
+        updatePkBar();
+      }
+
+      const giftMsg = `${selectedGift.icon || '🎁'} ${CURRENT_USER} sent ${selectedGift.name} x${selectedCombo} to ${target}!`;
+      const res = callParentAction({ type: 'sendMessage', text: giftMsg, msgType: 'gift' });
+      if (!res || !res.broadcasted) {
+        addChat('gift', CURRENT_USER, giftMsg);
+      }
+      showGiftBurst(selectedGift.icon || '🎁', `${selectedGift.name} x${selectedCombo}`);
+      closeModal('giftModal');
+      showToast(`Sent ${selectedGift.name} x${selectedCombo} to ${target}!`);
+    }
+
+    function advanceRocket(boost) {
+      rocketPct = Math.min(100, rocketPct + boost);
+      updateRocketDisplay();
+      if (rocketPct >= 100) {
+        addRoomCoins(500, 'Rocket Launch Reward', 'Reward');
+        addChat('gift', 'SKY', '🚀 Rocket Launched! +500 Coins reward awarded!');
+        showGiftBurst('🚀', 'ROCKET LAUNCH +500!');
+        setTimeout(() => {
+          rocketPct = 0;
+          updateRocketDisplay();
+        }, 900);
+      }
+    }
+
+    function boostRocket() {
+      if (!spendRoomCoins(100, 'Rocket Boost', 'Rocket')) return;
+      advanceRocket(10);
+      showToast('Rocket boosted +10%!');
+    }
+
+    // Greedy Fruit Mini-Game
+    function setFruitBet(amount, btn) {
+      fruitBet = Number(amount) || 10;
+      document.querySelectorAll('.fruit-bet-btn').forEach(b => {
+        b.className = 'fruit-bet-btn px-3 py-1 rounded-full text-[11px] font-bold bg-white/10 text-slate-200';
+      });
+      if (btn) btn.className = 'fruit-bet-btn px-3 py-1 rounded-full text-[11px] font-extrabold bg-cyan-400 text-[#06181c]';
+    }
+
+    function spinFruit(fruit, mult) {
+      if (!spendRoomCoins(fruitBet, `Greedy Fruit (${fruit})`, 'Game')) return;
+      const winChance = mult <= 3 ? 0.42 : mult <= 10 ? 0.22 : 0.08;
+      const win = Math.random() < winChance;
+      const resEl = document.getElementById('fruitResult');
+      if (win) {
+        const prize = fruitBet * mult;
+        totalGameWon += prize;
+        addRoomCoins(prize, `Greedy Fruit Win (${fruit} x${mult})`, 'Game');
+        if (resEl) resEl.innerHTML = `<span class="text-emerald-300 font-bold">🎉 ${escapeHtml(fruit)} Hit! +${prize.toLocaleString('en-US')}</span>`;
+        showToast(`Won +${prize.toLocaleString('en-US')} coins!`);
+      } else {
+        if (resEl) resEl.innerHTML = `<span class="text-slate-400">Missed on ${escapeHtml(fruit)}. Try again!</span>`;
+      }
+      updateCoinsDisplay();
+    }
+
+    // Copy Room ID (iframe-safe)
+    function copyRoomId() {
+      try {
+        const temp = document.createElement('input');
+        temp.value = roomId;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+      } catch (e) {}
+      showToast('Room ID copied: ' + roomId);
+    }
+
+    // Room Share
+    function shareRoom() {
+      const shareText = `Join my SKY CHAT voice room "${roomName}" (ID: ${roomId})!`;
+      const baseHref = (hasParentBridge() ? window.parent.location.href : window.location.href).split('?')[0];
+      const shareUrl = `${baseHref}?room=${encodeURIComponent(roomId)}`;
+
+      if (navigator.share) {
+        navigator.share({
+          title: `SKY CHAT — ${roomName}`,
+          text: shareText,
+          url: shareUrl
+        }).then(() => {
+          showToast('Room shared successfully!');
+        }).catch((err) => {
+          if (err && err.name !== 'AbortError') fallbackCopyShare(`${shareText}\n${shareUrl}`);
+        });
+      } else {
+        fallbackCopyShare(`${shareText}\n${shareUrl}`);
+      }
+    }
+
+    function fallbackCopyShare(text) {
+      try {
+        const temp = document.createElement('input');
+        temp.value = text;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+      } catch (e) {}
+      showToast('Room invite copied! Share with friends.');
+    }
+
+    // Room Tools Popup Logic (9 Options)
+    let pkActive = false;
+    let effectsOn = true;
+    let soundOn = true;
+    let musicOn = false;
+    let roomLocked = false;
+    const roomModes = ['Voice', 'Party', 'Chill'];
+    let modeIdx = 0;
+
+    function updatePkBar() {
+      const total = pkRed + pkBlue;
+      const redPct = total > 0 ? Math.round((pkRed / total) * 100) : 50;
+      const redScore = document.getElementById('pkRedScore');
+      const blueScore = document.getElementById('pkBlueScore');
+      const redBar = document.getElementById('pkRedBar');
+      const blueBar = document.getElementById('pkBlueBar');
+      if (redScore) redScore.textContent = `RED ${pkRed.toLocaleString('en-US')}`;
+      if (blueScore) blueScore.textContent = `${pkBlue.toLocaleString('en-US')} BLUE`;
+      if (redBar) redBar.style.width = redPct + '%';
+      if (blueBar) blueBar.style.width = (100 - redPct) + '%';
+    }
+
+    function toggleToolPK() {
+      pkActive = !pkActive;
+      if (pkActive) { pkRed = 0; pkBlue = 0; updatePkBar(); }
+      const pkBar = document.getElementById('pkBattleBar');
+      const pkIcon = document.getElementById('toolPKIcon');
+      if (pkBar) pkBar.classList.toggle('hidden', !pkActive);
+      if (pkIcon) pkIcon.classList.toggle('ring-2', pkActive);
+      if (pkIcon) pkIcon.classList.toggle('ring-cyan-400', pkActive);
+      addChat('system', '', pkActive ? '⚔️ PK Battle started in this room!' : 'PK Battle ended.');
+      showToast(pkActive ? 'PK Battle Started!' : 'PK Battle Ended');
+      closeModal('toolsModal');
+    }
+
+    function toolClearChat() {
+      chatMessages.length = 0;
+      chatMessages.push({ type: 'system', text: 'Chat cleared.' });
+      renderChat();
+      showToast('Room chat cleared');
+      closeModal('toolsModal');
+    }
+
+    function toggleToolEffects() {
+      effectsOn = !effectsOn;
+      const fxIcon = document.getElementById('toolEffectsIcon');
+      const pedestal = document.querySelector('.stage-pedestal');
+      if (fxIcon) fxIcon.classList.toggle('opacity-40', !effectsOn);
+      if (pedestal) pedestal.classList.toggle('opacity-20', !effectsOn);
+      document.getElementById('toolEffectsLabel').textContent = effectsOn ? 'Effects' : 'No FX';
+      showToast(effectsOn ? 'Gift effects enabled' : 'Gift effects muted');
+    }
+
+    function toggleToolSound() {
+      soundOn = !soundOn;
+      const sndIcon = document.getElementById('toolSoundIcon');
+      const audio = document.getElementById('localAudioPlayer');
+      if (audio) audio.muted = !soundOn;
+      if (sndIcon) {
+        sndIcon.classList.toggle('text-rose-400', !soundOn);
+        sndIcon.classList.toggle('text-emerald-300', soundOn);
+      }
+      document.getElementById('toolSoundLabel').textContent = soundOn ? 'Sound' : 'Muted';
+      showToast(soundOn ? 'Room sound ON' : 'Room sound MUTED');
+    }
+
+    function cycleToolMode() {
+      modeIdx = (modeIdx + 1) % roomModes.length;
+      const mode = roomModes[modeIdx];
+      document.getElementById('toolModeLabel').textContent = mode;
+      const modeBadge = document.getElementById('badgeRoomMode');
+      if (modeBadge) {
+        modeBadge.textContent = `✨ ${mode} Mode`;
+        modeBadge.classList.remove('hidden');
+      }
+      addChat('system', '', `Room mode switched to: ${mode}`);
+      showToast(`Mode: ${mode}`);
+    }
+
+    const ROOM_BG_THEMES = {
+      obsidian: {
+        name: 'Obsidian (Default)',
+        bg: 'linear-gradient(125deg, transparent 22%, rgba(123, 44, 191, 0.14) 22.3%, transparent 23%), linear-gradient(55deg, transparent 68%, rgba(58, 134, 255, 0.14) 68.3%, transparent 69%), radial-gradient(circle at 18% 12%, rgba(123, 44, 191, 0.28) 0%, transparent 44%), radial-gradient(circle at 86% 24%, rgba(0, 187, 249, 0.16) 0%, transparent 42%), linear-gradient(180deg, #0b0918 0%, #090812 52%, #070d20 100%)'
+      },
+      royalGold: {
+        name: 'Royal Gold',
+        bg: 'linear-gradient(125deg, transparent 22%, rgba(245, 158, 11, 0.16) 22.3%, transparent 23%), radial-gradient(circle at 20% 12%, rgba(245, 158, 11, 0.34) 0%, transparent 48%), radial-gradient(circle at 85% 28%, rgba(217, 119, 6, 0.22) 0%, transparent 45%), linear-gradient(180deg, #1b1206 0%, #0d0904 55%, #160e05 100%)'
+      },
+      neonCyber: {
+        name: 'Neon Cyber',
+        bg: 'linear-gradient(125deg, transparent 22%, rgba(0, 187, 249, 0.18) 22.3%, transparent 23%), radial-gradient(circle at 22% 14%, rgba(6, 182, 212, 0.36) 0%, transparent 48%), radial-gradient(circle at 84% 25%, rgba(59, 130, 246, 0.28) 0%, transparent 46%), linear-gradient(180deg, #051629 0%, #050a16 55%, #07192e 100%)'
+      },
+      crimson: {
+        name: 'Crimson',
+        bg: 'linear-gradient(125deg, transparent 22%, rgba(244, 63, 94, 0.16) 22.3%, transparent 23%), radial-gradient(circle at 20% 12%, rgba(225, 29, 72, 0.36) 0%, transparent 48%), radial-gradient(circle at 85% 28%, rgba(159, 18, 57, 0.25) 0%, transparent 45%), linear-gradient(180deg, #210711 0%, #0d0408 55%, #19060d 100%)'
+      },
+      aurora: {
+        name: 'Aurora',
+        bg: 'linear-gradient(125deg, transparent 22%, rgba(16, 185, 129, 0.16) 22.3%, transparent 23%), radial-gradient(circle at 20% 12%, rgba(16, 185, 129, 0.34) 0%, transparent 48%), radial-gradient(circle at 82% 28%, rgba(124, 58, 237, 0.26) 0%, transparent 48%), linear-gradient(180deg, #051c18 0%, #060b14 55%, #0a1426 100%)'
+      },
+      sunset: {
+        name: 'Sunset',
+        bg: 'linear-gradient(125deg, transparent 22%, rgba(249, 115, 22, 0.16) 22.3%, transparent 23%), radial-gradient(circle at 20% 12%, rgba(249, 115, 22, 0.35) 0%, transparent 48%), radial-gradient(circle at 82% 28%, rgba(219, 39, 119, 0.28) 0%, transparent 48%), linear-gradient(180deg, #220c14 0%, #0d060b 55%, #1b0916 100%)'
+      }
+    };
+
+    function openBgThemePicker() {
+      closeModal('toolsModal');
+      openModal('bgThemeModal');
+    }
+
+    function applyRoomBgTheme(key) {
+      const theme = ROOM_BG_THEMES[key];
+      if (!theme) return;
+      const bg = document.querySelector('.bg-lines');
+      if (bg) bg.style.background = theme.bg;
+
+      document.querySelectorAll('.bg-theme-card').forEach(card => {
+        const isSelected = card.dataset.theme === key;
+        card.classList.toggle('border-2', isSelected);
+        card.classList.toggle('border-cyan-400', isSelected);
+        card.classList.toggle('border', !isSelected);
+        card.classList.toggle('border-white/10', !isSelected);
+        const badge = card.querySelector('.theme-active-badge');
+        if (badge) badge.classList.toggle('hidden', !isSelected);
+      });
+
+      showToast(`Theme applied: ${theme.name}`);
+    }
+
+    function toggleToolMusic() {
+      closeModal('toolsModal');
+      openMusicPlayerPage();
+    }
+
+    // Local Music Player Page Logic
+    const localTracks = [];
+    let currentMusicTab = 'local';
+    let currentTrackIdx = -1;
+    let isMusicPlaying = false;
+
+    function openMusicPlayerPage() {
+      document.getElementById('musicPlayerPage').classList.remove('hidden');
+      renderMusicList();
+    }
+
+    function closeMusicPlayerPage() {
+      document.getElementById('musicPlayerPage').classList.add('hidden');
+    }
+
+    function switchMusicTab(tab) {
+      currentMusicTab = tab;
+      const isLocal = tab === 'local';
+      document.getElementById('musicTabLocal').className = isLocal
+        ? 'relative pb-2 text-[17px] font-extrabold text-slate-900 transition'
+        : 'relative pb-2 text-[17px] font-semibold text-slate-400 transition';
+      document.getElementById('musicTabPlaylist').className = !isLocal
+        ? 'relative pb-2 text-[17px] font-extrabold text-slate-900 transition'
+        : 'relative pb-2 text-[17px] font-semibold text-slate-400 transition';
+      document.getElementById('musicTabLocalBar').classList.toggle('hidden', !isLocal);
+      document.getElementById('musicTabPlaylistBar').classList.toggle('hidden', isLocal);
+      renderMusicList();
+    }
+
+    function handleLocalMusicAdd(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      files.forEach(file => {
+        const url = URL.createObjectURL(file);
+        const cleanName = file.name.replace(/\.[^/.]+$/, '');
+        localTracks.push({ title: cleanName, artist: 'Local Audio', url, inPlaylist: true });
+      });
+      event.target.value = '';
+      renderMusicList();
+      showToast(`${files.length} song(s) added from phone`);
+      if (currentTrackIdx === -1 && localTracks.length > 0) playMusicTrack(0);
+    }
+
+    function renderMusicList() {
+      const list = document.getElementById('musicSongsList');
+      const countEl = document.getElementById('musicSongsCount');
+      const query = (document.getElementById('musicSearchInput')?.value || '').trim().toLowerCase();
+
+      const filtered = localTracks
+        .map((t, idx) => ({ ...t, idx }))
+        .filter(t => (currentMusicTab === 'local' || t.inPlaylist))
+        .filter(t => t.title.toLowerCase().includes(query) || t.artist.toLowerCase().includes(query));
+
+      if (countEl) countEl.textContent = `${filtered.length} song${filtered.length === 1 ? '' : 's'}`;
+
+      if (!filtered.length) {
+        list.innerHTML = `
+          <div class="flex flex-col items-center justify-center py-16 px-6 text-center">
+            <div class="w-16 h-16 rounded-full bg-yellow-100 flex items-center justify-center text-3xl mb-3">🎵</div>
+            <p class="text-sm font-bold text-slate-700">No songs added yet</p>
+            <p class="text-xs text-slate-400 mt-1 mb-4">Tap below to add MP3/audio songs from your phone</p>
+            <button onclick="document.getElementById('localMusicFileInput').click()"
+                    class="px-5 py-2.5 rounded-full bg-yellow-400 text-slate-900 text-xs font-extrabold shadow active:scale-95 transition">
+              + Add Local Songs
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = filtered.map(t => {
+        const isActive = t.idx === currentTrackIdx;
+        const showPause = isActive && isMusicPlaying;
+        return `
+          <div onclick="playMusicTrack(${t.idx})" class="flex items-center justify-between gap-3 px-4 py-3.5 cursor-pointer transition ${isActive ? 'bg-slate-200/80' : 'hover:bg-slate-50'}">
+            <div class="min-w-0 flex-1">
+              <div class="text-[14px] ${isActive ? 'font-bold text-slate-900' : 'font-medium text-slate-600'} truncate">${escapeHtml(t.title)}</div>
+              <div class="text-[11.5px] text-slate-400 mt-0.5 truncate">${escapeHtml(t.artist)}</div>
+            </div>
+            <button type="button" onclick="event.stopPropagation(); playMusicTrack(${t.idx})"
+                    class="w-8 h-8 rounded-full bg-yellow-400 flex items-center justify-center text-white shrink-0 shadow-sm active:scale-90 transition">
+              ${showPause
+                ? `<svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>`
+                : `<svg class="w-3.5 h-3.5 translate-x-[0.5px]" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function playMusicTrack(idx) {
+      const audio = document.getElementById('localAudioPlayer');
+      const track = localTracks[idx];
+      if (!track || !audio) return;
+      if (currentTrackIdx === idx) { toggleMusicPlayPause(); return; }
+      currentTrackIdx = idx;
+      audio.src = track.url;
+      audio.volume = Number(document.getElementById('musicVolumeSlider').value) / 100;
+      audio.play().then(() => {
+        isMusicPlaying = true;
+        updateMusicUI();
+      }).catch(() => showToast('Could not play this audio file'));
+    }
+
+    function toggleMusicPlayPause() {
+      const audio = document.getElementById('localAudioPlayer');
+      if (!audio) return;
+      if (currentTrackIdx === -1) {
+        if (localTracks.length > 0) playMusicTrack(0);
+        else document.getElementById('localMusicFileInput').click();
+        return;
+      }
+      if (audio.paused) {
+        audio.play().catch(() => {});
+        isMusicPlaying = true;
+      } else {
+        audio.pause();
+        isMusicPlaying = false;
+      }
+      updateMusicUI();
+    }
+
+    function updateMusicUI() {
+      const track = localTracks[currentTrackIdx];
+      document.getElementById('musicNowPlayingTitle').textContent = track ? track.title : 'Select a song to play';
+      document.getElementById('musicMainPlayIcon').innerHTML = isMusicPlaying
+        ? '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>'
+        : '<path d="M8 5v14l11-7z"/>';
+
+      const musicBadge = document.getElementById('badgeMusicPlaying');
+      const toolLabel = document.getElementById('toolMusicLabel');
+      const toolIcon = document.getElementById('toolMusicIcon');
+      if (musicBadge) {
+        musicBadge.textContent = track ? `🎵 ${track.title}` : '🎵 Now Playing';
+        musicBadge.classList.toggle('hidden', !isMusicPlaying);
+      }
+      if (toolLabel) toolLabel.textContent = isMusicPlaying ? 'Playing' : 'Music';
+      if (toolIcon) toolIcon.classList.toggle('border-pink-400', isMusicPlaying);
+      musicOn = isMusicPlaying;
+      renderMusicList();
+    }
+
+    function toggleMusicVolumePanel() {
+      document.getElementById('musicVolumePanel').classList.toggle('hidden');
+    }
+
+    function setMusicVolume(val) {
+      const audio = document.getElementById('localAudioPlayer');
+      document.getElementById('musicVolumeVal').textContent = val;
+      if (audio) audio.volume = Number(val) / 100;
+    }
+
+    function seekMusicTrack(pct) {
+      const audio = document.getElementById('localAudioPlayer');
+      if (audio && audio.duration) audio.currentTime = (Number(pct) / 100) * audio.duration;
+    }
+
+    function fmtAudioTime(sec) {
+      if (!isFinite(sec) || sec < 0) return '00:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function toolSendWelcome() {
+      const msg = '👋 Welcome to the room! Feel free to take a mic and chat.';
+      const res = callParentAction({ type: 'sendMessage', text: msg, msgType: 'system' });
+      if (!res || !res.broadcasted) addChat('system', '', msg);
+      showToast('Welcome message sent');
+      closeModal('toolsModal');
+    }
+
+    function toggleToolLockRoom() {
+      roomLocked = !roomLocked;
+      const lockIcon = document.getElementById('toolLockIcon');
+      const lockBadge = document.getElementById('badgeRoomLocked');
+      if (lockIcon) lockIcon.classList.toggle('text-rose-400', roomLocked);
+      if (lockBadge) lockBadge.classList.toggle('hidden', !roomLocked);
+      document.getElementById('toolLockLabel').textContent = roomLocked ? 'Unlock' : 'Lock Room';
+      addChat('system', '', roomLocked ? '🔒 Room locked by ' + currentRole + '.' : '🔓 Room unlocked.');
+      showToast(roomLocked ? 'Room Locked' : 'Room Unlocked');
+    }
+
+    // Room Settings / Edit Page Logic
+    const roomSettingIdx = { superWinner: 0, roomChatPerm: 0, takeMicPerm: 0, numMic: 0 };
+    let superMicOn = false;
+    let roomPasswordOn = false;
+    let roomAnnouncementText = 'Welcome to my room! Join the mic, meet new friends, share your thoughts, and have fun!';
+    let currentEditMode = null;
+    let currentMicPerm = 'Everyone';
+
+    function openRoomSettings() {
+      document.getElementById('settingRoomNameVal').textContent = roomName;
+      document.getElementById('settingAnnouncementVal').textContent = roomAnnouncementText;
+      document.getElementById('roomSettingsPage').classList.remove('hidden');
+    }
+
+    function closeRoomSettings() {
+      document.getElementById('roomSettingsPage').classList.add('hidden');
+    }
+
+    function handleRoomDpUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        if (!isSafeImgSrc(e.target.result)) return;
+        const imgTag = `<img src="${escapeHtml(e.target.result)}" alt="Room DP" class="w-full h-full object-cover" />`;
+        const headerAvatar = document.getElementById('roomHeaderAvatar');
+        const settingAvatar = document.getElementById('settingProfileAvatar');
+        if (headerAvatar) headerAvatar.innerHTML = imgTag;
+        if (settingAvatar) settingAvatar.innerHTML = imgTag;
+        showToast('Room Profile DP updated!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function openEditTextModal(mode) {
+      currentEditMode = mode;
+      const title = document.getElementById('editTextModalTitle');
+      const input = document.getElementById('editTextInput');
+      if (mode === 'roomName') {
+        title.textContent = 'Edit Room Name';
+        input.value = roomName;
+        input.placeholder = 'Enter new room name...';
+      } else {
+        title.textContent = 'Edit Announcement';
+        input.value = roomAnnouncementText;
+        input.placeholder = 'Enter room announcement...';
+      }
+      openModal('editTextModal');
+      setTimeout(() => input.focus(), 80);
+    }
+
+    function saveEditTextModal() {
+      const val = document.getElementById('editTextInput').value.trim();
+      if (!val) { showToast('Please enter a valid text'); return; }
+      if (currentEditMode === 'roomName') {
+        roomName = val;
+        updateHeaderDisplay();
+        callParentAction({ type: 'renameRoom', name: val });
+        addChat('system', '', `Room name changed to: ${val}`);
+        showToast(`Room name updated: ${val}`);
+      } else if (currentEditMode === 'announcement') {
+        roomAnnouncementText = val;
+        document.getElementById('settingAnnouncementVal').textContent = val;
+        chatMessages[1] = { type: 'system', text: escapeHtml(val) };
+        renderChat();
+        showToast('Announcement updated!');
+      }
+      closeModal('editTextModal');
+    }
+
+    function openMicPermModal() {
+      document.querySelectorAll('.mic-perm-opt').forEach(btn => {
+        const active = btn.dataset.perm === currentMicPerm;
+        btn.querySelector('.mic-perm-check').classList.toggle('hidden', !active);
+        btn.classList.toggle('text-cyan-200', active);
+        btn.classList.toggle('text-white', !active);
+      });
+      openModal('micPermModal');
+    }
+
+    function selectMicPerm(perm) {
+      currentMicPerm = perm;
+      document.getElementById('settingMicPermVal').textContent = perm;
+      closeModal('micPermModal');
+      addChat('system', '', `Mic permission set to: ${perm}`);
+      showToast(`Who can take mic: ${perm}`);
+    }
+
+    function cycleSetting(key, options, labelId) {
+      roomSettingIdx[key] = ((roomSettingIdx[key] || 0) + 1) % options.length;
+      const val = options[roomSettingIdx[key]];
+      document.getElementById(labelId).textContent = val;
+      showToast(`Updated to: ${val}`);
+    }
+
+    function toggleRoomPasswordSetting() {
+      roomPasswordOn = !roomPasswordOn;
+      document.getElementById('settingPasswordVal').textContent = roomPasswordOn ? 'On (4-digit)' : 'Off';
+      showToast(roomPasswordOn ? 'Room Password Enabled' : 'Room Password Disabled');
+    }
+
+    function toggleSuperMic() {
+      superMicOn = !superMicOn;
+      const btn = document.getElementById('superMicToggle');
+      const knob = document.getElementById('superMicKnob');
+      btn.classList.toggle('bg-gradient-to-r', superMicOn);
+      btn.classList.toggle('from-[#7b2cbf]', superMicOn);
+      btn.classList.toggle('to-[#00bbf9]', superMicOn);
+      btn.classList.toggle('bg-white/15', !superMicOn);
+      knob.classList.toggle('translate-x-5', superMicOn);
+      showToast(superMicOn ? 'Super Mic ON' : 'Super Mic OFF');
+    }
+
+    // Bind audio progress events once DOM loads
+    document.addEventListener('DOMContentLoaded', () => {
+      const audio = document.getElementById('localAudioPlayer');
+      if (audio) {
+        audio.addEventListener('timeupdate', () => {
+          const cur = audio.currentTime || 0;
+          const dur = audio.duration || 0;
+          document.getElementById('musicCurrentTime').textContent = fmtAudioTime(cur);
+          document.getElementById('musicTotalTime').textContent = fmtAudioTime(dur);
+          document.getElementById('musicSeekBar').value = dur > 0 ? Math.round((cur / dur) * 100) : 0;
+        });
+        audio.addEventListener('ended', () => {
+          if (currentTrackIdx < localTracks.length - 1) playMusicTrack(currentTrackIdx + 1);
+          else { isMusicPlaying = false; updateMusicUI(); }
+        });
+      }
+      hydrateFromParent();
+      renderSeats();
+      renderChat();
+      renderInbox();
+    });
+  </script>
+</body>
+</html>
