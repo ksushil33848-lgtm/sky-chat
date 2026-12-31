@@ -3742,7 +3742,7 @@ let toastTimer = null;
               <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
             </span>
           </div>
-          <button onclick="showToast('Settings opened')" aria-label="Settings"
+          <button onclick="skyOpenSettings()" aria-label="Settings"
                   class="w-9 h-9 rounded-full glass-card flex items-center justify-center text-slate-200 hover:text-white">
             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
           </button>
@@ -3859,9 +3859,9 @@ let toastTimer = null;
 
         <!-- Menu List Group 3 -->
         <div class="glass-card rounded-2xl overflow-hidden divide-y divide-white/5 mb-6">
-          <button onclick="logoutUser()" class="w-full flex items-center justify-between px-4 py-3.5 hover:bg-white/5 transition">
+          <button onclick="skyOpenSettings()" class="w-full flex items-center justify-between px-4 py-3.5 hover:bg-white/5 transition">
             <span class="flex items-center gap-3 text-sm font-semibold text-white"><span>⚙️</span> Settings</span>
-            <span class="flex items-center gap-2 text-xs text-red-300 font-semibold">Log out <svg class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg></span>
+            <svg class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
           </button>
           <button onclick="showToast('Feedback form opened')" class="w-full flex items-center justify-between px-4 py-3.5 hover:bg-white/5 transition">
             <span class="flex items-center gap-3 text-sm font-semibold text-white"><span>💬</span> Feedback</span>
@@ -4099,7 +4099,7 @@ let toastTimer = null;
     }).catch(e=>alert("Google Login Error: "+e.message));
   }
   function guestLogin(){currentUser={isGuest:true};try{const s=localStorage.getItem('skychat_guest');if(s)userData=JSON.parse(s)}catch(e){}$('loginScreen').style.display='none';updateUI();}
-  function logoutUser(){if(currentUser&&!currentUser.isGuest&&auth)auth.signOut();currentUser=null;localStorage.removeItem('skychat_mode');$('loginScreen').style.display='flex';}
+  function logoutUser(){['skySettingsFrame','skyWalletFrame','skyRoomFrame','skyEditFrame'].forEach(id=>{const f=$(id);if(f)f.remove();});if($('miniRoom'))$('miniRoom').style.display='none';if(currentUser&&!currentUser.isGuest&&auth)auth.signOut();currentUser=null;localStorage.removeItem('skychat_mode');$('loginScreen').style.display='flex';}
 if(auth){auth.onAuthStateChanged(u=>{if(u){currentUser=u;$('loginScreen').style.display='none';if(db){db.ref('users/'+u.uid).once('value').then(s=>{if(s.exists())userData=s.val();updateUI();});}else updateUI();}else if(localStorage.getItem('skychat_mode')==='guest'){guestLogin();}});}
   
   function switchTab(id,i){document.querySelectorAll('.page').forEach(p=>p.classList.remove('show'));$(id).classList.add('show');document.querySelectorAll('nav div').forEach((b,idx)=>b.classList.toggle('sel',idx===i));}
@@ -5820,6 +5820,21 @@ function skyApplyWalletAction(p){
   }catch(e){}
   saveUserData(); updateUI(); skyMeRefresh();
   return skyGetWalletData();
+}
+function skyGetSettingsData(){
+  ensureSixDigitId();
+  return {uid:String(userData.uid||''),name:userData.name||'SKY User'};
+}
+function skyOpenSettings(){
+  var old=$('skySettingsFrame'); if(old)old.remove();
+  var f=document.createElement('iframe');
+  f.id='skySettingsFrame'; f.title='Settings'; f.src='settings.html?v='+Date.now();
+  f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:100005;background:#07060f';
+  document.body.appendChild(f);
+}
+function skyCloseSettings(){
+  var f=$('skySettingsFrame'); if(f)f.remove();
+  updateUI(); skyMeRefresh();
 }
 function skyOpenWallet(){
   var old=$('skyWalletFrame'); if(old)old.remove();
