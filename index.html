@@ -3771,8 +3771,8 @@ let toastTimer = null;
             </div>
           </div>
 
-          <div class="w-full h-1.5 bg-black/30 rounded-full mt-3 overflow-hidden">
-            <div id="skyBar" class="h-full w-0 bg-cyan-300 rounded-full"></div>
+          <div class="w-full h-1.5 bg-black/30 rounded-full mt-3 overflow-hidden" style="height:8px">
+            <div id="skyBar" class="h-full bg-white rounded-full" style="width:0%;transition:width 0.45s ease-out"></div>
           </div>
           <p class="text-xs text-purple-100/90 mt-2 mb-4">Complete your info to find better matches</p>
 
@@ -5771,7 +5771,7 @@ function skyMeRefresh(){
   $('uidText').textContent=String(userData.uid).slice(0,8);
   if(userData.photo){$('avatarCircle').innerHTML='<img alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover">';$('avatarCircle').firstChild.src=userData.photo;}
   else $('avatarCircle').textContent=n.charAt(0).toUpperCase();
-  var pc=skyPercent(); $('skyPct').textContent=pc; $('skyBar').style.width=pc+'%';
+  var pc=Math.max(0,Math.min(100,Number(skyPercent())||0)); $('skyPct').textContent=pc; if($('skyBar'))$('skyBar').style.width=pc+'%';
   $('skyCoins').textContent=Number(userData.coins||0).toLocaleString();
   if($('skyDiamonds')) $('skyDiamonds').textContent=Number(userData.diamonds||0).toLocaleString();
   $('skyLevel').textContent='LV.'+(userData.level||1);
