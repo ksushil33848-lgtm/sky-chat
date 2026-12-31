@@ -617,9 +617,7 @@
 
     function handleLogout() {
       if (hasParent() && typeof window.parent.logoutUser === 'function') {
-        if (typeof window.parent.skyCloseSettings === 'function') {
-          window.parent.skyCloseSettings();
-        }
+        // logoutUser khud Settings band karta hai. Pehle band karne se logout ruk jata tha.
         window.parent.logoutUser();
       } else {
         document.getElementById('account-id-value').textContent = '--';
