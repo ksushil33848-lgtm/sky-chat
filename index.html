@@ -12,7 +12,7 @@
   :root{--bg:#021f17;--mid:#0b5d45;--card:#063326;--gold:#d4af37;--gl:#f3d97c;--txt:#fff;--mut:#a3c4b9;--bd:rgba(212,175,55,.35)}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{margin:0;background:var(--bg);color:var(--txt);font-family:Arial,sans-serif;padding-bottom:82px;overflow-x:hidden}
-  #loginScreen{position:fixed;inset:0;z-index:100000;background:radial-gradient(circle at top,#0b5d45 0%,#021f17 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 24px;text-align:center}
+  #loginScreen{position:fixed;inset:0;z-index:100000;background:#0d0f14;display:flex;align-items:center;justify-content:center;padding:0;margin:0}
   .login-logo{width:92px;height:92px;border-radius:26px;background:linear-gradient(145deg,#0b5d45,#021f17);border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:44px;box-shadow:0 0 28px rgba(212,175,55,.35);margin-bottom:18px}
   #loginScreen h1{font-size:32px;margin:0;color:var(--gl);letter-spacing:2px}
   #loginScreen p{color:var(--mut);margin:10px 0 32px;font-size:14px}
@@ -3268,12 +3268,7 @@ body:has(#message-screen.active-page)>nav{display:none}
 <body>
 
 <div id="loginScreen">
-  <div class="login-logo">💎</div>
-  <h1>SKY CHAT</h1>
-  <p>Your World • Your Voice • Royal Green Rooms</p>
-  <button class="btn btn-g" onclick="googleLogin()">🔑 Continue with Google</button>
-  <button class="btn btn-o" onclick="guestLogin()">👤 Enter as Guest (Demo)</button>
-  <div style="font-size:11px;color:var(--mut);margin-top:14px">Powered by Firebase • Safe Login</div>
+  <iframe id="skyLoginFrame" title="SKY Sign In" src="login.html?v=1" style="width:100%;height:100%;border:0;display:block;background:#0d0f14"></iframe>
 </div>
 
 <div id="home-screen" class="app-page active-page">

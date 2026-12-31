@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SKY — Sign In</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #0d0f14;
+      color: #ffffff;
+      overflow: hidden;
+    }
+
+    .viewport-wrapper {
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 25%, #232a36 0%, #0d0f14 70%);
+    }
+
+    .login-screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #1c2430;
+    }
+
+    @media (min-width: 480px) {
+      .login-screen {
+        width: 390px;
+        height: min(844px, 94dvh);
+        border-radius: 36px;
+        box-shadow:
+          0 30px 80px rgba(0, 0, 0, 0.75),
+          0 0 0 1px rgba(255, 255, 255, 0.12);
+      }
+    }
+
+    .bg-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background-size: cover;
+      background-position: center bottom;
+      background-repeat: no-repeat;
+      background-image: linear-gradient(
+        180deg,
+        #1f3044 0%,
+        #4b5c6e 22%,
+        #a39382 44%,
+        #f2c58d 62%,
+        #d99559 78%,
+        #3e3a2d 100%
+      );
+    }
+
+    .bg-scene-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+
+    .bg-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(
+        180deg,
+        rgba(14, 24, 38, 0.42) 0%,
+        rgba(14, 24, 38, 0.12) 38%,
+        rgba(20, 18, 16, 0.08) 60%,
+        rgba(18, 15, 12, 0.55) 100%
+      );
+      pointer-events: none;
+    }
+
+    .hero-brand {
+      position: relative;
+      z-index: 2;
+      padding-top: 16vh;
+      padding-left: 20px;
+      padding-right: 20px;
+      text-align: center;
+      animation: fadeUpLogo 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @media (min-width: 480px) {
+      .hero-brand {
+        padding-top: 120px;
+      }
+    }
+
+    .sky-logo-wrap {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .sky-logo-text {
+      font-family: 'Syne', 'Inter', sans-serif;
+      font-size: clamp(62px, 18vw, 76px);
+      font-weight: 800;
+      font-style: italic;
+      letter-spacing: 0.08em;
+      line-height: 1;
+      color: #ffffff;
+      text-transform: uppercase;
+      text-shadow:
+        0 0 18px rgba(255, 248, 232, 0.72),
+        0 0 38px rgba(255, 224, 178, 0.42),
+        0 6px 22px rgba(20, 24, 32, 0.35);
+      user-select: none;
+    }
+
+    .tagline-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .tagline-line {
+      height: 1px;
+      width: 34px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.85));
+    }
+
+    .tagline-line.right {
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0));
+    }
+
+    .tagline-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 0 6px rgba(255, 255, 255, 0.7);
+      flex-shrink: 0;
+    }
+
+    .tagline-text {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      color: rgba(255, 255, 255, 0.95);
+      text-transform: uppercase;
+      white-space: nowrap;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.4);
+    }
+
+    .login-sheet {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      padding: 28px 24px 26px;
+      border-top-left-radius: 32px;
+      border-top-right-radius: 32px;
+      background: rgba(30, 26, 22, 0.55);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.28);
+      animation: slideUpSheet 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .auth-pill-btn {
+      width: 100%;
+      height: 54px;
+      border: none;
+      border-radius: 50px;
+      background: #ffffff;
+      color: #1a1a1a;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      cursor: pointer;
+      box-shadow:
+        0 6px 20px rgba(0, 0, 0, 0.22),
+        0 1px 2px rgba(0, 0, 0, 0.08);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+    }
+
+    .auth-pill-btn:hover {
+      background: #f9fafb;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    .auth-pill-btn:active {
+      transform: scale(0.97);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .auth-pill-btn + .auth-pill-btn {
+      margin-top: 14px;
+    }
+
+    .other-methods-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 20px;
+      margin-bottom: 22px;
+    }
+
+    .other-methods-btn {
+      background: transparent;
+      border: none;
+      padding: 6px 10px;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .other-methods-btn span {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-color: rgba(255, 255, 255, 0.85);
+    }
+
+    .other-methods-btn:hover {
+      opacity: 0.88;
+    }
+
+    .other-methods-btn:active {
+      transform: scale(0.96);
+    }
+
+    .legal-footer {
+      text-align: center;
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: rgba(255, 255, 255, 0.88);
+      padding: 0 4px;
+      margin: 0;
+    }
+
+    .legal-link {
+      color: #ffffff;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: inherit;
+      font-family: inherit;
+      font-weight: 500;
+    }
+
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      background: rgba(8, 10, 14, 0.58);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .modal-backdrop.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      padding: 20px 22px 28px;
+      border-top-left-radius: 28px;
+      border-top-right-radius: 28px;
+      background: rgba(24, 22, 20, 0.92);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      transform: translateY(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-backdrop.show .modal-sheet {
+      transform: translateY(0);
+    }
+
+    .modal-handle {
+      width: 40px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.26);
+      margin: 0 auto 16px;
+    }
+
+    .modal-option-btn {
+      width: 100%;
+      height: 50px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      font-size: 14.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 12px;
+      padding: 0 16px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .modal-option-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .modal-option-btn:active {
+      transform: scale(0.98);
+    }
+
+    .toast-msg {
+      position: absolute;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      z-index: 40;
+      background: rgba(18, 20, 26, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(12px);
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .toast-msg.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @keyframes fadeUpLogo {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideUpSheet {
+      from { opacity: 0.4; transform: translateY(48px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes balloonFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .balloon-anim-1 { animation: balloonFloat 6s ease-in-out infinite; }
+    .balloon-anim-2 { animation: balloonFloat 8s ease-in-out infinite reverse; }
+  </style>
+</head>
+<body>
+  <div class="viewport-wrapper">
+    <div id="skyLoginInner" class="login-screen" role="main" aria-label="SKY Sign In Screen">
+
+      <!-- Toast Feedback -->
+      <div id="skyToast" class="toast-msg" role="status" aria-live="polite"></div>
+
+      <!-- Scenic Background Layer -->
+      <div id="bgLayer" class="bg-layer">
+        <svg id="bgFallbackSvg" class="bg-scene-svg" viewBox="0 0 390 844" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#223142" />
+              <stop offset="28%" stop-color="#5a6b7a" />
+              <stop offset="48%" stop-color="#c9ab88" />
+              <stop offset="62%" stop-color="#ffe1a8" />
+              <stop offset="76%" stop-color="#d89c60" />
+              <stop offset="100%" stop-color="#3c3a2c" />
+            </linearGradient>
+            <radialGradient id="sunGlow" cx="12%" cy="51%" r="48%">
+              <stop offset="0%" stop-color="#fff8e1" stop-opacity="0.98" />
+              <stop offset="28%" stop-color="#ffd58c" stop-opacity="0.68" />
+              <stop offset="65%" stop-color="#e39d5b" stop-opacity="0.22" />
+              <stop offset="100%" stop-color="#e39d5b" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="ridgeFar" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#9e8772" stop-opacity="0.72" />
+              <stop offset="100%" stop-color="#5f5343" stop-opacity="0.95" />
+            </linearGradient>
+            <linearGradient id="ridgeMid" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#6e6347" />
+              <stop offset="100%" stop-color="#3d3a27" />
+            </linearGradient>
+            <linearGradient id="ridgeNear" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#574d33" />
+              <stop offset="55%" stop-color="#342d21" />
+              <stop offset="100%" stop-color="#1e1914" />
+            </linearGradient>
+            <linearGradient id="cloudMist" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffe8c2" stop-opacity="0.58" />
+              <stop offset="100%" stop-color="#cbb092" stop-opacity="0.08" />
+            </linearGradient>
+          </defs>
+
+          <rect width="390" height="844" fill="url(#skyGrad)" />
+          <rect width="390" height="844" fill="url(#sunGlow)" />
+          <ellipse cx="320" cy="405" rx="140" ry="26" fill="#fff2d6" fill-opacity="0.25" />
+          <ellipse cx="90" cy="360" rx="160" ry="22" fill="#ffe7c2" fill-opacity="0.2" />
+
+          <g class="balloon-anim-1" transform="translate(294, 384)">
+            <ellipse cx="0" cy="0" rx="11" ry="13.5" fill="#7c6348" />
+            <path d="M-4,-12.5 C-6,-4 -6,4 -3,13 M4,-12.5 C6,-4 6,4 3,13" stroke="#e8c391" stroke-width="1.2" fill="none" stroke-opacity="0.7" />
+            <line x1="-2.5" y1="13" x2="-1.5" y2="17" stroke="#3c2f23" stroke-width="0.8" />
+            <line x1="2.5" y1="13" x2="1.5" y2="17" stroke="#3c2f23" stroke-width="0.8" />
+            <rect x="-2.2" y="16.5" width="4.4" height="3.2" rx="0.6" fill="#3a2c20" />
+          </g>
+
+          <g class="balloon-anim-2" transform="translate(268, 418) scale(0.55)">
+            <ellipse cx="0" cy="0" rx="11" ry="13.5" fill="#6b5e50" />
+            <rect x="-2" y="16" width="4" height="3" rx="0.5" fill="#3a2c20" />
+          </g>
+
+          <path d="M0,492 Q70,470 135,482 Q210,495 275,470 Q340,446 390,462 L390,620 L0,620 Z" fill="url(#ridgeFar)" />
+          <path d="M0,498 Q95,476 190,502 Q290,484 390,506 L390,585 L0,585 Z" fill="url(#cloudMist)" />
+          <path d="M0,518 Q120,496 240,516 Q320,504 390,522 L390,600 L0,600 Z" fill="#f7dec0" fill-opacity="0.22" />
+          <path d="M0,535 Q85,512 175,544 Q285,510 390,530 L390,844 L0,844 Z" fill="url(#ridgeMid)" />
+          <path d="M0,590 Q120,552 245,582 Q335,604 390,636 L390,844 L0,844 Z" fill="url(#ridgeNear)" />
+
+          <g fill="#221c17" transform="translate(82, 434)">
+            <circle cx="8" cy="11" r="8.5" />
+            <path d="M-2,24 C2,20 14,20 18,24 L21,68 C21,72 17,74 14,74 L14,124 L7,124 L6,82 L3,82 L2,124 L-5,124 L-4,66 Z" />
+          </g>
+          <g fill="#28211b" transform="translate(114, 496)">
+            <circle cx="9" cy="8" r="7.5" />
+            <path d="M-1,18 C4,16 14,18 17,24 L21,46 L34,48 C37,49 38,53 35,58 L30,72 L24,72 L26,56 L6,54 C0,52 -2,45 -1,38 Z" />
+          </g>
+          <g fill="#1f1914" transform="translate(148, 492)">
+            <circle cx="10" cy="8" r="8" />
+            <path d="M0,19 C6,16 16,18 20,26 L23,50 L38,50 C42,50 44,54 42,60 L37,79 L30,79 L32,59 L12,59 C4,58 0,52 0,44 Z" />
+          </g>
+        </svg>
+      </div>
+
+      <div class="bg-overlay"></div>
+
+      <!-- Top Hero Branding -->
+      <header class="hero-brand">
+        <div class="sky-logo-wrap">
+          <span class="sky-logo-text">SKY</span>
+        </div>
+        <div class="tagline-row">
+          <span class="tagline-line" aria-hidden="true"></span>
+          <span class="tagline-dot" aria-hidden="true"></span>
+          <p class="tagline-text">Welcome to enjoy with friends</p>
+          <span class="tagline-dot" aria-hidden="true"></span>
+          <span class="tagline-line right" aria-hidden="true"></span>
+        </div>
+      </header>
+
+      <!-- Bottom Glassmorphism Login Sheet -->
+      <section class="login-sheet" aria-label="Sign in options">
+        <button type="button" class="auth-pill-btn" onclick="handleGoogleLogin()">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#EA4335" d="M12 5.04c1.73 0 3.28.6 4.5 1.76l3.36-3.36C17.82 1.54 15.16.4 12 .4 7.36.4 3.35 3.06 1.4 6.94l3.92 3.04C6.24 7.12 8.88 5.04 12 5.04z"/>
+            <path fill="#4285F4" d="M23.64 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.52c-.28 1.51-1.13 2.79-2.41 3.65l3.74 2.9c2.19-2.02 3.79-5 3.79-8.76z"/>
+            <path fill="#FBBC05" d="M5.32 14.02A7.18 7.18 0 0 1 4.94 12c0-.7.13-1.38.38-2.02L1.4 6.94A11.58 11.58 0 0 0 .4 12c0 1.87.45 3.64 1.24 5.21l3.68-3.19z"/>
+            <path fill="#34A853" d="M12 23.6c3.24 0 5.95-1.07 7.93-2.91l-3.74-2.9c-1.07.72-2.44 1.15-4.19 1.15-3.12 0-5.76-2.08-6.68-4.92l-3.68 3.19C3.35 20.94 7.36 23.6 12 23.6z"/>
+          </svg>
+          <span>Sign in with Google</span>
+        </button>
+
+        <button type="button" class="auth-pill-btn" onclick="handleFacebookLogin()">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="11.5" fill="#1877F2"/>
+            <path fill="#ffffff" d="M16.12 12.67l.51-3.32h-3.19V7.19c0-.91.45-1.8 1.88-1.8h1.45V2.56s-1.32-.22-2.58-.22c-2.63 0-4.35 1.59-4.35 4.48v2.53H6.92v3.32h2.92v8.03a11.7 11.7 0 0 0 3.6 0v-8.03h2.68z"/>
+          </svg>
+          <span>Sign in with Facebook</span>
+        </button>
+
+        <div class="other-methods-wrap">
+          <button type="button" class="other-methods-btn" onclick="openOtherMethodsModal()">
+            <span>Other Login Methods</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+        </div>
+
+        <p class="legal-footer">
+          Sign up and agree
+          <button type="button" class="legal-link" onclick="openInfoModal('User Agreement', 'By signing in to SKY Chat, you agree to follow our community guidelines, respect other users in voice rooms, and avoid spam or abusive behavior.')">User Agreement</button>
+          Learn how we use your data on our website
+          <button type="button" class="legal-link" onclick="openInfoModal('Privacy Policy', 'SKY Chat only uses your basic account profile (name, photo, and ID) to manage your rooms, seats, and coins securely in Firebase.')">Privacy Policy</button>
+        </p>
+      </section>
+
+      <!-- Other Login Methods Modal -->
+      <div id="otherMethodsModal" class="modal-backdrop" onclick="handleBackdropClick(event, 'otherMethodsModal')">
+        <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="otherMethodsTitle">
+          <div class="modal-handle"></div>
+          <div class="flex items-center justify-between mb-4">
+            <h2 id="otherMethodsTitle" class="text-base font-semibold text-white">Other Login Methods</h2>
+            <button type="button" onclick="closeModal('otherMethodsModal')" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white/80 hover:bg-white/20" aria-label="Close">
+              &times;
+            </button>
+          </div>
+
+          <button type="button" class="modal-option-btn" onclick="handleGuestLogin()">
+            <span class="w-7 h-7 rounded-full bg-amber-400/20 text-amber-300 flex items-center justify-center text-sm">&#9733;</span>
+            <span>Continue as Guest</span>
+          </button>
+
+          <button type="button" class="modal-option-btn" onclick="handlePhoneLogin()">
+            <span class="w-7 h-7 rounded-full bg-emerald-400/20 text-emerald-300 flex items-center justify-center text-sm">&#9742;</span>
+            <span>Sign in with Phone</span>
+          </button>
+
+          <button type="button" class="modal-option-btn" onclick="handleEmailLogin()">
+            <span class="w-7 h-7 rounded-full bg-sky-400/20 text-sky-300 flex items-center justify-center text-sm">&#9993;</span>
+            <span>Sign in with Email</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Legal Info Modal -->
+      <div id="infoModal" class="modal-backdrop" onclick="handleBackdropClick(event, 'infoModal')">
+        <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+          <div class="modal-handle"></div>
+          <div class="flex items-center justify-between mb-3">
+            <h2 id="infoModalTitle" class="text-base font-semibold text-white">Information</h2>
+            <button type="button" onclick="closeModal('infoModal')" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white/80 hover:bg-white/20" aria-label="Close">
+              &times;
+            </button>
+          </div>
+          <p id="infoModalBody" class="text-sm text-white/80 leading-relaxed mb-5"></p>
+          <button type="button" class="auth-pill-btn" style="height: 46px; font-size: 14.5px;" onclick="closeModal('infoModal')">
+            Got it
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('skyToast');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+    }
+
+    function openOtherMethodsModal() {
+      document.getElementById('otherMethodsModal').classList.add('show');
+    }
+
+    function openInfoModal(title, bodyText) {
+      document.getElementById('infoModalTitle').textContent = title;
+      document.getElementById('infoModalBody').textContent = bodyText;
+      document.getElementById('infoModal').classList.add('show');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('show');
+    }
+
+    function handleBackdropClick(event, modalId) {
+      if (event.target.id === modalId) closeModal(modalId);
+    }
+
+    function getParentFn(name) {
+      try {
+        if (window.parent && window.parent !== window && typeof window.parent[name] === 'function') {
+          return window.parent[name];
+        }
+      } catch (e) {}
+      if (typeof window[name] === 'function') return window[name];
+      return null;
+    }
+
+    function handleGoogleLogin() {
+      const fn = getParentFn('googleLogin');
+      if (fn) {
+        fn();
+      } else {
+        showToast('Google sign-in unavailable');
+      }
+    }
+
+    function handleFacebookLogin() {
+      const fn = getParentFn('facebookLogin');
+      if (fn) {
+        fn();
+      } else {
+        showToast('Facebook login coming soon');
+      }
+    }
+
+    function handleGuestLogin() {
+      closeModal('otherMethodsModal');
+      const fn = getParentFn('guestLogin');
+      if (fn) {
+        fn();
+      } else {
+        showToast('Guest login unavailable');
+      }
+    }
+
+    function handlePhoneLogin() {
+      closeModal('otherMethodsModal');
+      showToast('Phone sign-in coming soon');
+    }
+
+    function handleEmailLogin() {
+      closeModal('otherMethodsModal');
+      showToast('Email sign-in coming soon');
+    }
+  </script>
+</body>
+</html>
