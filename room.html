@@ -1237,6 +1237,10 @@
     let demoCoins = 100000;
     let totalGameWon = 0;
     let rocketPct = 0;
+    let rocketLaunched = false;
+    let rocketLaunchTimer = null;
+    let roomCustomPhoto = '';
+    let gameActive = false;
     let selectedGift = { name: 'Rose', price: 100, icon: '🌹' };
     let selectedCombo = 1;
     let activeSeatIdx = null;
@@ -1310,8 +1314,12 @@
       if (editInput) editInput.value = roomName;
       if (settingName) settingName.textContent = roomName;
       const roomInitial = escapeHtml((roomName || 'R').charAt(0).toUpperCase());
-      if (roomAv && !roomAv.querySelector('img')) roomAv.textContent = roomInitial;
-      if (setAv && !setAv.querySelector('img')) setAv.textContent = roomInitial;
+      const roomDpSrc = isSafeImgSrc(roomCustomPhoto) ? roomCustomPhoto : (isSafeImgSrc(currentUserPhoto) ? currentUserPhoto : '');
+      const dpHtml = roomDpSrc
+        ? `<img src="${escapeHtml(roomDpSrc)}" alt="Room DP" class="w-full h-full object-cover" />`
+        : roomInitial;
+      if (roomAv) roomAv.innerHTML = dpHtml;
+      if (setAv) setAv.innerHTML = dpHtml;
       if (userAv) {
         if (isSafeImgSrc(currentUserPhoto)) {
           userAv.innerHTML = `<img src="${escapeHtml(currentUserPhoto)}" alt="" class="w-full h-full object-cover" />`;
@@ -1439,8 +1447,24 @@
         myMicOn = !data.micMuted;
         drawMicButton();
       }
+      if (data.roomPhoto && isSafeImgSrc(data.roomPhoto)) {
+        roomCustomPhoto = String(data.roomPhoto);
+      }
       updateHeaderDisplay();
       updateCoinsDisplay();
+    }
+
+    function syncRoomStatusToParent() {
+      callParentAction({
+        type: 'roomStatus',
+        rocketPct: Math.max(0, Math.min(100, Number(rocketPct) || 0)),
+        rocketLaunched: !!rocketLaunched,
+        pkActive: !!pkActive,
+        musicOn: !!musicOn,
+        roomLocked: !!(roomLocked || roomPasswordOn),
+        roomMode: (typeof roomModes !== 'undefined' && roomModes[modeIdx]) ? roomModes[modeIdx] : 'Voice',
+        gameActive: !!gameActive
+      });
     }
 
     // Toast Helper
@@ -2096,13 +2120,20 @@
       rocketPct = Math.min(100, rocketPct + boost);
       updateRocketDisplay();
       if (rocketPct >= 100) {
+        rocketLaunched = true;
+        syncRoomStatusToParent();
         addRoomCoins(500, 'Rocket Launch Reward', 'Reward');
         addChat('gift', 'SKY', '🚀 Rocket Launched! +500 Coins reward awarded!');
         showGiftBurst('🚀', 'ROCKET LAUNCH +500!');
-        setTimeout(() => {
+        clearTimeout(rocketLaunchTimer);
+        rocketLaunchTimer = setTimeout(() => {
           rocketPct = 0;
+          rocketLaunched = false;
           updateRocketDisplay();
-        }, 900);
+          syncRoomStatusToParent();
+        }, 12000);
+      } else {
+        syncRoomStatusToParent();
       }
     }
 
@@ -2129,6 +2160,8 @@
       frame.allow = 'autoplay';
       frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:900;background:#06040e;';
       document.body.appendChild(frame);
+      gameActive = true;
+      syncRoomStatusToParent();
     }
 
     function closeLuckyWheel() {
@@ -2140,6 +2173,8 @@
         }
       } catch (e) {}
       frame.remove();
+      gameActive = false;
+      syncRoomStatusToParent();
       updateCoinsDisplay();
     }
 
@@ -2268,6 +2303,7 @@
       if (pkIcon) pkIcon.classList.toggle('ring-cyan-400', pkActive);
       addChat('system', '', pkActive ? '⚔️ PK Battle started in this room!' : 'PK Battle ended.');
       showToast(pkActive ? 'PK Battle Started!' : 'PK Battle Ended');
+      syncRoomStatusToParent();
       closeModal('toolsModal');
     }
 
@@ -2313,6 +2349,7 @@
       }
       addChat('system', '', `Room mode switched to: ${mode}`);
       showToast(`Mode: ${mode}`);
+      syncRoomStatusToParent();
     }
 
     const ROOM_BG_THEMES = {
@@ -2510,6 +2547,7 @@
       if (toolLabel) toolLabel.textContent = isMusicPlaying ? 'Playing' : 'Music';
       if (toolIcon) toolIcon.classList.toggle('border-pink-400', isMusicPlaying);
       musicOn = isMusicPlaying;
+      syncRoomStatusToParent();
       renderMusicList();
     }
 
@@ -2552,6 +2590,7 @@
       document.getElementById('toolLockLabel').textContent = roomLocked ? 'Unlock' : 'Lock Room';
       addChat('system', '', roomLocked ? '🔒 Room locked by ' + currentRole + '.' : '🔓 Room unlocked.');
       showToast(roomLocked ? 'Room Locked' : 'Room Unlocked');
+      syncRoomStatusToParent();
     }
 
     // Room Settings / Edit Page Logic
@@ -2577,13 +2616,41 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = function (e) {
-        if (!isSafeImgSrc(e.target.result)) return;
-        const imgTag = `<img src="${escapeHtml(e.target.result)}" alt="Room DP" class="w-full h-full object-cover" />`;
-        const headerAvatar = document.getElementById('roomHeaderAvatar');
-        const settingAvatar = document.getElementById('settingProfileAvatar');
-        if (headerAvatar) headerAvatar.innerHTML = imgTag;
-        if (settingAvatar) settingAvatar.innerHTML = imgTag;
-        showToast('Room Profile DP updated!');
+        const raw = e.target.result;
+        if (!isSafeImgSrc(raw)) return;
+        const applyDp = (finalSrc) => {
+          roomCustomPhoto = finalSrc;
+          const imgTag = `<img src="${escapeHtml(finalSrc)}" alt="Room DP" class="w-full h-full object-cover" />`;
+          const headerAvatar = document.getElementById('roomHeaderAvatar');
+          const settingAvatar = document.getElementById('settingProfileAvatar');
+          if (headerAvatar) headerAvatar.innerHTML = imgTag;
+          if (settingAvatar) settingAvatar.innerHTML = imgTag;
+          callParentAction({ type: 'roomPhoto', photo: finalSrc });
+          showToast('Room Profile DP updated!');
+        };
+        // Resize to lightweight 360px JPEG so Firebase Home feed loads fast
+        const img = new Image();
+        img.onload = function () {
+          try {
+            const maxDim = 360;
+            let w = img.naturalWidth || img.width;
+            let h = img.naturalHeight || img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            const c = document.createElement('canvas');
+            c.width = Math.max(1, w);
+            c.height = Math.max(1, h);
+            const ctx = c.getContext('2d');
+            ctx.drawImage(img, 0, 0, c.width, c.height);
+            applyDp(c.toDataURL('image/jpeg', 0.78));
+          } catch (err) {
+            applyDp(raw);
+          }
+        };
+        img.onerror = function () { applyDp(raw); };
+        img.src = raw;
       };
       reader.readAsDataURL(file);
     }
@@ -2653,6 +2720,7 @@
       roomPasswordOn = !roomPasswordOn;
       document.getElementById('settingPasswordVal').textContent = roomPasswordOn ? 'On (4-digit)' : 'Off';
       showToast(roomPasswordOn ? 'Room Password Enabled' : 'Room Password Disabled');
+      syncRoomStatusToParent();
     }
 
     function toggleSuperMic() {
