@@ -2097,6 +2097,45 @@
       const target = selectedGiftRecipient === 'All' ? 'everyone on mic' : selectedGiftRecipient;
       if (!spendRoomCoins(total, `Gift: ${selectedGift.name} x${selectedCombo}`, 'Gift')) return;
 
+      // Resolve real gift recipient UID(s) to credit Diamonds equal to gift coin value
+      const recipientMap = {};
+      const addRec = (uid, name) => {
+        const cleanUid = String(uid || '').trim();
+        if (!cleanUid || recipientMap[cleanUid]) return;
+        recipientMap[cleanUid] = { uid: cleanUid, name: String(name || 'Host') };
+      };
+      if (selectedGiftRecipient === 'All') {
+        seats.forEach(s => {
+          if (s.occupant && s.uid) addRec(s.uid, s.occupant);
+        });
+        if (Object.keys(recipientMap).length === 0) {
+          addRec(roomOwnerUid || roomId, 'Host');
+        }
+      } else if (selectedGiftRecipient === 'Host') {
+        addRec(roomOwnerUid || roomId, 'Host');
+      } else {
+        const matchSeat = seats.find(s => s.occupant === selectedGiftRecipient && s.uid);
+        if (matchSeat) addRec(matchSeat.uid, matchSeat.occupant);
+        else addRec(roomOwnerUid || roomId, selectedGiftRecipient);
+      }
+      const recipients = Object.values(recipientMap);
+      if (recipients.length > 0 && total > 0) {
+        const baseShare = Math.floor(total / recipients.length);
+        const remainder = total - (baseShare * recipients.length);
+        const shares = recipients.map((r, idx) => ({
+          uid: r.uid,
+          name: r.name,
+          amount: baseShare + (idx === 0 ? remainder : 0)
+        })).filter(r => r.amount > 0);
+        callParentAction({
+          type: 'sendGiftDiamonds',
+          recipients: shares,
+          giftName: selectedGift.name,
+          giftIcon: selectedGift.icon || '🎁',
+          combo: selectedCombo
+        });
+      }
+
       const boost = selectedGift.name === 'Rose' ? 5 : selectedGift.name === 'Heart Balloon' ? 8 : selectedGift.name === 'Cannon Salute' ? 15 : 30;
       advanceRocket(boost);
 
@@ -2105,7 +2144,6 @@
         else pkBlue += total;
         updatePkBar();
       }
-
       const giftMsg = `${selectedGift.icon || '🎁'} ${CURRENT_USER} sent ${selectedGift.name} x${selectedCombo} to ${target}!`;
       const res = callParentAction({ type: 'sendMessage', text: giftMsg, msgType: 'gift' });
       if (!res || !res.broadcasted) {
