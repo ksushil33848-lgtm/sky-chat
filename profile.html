@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SKY CHAT — User Profile</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-void: #07060f;
+      --bg-indigo: #0f0c29;
+      --bg-card: rgba(20, 16, 44, 0.85);
+      --purple: #7c3aed;
+      --purple-light: #8b5cf6;
+      --blue: #3b82f6;
+      --gold: #f5d061;
+      --border-glow: rgba(139, 92, 246, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: #f8fafc;
+      overflow: hidden;
+      background: transparent;
+    }
+
+    body.standalone-bg {
+      background:
+        radial-gradient(circle at 18% 12%, rgba(124, 58, 237, 0.2), transparent 40%),
+        radial-gradient(circle at 82% 88%, rgba(59, 130, 246, 0.16), transparent 40%),
+        #030208;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, var(--bg-indigo) 0%, var(--bg-void) 100%);
+    }
+
+    .app-shell.room-overlay-mode {
+      background: transparent;
+    }
+
+    body.standalone-bg .app-shell {
+      max-width: 420px;
+    }
+
+    @media (min-width: 640px) {
+      body.standalone-bg .app-shell {
+        height: min(860px, 95vh);
+        border-radius: 34px;
+        border: 1px solid rgba(139, 92, 246, 0.32);
+        box-shadow:
+          0 30px 90px rgba(0, 0, 0, 0.88),
+          0 0 0 1px rgba(245, 208, 97, 0.12) inset;
+      }
+    }
+
+    .glass-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-glow);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.06) inset;
+    }
+
+    @keyframes bannerShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .cover-banner {
+      background: linear-gradient(125deg, #2e1065, #7c3aed, #2563eb, #4c1d95, #0f0c29);
+      background-size: 300% 300%;
+      animation: bannerShift 9s ease infinite;
+    }
+
+    @keyframes spinFrame {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .avatar-frame-ring {
+      background: conic-gradient(from 0deg, #f5d061, #8b5cf6, #3b82f6, #f472b6, #f5d061);
+      animation: spinFrame 6s linear infinite;
+    }
+
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .profile-header {
+      transition: background-color 0.25s ease, border-color 0.25s ease, backdrop-filter 0.25s ease;
+    }
+    .profile-header.scrolled {
+      background: rgba(11, 8, 28, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(139, 92, 246, 0.25);
+    }
+
+    .view-pill {
+      transition: all 0.22s ease;
+    }
+    .view-pill.active {
+      background: linear-gradient(90deg, #7c3aed, #3b82f6);
+      color: #ffffff;
+      box-shadow: 0 2px 12px rgba(124, 58, 237, 0.5);
+    }
+
+    .sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      background: rgba(4, 3, 12, 0.72);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .bottom-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      transform: translateY(105%);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .bottom-sheet.open {
+      transform: translateY(0);
+    }
+
+    @keyframes cardSlideUp {
+      from { transform: translateY(48px); opacity: 0.2; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .room-card-sheet {
+      animation: cardSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .btn-gradient {
+      background: linear-gradient(95deg, #7c3aed 0%, #3b82f6 100%);
+      box-shadow: 0 6px 20px rgba(124, 58, 237, 0.42), 0 1px 0 rgba(255, 255, 255, 0.2) inset;
+      transition: transform 0.14s ease, filter 0.18s ease;
+    }
+    .btn-gradient:active {
+      transform: scale(0.96);
+    }
+
+    .toast-msg {
+      position: absolute;
+      top: 66px;
+      left: 50%;
+      z-index: 90;
+      transform: translate(-50%, -14px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      white-space: nowrap;
+      max-width: 90%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast-msg.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <main id="appShell" class="app-shell" aria-label="SKY CHAT User ID and Profile">
+
+    <!-- Optional View Switcher (shown in standalone preview or own profile) -->
+    <div id="topSwitcher" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1 p-1 rounded-full bg-[#07060f]/80 border border-purple-400/30 backdrop-blur-md shadow-lg">
+      <button type="button" id="tab-full" onclick="switchView('full')" class="view-pill active px-3 py-1 rounded-full text-[11px] font-semibold text-gray-200">
+        Full Profile
+      </button>
+      <button type="button" id="tab-room" onclick="switchView('room')" class="view-pill px-3 py-1 rounded-full text-[11px] font-semibold text-gray-300">
+        Room Card
+      </button>
+    </div>
+
+    <!-- ==================== VIEW 1: FULL USER PROFILE / ID PAGE ==================== -->
+    <section id="view-full-profile" class="relative flex-1 flex flex-col overflow-hidden bg-gradient-to-b from-[#0f0c29] to-[#07060f]">
+
+      <!-- Sticky Header Bar -->
+      <header id="profile-header" class="profile-header absolute top-0 left-0 right-0 z-20 h-14 px-3.5 flex items-center justify-between border-b border-transparent">
+        <button type="button" onclick="handleBack()" class="w-9 h-9 rounded-full bg-black/30 hover:bg-black/50 backdrop-blur-md flex items-center justify-center text-white active:scale-90 transition" aria-label="Back">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+
+        <!-- Compact Name shown on Scroll -->
+        <div id="header-compact-user" class="flex items-center gap-2 opacity-0 pointer-events-none transition-opacity duration-200 max-w-[60%]">
+          <div id="compactAvatar" class="w-7 h-7 rounded-full bg-gradient-to-br from-purple-500 to-blue-600 border border-yellow-300/70 flex items-center justify-center text-xs font-extrabold text-white overflow-hidden shrink-0">S</div>
+          <span id="compactName" class="text-sm font-bold text-white tracking-tight truncate">SKY User</span>
+        </div>
+
+        <button type="button" id="moreHeaderBtn" onclick="openMoreSheet()" class="w-9 h-9 rounded-full bg-black/30 hover:bg-black/50 backdrop-blur-md flex items-center justify-center text-white active:scale-90 transition" aria-label="More Options">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+            <circle cx="5" cy="12" r="2" />
+            <circle cx="12" cy="12" r="2" />
+            <circle cx="19" cy="12" r="2" />
+          </svg>
+        </button>
+      </header>
+
+      <!-- Scrollable Profile Content -->
+      <div id="profile-scroll" class="flex-1 overflow-y-auto no-scrollbar pb-24">
+
+        <!-- Animated Gradient Cover Banner -->
+        <div class="cover-banner relative h-44 w-full overflow-hidden">
+          <div class="absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-[#07060f]"></div>
+          <div class="absolute -top-8 -right-8 w-36 h-36 rounded-full bg-yellow-300/20 blur-2xl"></div>
+          <div class="absolute bottom-2 left-6 w-28 h-28 rounded-full bg-blue-400/25 blur-2xl"></div>
+        </div>
+
+        <!-- Profile Identity Block -->
+        <div class="relative px-4 -mt-14 z-10">
+          <!-- Floating Avatar with 3D Rotating Frame -->
+          <div class="flex items-end justify-between">
+            <div class="relative w-[92px] h-[92px] rounded-full flex items-center justify-center p-[3px] shadow-[0_10px_30px_rgba(124,58,237,0.55)]">
+              <div class="avatar-frame-ring absolute inset-0 rounded-full"></div>
+              <div id="fullAvatar" class="relative w-full h-full rounded-full bg-gradient-to-br from-[#2e1065] via-[#4c1d95] to-[#1e3a8a] border-2 border-[#07060f] flex items-center justify-center overflow-hidden">
+                <span class="text-3xl font-black text-white drop-shadow">S</span>
+              </div>
+              <!-- Online Dot -->
+              <span class="absolute bottom-1 right-1 w-4 h-4 rounded-full bg-emerald-400 border-2 border-[#07060f] shadow-[0_0_8px_#34d399]"></span>
+            </div>
+
+            <button type="button" onclick="switchView('room')" class="mb-2 px-3 py-1.5 rounded-full glass-card text-[11px] font-semibold text-purple-200 hover:border-yellow-400/50 active:scale-95 transition flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-yellow-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+              </svg>
+              Room Card
+            </button>
+          </div>
+
+          <!-- Name Row + Flag + Badges -->
+          <div class="mt-3 flex items-center gap-2 flex-wrap">
+            <span id="fullFlag" class="inline-flex shrink-0"></span>
+            <h1 id="fullName" class="text-xl font-extrabold tracking-tight text-white">SKY User</h1>
+            <span id="fullSvipBadge" class="hidden px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-600 text-[10px] font-black text-[#1a1000] tracking-wider shadow-[0_0_10px_rgba(245,208,97,0.45)]">
+              SVIP
+            </span>
+            <span id="fullNewBadge" class="hidden px-1.5 py-0.5 rounded-full bg-purple-600/80 border border-purple-300/40 text-[9px] font-bold text-white uppercase">
+              NEW
+            </span>
+          </div>
+
+          <!-- Bio line (only shown when user has written one) -->
+          <p id="fullBio" class="hidden mt-1.5 text-xs text-slate-300/90 leading-relaxed"></p>
+
+          <!-- Interactive Pill Chips: Gender/Age, Copyable ID, Fans -->
+          <div class="mt-2.5 flex items-center gap-2 flex-wrap">
+            <div id="fullGenderChip" class="hidden px-2.5 py-1 rounded-full bg-blue-500/15 border border-blue-400/35 text-xs font-semibold text-blue-300 items-center gap-1"></div>
+
+            <!-- Copyable ID Chip -->
+            <button type="button" onclick="copyCurrentId()" class="px-2.5 py-1 rounded-full bg-amber-400/15 border border-yellow-400/40 text-xs font-semibold text-yellow-200 flex items-center gap-1.5 hover:bg-amber-400/25 active:scale-95 transition">
+              <span class="px-1 rounded bg-yellow-400 text-[#140c00] text-[9px] font-black leading-tight">ID</span>
+              <span id="fullUserId" class="font-mono tracking-wide">0000000</span>
+              <svg class="w-3.5 h-3.5 text-yellow-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="9" y="9" width="13" height="13" rx="2" />
+                <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+              </svg>
+            </button>
+
+            <!-- Fans Chip -->
+            <div class="px-2.5 py-1 rounded-full bg-purple-500/15 border border-purple-400/35 text-xs font-semibold text-purple-200 flex items-center gap-1">
+              <svg class="w-3.5 h-3.5 text-pink-400" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+              </svg>
+              <span id="fullFansText">0 Fans</span>
+            </div>
+          </div>
+
+          <!-- Level & Family Crest Badges Row -->
+          <div class="mt-3 flex items-center gap-2 flex-wrap">
+            <div class="px-2.5 py-1 rounded-full bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 text-xs font-black text-white shadow-[0_0_14px_rgba(245,158,11,0.45)] flex items-center gap-1">
+              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 2l3 7h7l-5.5 4.5L18.5 21 12 16.5 5.5 21l2-7.5L2 9h7l3-7z" />
+              </svg>
+              <span id="fullLevelBadge">LV.1</span>
+            </div>
+
+            <div class="px-2.5 py-1 rounded-full bg-gradient-to-r from-purple-700 to-indigo-700 border border-purple-300/45 text-[11px] font-bold text-purple-100 flex items-center gap-1.5 shadow-[0_0_12px_rgba(124,58,237,0.4)]">
+              <svg class="w-3.5 h-3.5 text-yellow-300" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5z" />
+              </svg>
+              <span id="fullFamilyBadge">SKY KINGS</span>
+            </div>
+
+            <!-- Mini Achievement Medals -->
+            <div class="flex items-center gap-1">
+              <span class="w-6 h-6 rounded-full bg-amber-500/20 border border-amber-400/50 flex items-center justify-center">
+                <svg class="w-3.5 h-3.5 text-amber-300" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l2.4 7.4h7.6l-6 4.6 2.3 7-6.3-4.6-6.3 4.6 2.3-7-6-4.6h7.6z"/></svg>
+              </span>
+              <span class="w-6 h-6 rounded-full bg-blue-500/20 border border-blue-400/50 flex items-center justify-center">
+                <svg class="w-3.5 h-3.5 text-blue-300" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/></svg>
+              </span>
+              <span class="w-6 h-6 rounded-full bg-purple-500/20 border border-purple-400/50 flex items-center justify-center">
+                <svg class="w-3.5 h-3.5 text-purple-300" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l4.5 9L22 12l-5.5 3.5L12 22l-4.5-6.5L2 12l5.5-1L12 2z"/></svg>
+              </span>
+            </div>
+          </div>
+
+          <!-- Privilege Showcase Section -->
+          <div class="mt-6">
+            <div class="flex items-center justify-between mb-2.5">
+              <h2 class="text-sm font-bold text-white tracking-wide">Privilege</h2>
+              <button type="button" onclick="showToast('All SVIP privileges active soon')" class="flex items-center gap-1 text-xs font-semibold text-yellow-300">
+                <svg class="w-3.5 h-3.5 fill-yellow-400" viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5L18.5 21 12 16.5 5.5 21l2-7.5L2 9h7l3-7z"/></svg>
+                <span id="fullPrivilegeCount">4</span>
+                <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+            <div class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1" id="privilege-strip"></div>
+          </div>
+
+          <!-- Gift Wall Section (4-Column Grid) -->
+          <div class="mt-6">
+            <div class="flex items-center justify-between mb-2.5">
+              <h2 class="text-sm font-bold text-white tracking-wide">Gift Wall</h2>
+              <span id="giftWallSummary" class="text-[11px] font-medium text-purple-300">0 Gifts Received</span>
+            </div>
+            <div class="grid grid-cols-4 gap-2.5" id="gift-wall-grid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sticky Bottom Action Bar -->
+      <footer id="fullFooter" class="absolute bottom-0 left-0 right-0 z-20 px-4 py-3 bg-gradient-to-t from-[#07060f] via-[#07060f]/95 to-transparent flex items-center gap-3">
+        <button
+          type="button"
+          id="follow-btn"
+          onclick="handlePrimaryLeftAction()"
+          class="flex-1 py-3 rounded-full glass-card text-sm font-bold text-white flex items-center justify-center gap-2 hover:border-purple-400/60 active:scale-95 transition"
+        >
+          <svg id="follow-icon" class="w-4 h-4 text-purple-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7zM19 8v6m3-3h-6" />
+          </svg>
+          <span id="follow-label">Follow</span>
+        </button>
+
+        <button
+          type="button"
+          id="primary-right-btn"
+          onclick="handlePrimaryRightAction()"
+          class="btn-gradient flex-1 py-3 rounded-full text-sm font-bold text-white flex items-center justify-center gap-2"
+        >
+          <svg id="primary-right-icon" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z" />
+          </svg>
+          <span id="primary-right-label">Messages</span>
+        </button>
+      </footer>
+    </section>
+
+    <!-- ==================== VIEW 2: ROOM MINI ID CARD (OVERLAY) ==================== -->
+    <section id="view-room-card" class="hidden absolute inset-0 z-10 flex flex-col">
+      <!-- Simulated Dimmed Room Background ONLY when opened standalone outside a live room -->
+      <div id="standaloneRoomBg" class="hidden flex-1 bg-gradient-to-b from-[#0b0920] via-[#120d2e] to-[#07060f] p-4 pt-16 flex-col items-center">
+        <div class="w-full flex items-center justify-between mb-6 opacity-70">
+          <div class="flex items-center gap-2">
+            <div class="w-9 h-9 rounded-xl bg-purple-700/60 border border-purple-400/30"></div>
+            <div>
+              <div class="text-xs font-bold text-white">SKY KINGS Party</div>
+              <div class="text-[10px] text-gray-400">ID: 1000069</div>
+            </div>
+          </div>
+          <div class="px-2.5 py-1 rounded-full bg-white/10 text-[10px] font-semibold text-gray-300">Live</div>
+        </div>
+        <div class="grid grid-cols-4 gap-y-6 gap-x-4 w-full max-w-[330px] opacity-60">
+          <div class="flex flex-col items-center gap-1">
+            <div class="w-12 h-12 rounded-full bg-purple-600/80 border-2 border-yellow-300/70 flex items-center justify-center font-bold text-white">S</div>
+            <span class="text-[10px] text-gray-300">Host</span>
+          </div>
+          <div class="flex flex-col items-center gap-1">
+            <div class="w-12 h-12 rounded-full bg-white/10 border border-white/15 flex items-center justify-center text-gray-400 text-xs">2</div>
+            <span class="text-[10px] text-gray-500">Empty</span>
+          </div>
+          <div class="flex flex-col items-center gap-1">
+            <div class="w-12 h-12 rounded-full bg-white/10 border border-white/15 flex items-center justify-center text-gray-400 text-xs">3</div>
+            <span class="text-[10px] text-gray-500">Empty</span>
+          </div>
+          <div class="flex flex-col items-center gap-1">
+            <div class="w-12 h-12 rounded-full bg-white/10 border border-white/15 flex items-center justify-center text-gray-400 text-xs">4</div>
+            <span class="text-[10px] text-gray-500">Empty</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Clickable Dark Dimmed Backdrop over the Live Room -->
+      <div class="flex-1 bg-black/50 backdrop-blur-[2px] z-10" onclick="handleRoomBackdropClick()"></div>
+
+      <!-- Rounded Dark Glassmorphic Bottom Sheet Mini ID Card -->
+      <div class="room-card-sheet relative z-20 rounded-t-[30px] bg-gradient-to-b from-[#171235]/95 via-[#0f0c24]/98 to-[#07060f] border-t border-purple-400/40 px-4 pt-12 pb-5 shadow-[0_-15px_50px_rgba(0,0,0,0.85)]">
+        <!-- Overlapping Framed Avatar (tap to expand Full Profile) -->
+        <button type="button" onclick="switchView('full')" aria-label="Open Full Profile"
+                class="absolute -top-11 left-1/2 -translate-x-1/2 w-[84px] h-[84px] rounded-full p-[3px] shadow-[0_0_25px_rgba(139,92,246,0.65)] active:scale-95 transition">
+          <div class="avatar-frame-ring absolute inset-0 rounded-full"></div>
+          <div id="roomAvatar" class="relative w-full h-full rounded-full bg-gradient-to-br from-[#4c1d95] to-[#1e3a8a] border-2 border-[#0f0c24] flex items-center justify-center text-3xl font-black text-white overflow-hidden">S</div>
+        </button>
+
+        <!-- Corner Icons: Report Triangle & @ Mention -->
+        <button type="button" id="roomReportBtn" onclick="openMoreSheet()" class="absolute top-3.5 left-4 w-8 h-8 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-gray-300 hover:text-rose-400 active:scale-90 transition" aria-label="Report">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+          </svg>
+        </button>
+        <button type="button" onclick="handleMention()" class="absolute top-3.5 right-4 w-8 h-8 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-gray-300 hover:text-blue-400 font-bold text-sm active:scale-90 transition" aria-label="Mention">
+          @
+        </button>
+
+        <!-- Identity Info -->
+        <div class="text-center">
+          <h3 class="text-lg font-extrabold text-white flex items-center justify-center gap-2 flex-wrap">
+            <span id="roomName">SKY User</span>
+            <span id="roomSvipBadge" class="hidden px-1.5 py-0.5 rounded-full bg-amber-400 text-[#140c00] text-[9px] font-black">SVIP</span>
+            <span id="roomNewBadge" class="hidden px-1.5 py-0.5 rounded-full bg-purple-600/85 border border-purple-300/40 text-[9px] font-bold text-white uppercase">NEW</span>
+          </h3>
+          <div class="mt-2 flex items-center justify-center gap-2 flex-wrap">
+            <span id="roomGenderChip" class="hidden px-2 py-0.5 rounded-full bg-blue-500/15 border border-blue-400/30 text-[11px] font-semibold text-blue-300"></span>
+            <button type="button" onclick="copyCurrentId()" class="px-2.5 py-0.5 rounded-full bg-amber-400/15 border border-yellow-400/35 text-[11px] font-semibold text-yellow-200 flex items-center gap-1 active:scale-95 transition">
+              <span>ID: <span id="roomUserId">0000000</span></span>
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            </button>
+            <span id="roomFansText" class="px-2 py-0.5 rounded-full bg-purple-500/15 border border-purple-400/30 text-[11px] font-semibold text-purple-200">0 Fans</span>
+          </div>
+        </div>
+
+        <!-- SVIP & Level Gradient Cards -->
+        <div class="grid grid-cols-2 gap-2.5 mt-4">
+          <div class="rounded-2xl p-2.5 bg-gradient-to-r from-amber-500/25 via-yellow-600/20 to-amber-900/30 border border-yellow-400/40 flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-yellow-300 to-amber-600 flex items-center justify-center text-[#1a1000] font-black text-xs shadow">S</div>
+            <div>
+              <div id="roomSvipCardTitle" class="text-xs font-extrabold text-yellow-200">Member</div>
+              <div id="roomSvipCardSub" class="text-[10px] text-amber-200/75">SKY CHAT</div>
+            </div>
+          </div>
+          <div class="rounded-2xl p-2.5 bg-gradient-to-r from-emerald-500/25 via-teal-600/20 to-blue-900/30 border border-emerald-400/40 flex items-center gap-2.5">
+            <div id="roomLevelCircle" class="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-300 to-teal-600 flex items-center justify-center text-[#052e16] font-black text-xs shadow">1</div>
+            <div>
+              <div id="roomLevelCardTitle" class="text-xs font-extrabold text-emerald-200">Level 1</div>
+              <div id="roomFamilyCardSub" class="text-[10px] text-emerald-200/75">SKY KINGS</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Privilege & SafeMatch / Album Rows -->
+        <div class="mt-3 rounded-2xl glass-card overflow-hidden divide-y divide-white/5">
+          <button type="button" onclick="switchView('full')" class="w-full px-3.5 py-2.5 flex items-center justify-between text-xs font-semibold text-gray-100 hover:bg-white/5 transition">
+            <span>Privilege & Full Profile</span>
+            <span class="flex items-center gap-1 text-yellow-300">
+              <span>★ <span id="roomPrivilegeCount">4</span></span>
+              <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </span>
+          </button>
+          <button type="button" onclick="switchView('full')" class="w-full px-3.5 py-2.5 flex items-center justify-between text-xs font-semibold text-gray-100 hover:bg-white/5 transition">
+            <span>SafeMatch™ & Gift Wall</span>
+            <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+
+        <!-- Action Buttons: Follow Icon, Messages, Gifts -->
+        <div class="mt-4 flex items-center gap-2.5">
+          <button type="button" id="roomFollowBtn" onclick="handleRoomFollowOrEdit()" class="w-11 h-11 rounded-full glass-card flex items-center justify-center text-purple-300 hover:text-white active:scale-90 transition shrink-0" aria-label="Follow">
+            <svg id="roomFollowIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7zM19 8v6m3-3h-6" />
+            </svg>
+          </button>
+          <button type="button" onclick="handleMessageAction()" class="flex-1 py-2.5 rounded-full glass-card text-xs font-bold text-white flex items-center justify-center gap-1.5 active:scale-95 transition">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+            <span id="roomMsgLabel">Messages</span>
+          </button>
+          <button type="button" onclick="handleSendGiftAction()" class="btn-gradient flex-1 py-2.5 rounded-full text-xs font-bold text-white flex items-center justify-center gap-1.5">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M20 6h-2.18c.11-.31.18-.65.18-1a2.996 2.996 0 00-5.5-1.65l-.5.67-.5-.68C10.96 2.54 10.05 2 9 2 7.34 2 6 3.34 6 5c0 .35.07.69.18 1H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-5-2c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zM9 4c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm11 15H4v-2h16v2zm0-5H4V8h5.08L7 10.83 8.62 12 11 8.76l1-1.36 1 1.36L15.38 12 17 10.83 14.92 8H20v6z"/></svg>
+            Gifts
+          </button>
+        </div>
+
+        <!-- Admin / Owner Bottom Mic Controls (shown only when moderating someone else on mic) -->
+        <div id="roomModControls" class="hidden mt-3.5 pt-3 border-t border-white/10 grid grid-cols-2 divide-x divide-white/10">
+          <button type="button" onclick="handleMuteMic()" class="flex items-center justify-center gap-1.5 text-[11px] font-semibold text-gray-300 hover:text-amber-300 active:scale-95 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3zM3 3l18 18" />
+            </svg>
+            <span id="roomMuteLabel">Mute Mic</span>
+          </button>
+          <button type="button" onclick="handleKickMic()" class="flex items-center justify-center gap-1.5 text-[11px] font-semibold text-gray-300 hover:text-rose-400 active:scale-95 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+            </svg>
+            Kick Down Mic
+          </button>
+        </div>
+
+        <!-- Owner Self Seat Controls (Leave Mic / Lock / Mute) -->
+        <div id="roomSelfSeatControls" class="hidden mt-3.5 pt-3 border-t border-white/10 grid grid-cols-2 divide-x divide-white/10">
+          <button type="button" onclick="handleLeaveSeat()" class="flex items-center justify-center gap-1.5 text-[11px] font-semibold text-amber-300 hover:text-amber-200 active:scale-95 transition">
+            Leave Mic
+          </button>
+          <button type="button" onclick="switchView('full')" class="flex items-center justify-center gap-1.5 text-[11px] font-semibold text-purple-200 hover:text-white active:scale-95 transition">
+            Full Profile
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MORE OPTIONS ('...') BOTTOM SHEET ==================== -->
+    <div id="more-backdrop" class="sheet-backdrop" onclick="closeMoreSheet()"></div>
+    <div id="more-sheet" class="bottom-sheet rounded-t-[28px] bg-[#14102b] border-t border-purple-400/35 px-4 pt-3 pb-6 shadow-2xl">
+      <div class="w-10 h-1 rounded-full bg-white/20 mx-auto mb-4"></div>
+      <div class="space-y-2" id="moreSheetActions"></div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast-msg px-4 py-2 rounded-full bg-[#1a153a]/95 border border-purple-400/50 text-xs font-semibold text-white shadow-2xl backdrop-blur-md"></div>
+  </main>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const initialMode = params.get('mode') === 'room' ? 'room' : 'full';
+    const targetUidParam = (params.get('uid') || '').trim();
+    const targetNameParam = (params.get('name') || '').trim();
+    const seatIdxParam = params.has('seat') ? Number(params.get('seat')) : -1;
+    const isRoomContext = params.get('context') === 'room';
+
+    const hasRoomParent = (() => {
+      try { return !!(window.parent && window.parent !== window && typeof window.parent.skyRoomProfileAction === 'function'); }
+      catch (e) { return false; }
+    })();
+
+    const hasAppParent = (() => {
+      try { return !!(window.parent && window.parent !== window && typeof window.parent.skyGetProfileCardData === 'function'); }
+      catch (e) { return false; }
+    })();
+
+    const rootBridge = (() => {
+      try {
+        if (window.parent && window.parent !== window && typeof window.parent.skyGetProfileCardData === 'function') return window.parent;
+        if (window.top && window.top !== window && typeof window.top.skyGetProfileCardData === 'function') return window.top;
+      } catch (e) {}
+      return null;
+    })();
+
+    const isStandalone = !hasRoomParent && !hasAppParent && !rootBridge;
+
+    const PRIVILEGES = [
+      { title: 'Galaxy Frame', stars: 5, color: '#a855f7', type: 'frame' },
+      { title: 'Neon Hypercar', stars: 5, color: '#ec4899', type: 'car' },
+      { title: 'Frost Crown', stars: 4, color: '#38bdf8', type: 'frame' },
+      { title: 'Blue Supercar', stars: 4, color: '#3b82f6', type: 'car' }
+    ];
+
+    const GIFT_SLOTS = [
+      { key: 'royal_crown', match: ['royal crown', 'crown', 'royal throne'], name: 'Royal Crown', color: '#f5d061', svg: '<path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5z"/>' },
+      { key: 'fire_dragon', match: ['fire dragon', 'wolf king', 'dragon'], name: 'Fire Dragon', color: '#f97316', svg: '<path d="M12 2c2.5 3.5 6 5.5 6 10a6 6 0 11-12 0c0-2.5 1.5-5 3-6.5-.2 1.8.8 3 2 3.2-.8-2.2-.5-5 1-6.7z"/>' },
+      { key: 'supercar',    match: ['supercar', 'car', 'rocket', 'sky rocket', 'cannon'], name: 'Supercar', color: '#3b82f6', svg: '<path d="M5 11l1.5-4.5h11L19 11m-1.5 5a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm-11 0a1.5 1.5 0 110-3 1.5 1.5 0 010 3zM3 16v-4l2-1h14l2 1v4H3z"/>' },
+      { key: 'gold_yacht',  match: ['gold yacht', 'yacht', 'throne'], name: 'Gold Yacht', color: '#fbbf24', svg: '<path d="M3 17l2-5h14l2 5-9 3-9-3zm6-7V5h6v5H9z"/>' },
+      { key: 'rose',        match: ['rose', 'heart', 'balloon', 'mom grace', 'girl'], name: 'Rose Bouquet', color: '#f472b6', svg: '<path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>' },
+      { key: 'castle',      match: ['castle', 'white castle'], name: 'Star Castle', color: '#a855f7', svg: '<path d="M4 20V9l4 2V6l4 2 4-2v5l4-2v11H4zm6-4h4v4h-4v-4z"/>' },
+      { key: 'ring',        match: ['ring', 'diamond', 'mic'], name: 'Diamond Ring', color: '#38bdf8', svg: '<path d="M12 2L6 8l6 14 6-14-6-6zm0 3.3L14.7 8 12 10.7 9.3 8 12 5.3z"/>' },
+      { key: 'royal_lion',  match: ['royal lion', 'lion', 'star'], name: 'Royal Lion', color: '#eab308', svg: '<path d="M12 2l3 7h7l-5.5 4.5L18.5 21 12 16.5 5.5 21l2-7.5L2 9h7l3-7z"/>' }
+    ];
+
+    const COUNTRY_FLAGS = {
+      IN: '<svg class="w-5 h-3.5 rounded-[2px] shadow" viewBox="0 0 36 24"><rect width="36" height="8" fill="#FF9933"/><rect y="8" width="36" height="8" fill="#FFFFFF"/><rect y="16" width="36" height="8" fill="#138808"/><circle cx="18" cy="12" r="2.6" fill="none" stroke="#000080" stroke-width="0.9"/></svg>',
+      US: '<svg class="w-5 h-3.5 rounded-[2px] shadow" viewBox="0 0 36 24"><rect width="36" height="24" fill="#B22234"/><path d="M0 3.7h36M0 7.4h36M0 11.1h36M0 14.8h36M0 18.5h36M0 22.2h36" stroke="#fff" stroke-width="1.8"/><rect width="15" height="12.9" fill="#3C3B6E"/></svg>',
+      PK: '<svg class="w-5 h-3.5 rounded-[2px] shadow" viewBox="0 0 36 24"><rect width="36" height="24" fill="#01411C"/><rect width="9" height="24" fill="#fff"/><circle cx="23" cy="12" r="5" fill="#fff"/><circle cx="24.6" cy="11.2" r="4.3" fill="#01411C"/></svg>',
+      BD: '<svg class="w-5 h-3.5 rounded-[2px] shadow" viewBox="0 0 36 24"><rect width="36" height="24" fill="#006A4E"/><circle cx="16" cy="12" r="5.5" fill="#F42A41"/></svg>',
+      AE: '<svg class="w-5 h-3.5 rounded-[2px] shadow" viewBox="0 0 36 24"><rect width="36" height="8" fill="#00732F"/><rect y="8" width="36" height="8" fill="#fff"/><rect y="16" width="36" height="8" fill="#000"/><rect width="9" height="24" fill="#FF0000"/></svg>',
+      GB: '<svg class="w-5 h-3.5 rounded-[2px] shadow" viewBox="0 0 36 24"><rect width="36" height="24" fill="#012169"/><path d="M0 0l36 24M36 0L0 24" stroke="#fff" stroke-width="4"/><path d="M18 0v24M0 12h36" stroke="#C8102E" stroke-width="4"/></svg>'
+    };
+
+    let currentView = initialMode;
+    let profile = {
+      uid: targetUidParam || '1000069',
+      name: targetNameParam || 'SKY User',
+      photo: '',
+      gender: '',
+      age: null,
+      country: '',
+      bio: '',
+      level: 1,
+      svipLevel: 0,
+      isNew: false,
+      familyName: 'SKY KINGS',
+      fansCount: 0,
+      followingCount: 0,
+      isSelf: !targetUidParam,
+      isFollowing: false,
+      isBlocked: false,
+      canModerate: false,
+      seatIdx: seatIdxParam,
+      seatMuted: false,
+      giftWall: {}
+    };
+
+    function escapeHtml(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function isSafeImgSrc(src) {
+      if (!src || typeof src !== 'string') return false;
+      const t = src.trim();
+      return /^(https?:|data:image\/(png|jpeg|jpg|webp|gif);base64,)/i.test(t);
+    }
+
+    function calcAgeFromBirthday(bday) {
+      if (!bday || typeof bday !== 'string') return null;
+      const dt = new Date(bday);
+      if (isNaN(dt.getTime())) return null;
+      const now = new Date();
+      let age = now.getFullYear() - dt.getFullYear();
+      const m = now.getMonth() - dt.getMonth();
+      if (m < 0 || (m === 0 && now.getDate() < dt.getDate())) age--;
+      return (age >= 13 && age <= 100) ? age : null;
+    }
+
+    function normalizeCountryCode(c) {
+      const s = String(c || '').trim().toUpperCase();
+      if (COUNTRY_FLAGS[s]) return s;
+      if (s.includes('INDIA')) return 'IN';
+      if (s.includes('UNITED STATES') || s.includes('USA')) return 'US';
+      if (s.includes('PAKISTAN')) return 'PK';
+      if (s.includes('BANGLADESH')) return 'BD';
+      if (s.includes('UAE') || s.includes('EMIRATES') || s.includes('DUBAI')) return 'AE';
+      if (s.includes('UK') || s.includes('BRITAIN') || s.includes('ENGLAND')) return 'GB';
+      return '';
+    }
+
+    function renderAvatarEl(el, photo, name, sizeClass) {
+      if (!el) return;
+      if (isSafeImgSrc(photo)) {
+        el.innerHTML = `<img src="${escapeHtml(photo)}" alt="" class="w-full h-full object-cover" />`;
+      } else {
+        const ch = (String(name || 'S').trim().charAt(0) || 'S').toUpperCase();
+        el.innerHTML = `<span class="${sizeClass || 'text-3xl font-black text-white drop-shadow'}">${escapeHtml(ch)}</span>`;
+      }
+    }
+
+    function computeGiftCounts(rawWall) {
+      const counts = {};
+      GIFT_SLOTS.forEach(s => { counts[s.key] = 0; });
+      if (!rawWall || typeof rawWall !== 'object') return { counts, total: 0 };
+      let total = 0;
+      Object.entries(rawWall).forEach(([k, v]) => {
+        const n = Math.max(0, Math.floor(Number(v) || 0));
+        if (!n) return;
+        total += n;
+        const lk = k.toLowerCase();
+        const lkSpaced = lk.replace(/_/g, ' ');
+        const hit = GIFT_SLOTS.find(s => s.key === lk || s.match.some(m => lkSpaced.includes(m)));
+        if (hit) counts[hit.key] += n;
+        else counts.rose += n;
+      });
+      return { counts, total };
+    }
+
+    function renderAll() {
+      const name = profile.name || 'SKY User';
+      const uid = String(profile.uid || '100001');
+      const level = Math.max(1, Number(profile.level) || 1);
+      const svip = Math.max(0, Number(profile.svipLevel) || 0);
+      const age = profile.age != null ? profile.age : calcAgeFromBirthday(profile.birthday);
+      const cc = normalizeCountryCode(profile.country);
+      const fans = Math.max(0, Number(profile.fansCount) || 0);
+
+      // Full Profile
+      renderAvatarEl(document.getElementById('fullAvatar'), profile.photo, name, 'text-3xl font-black text-white drop-shadow');
+      renderAvatarEl(document.getElementById('compactAvatar'), profile.photo, name, 'text-xs font-extrabold text-white');
+      document.getElementById('compactName').textContent = name;
+      document.getElementById('fullName').textContent = name;
+      document.getElementById('fullUserId').textContent = uid;
+      document.getElementById('fullFansText').textContent = fans.toLocaleString() + ' Fans';
+      document.getElementById('fullLevelBadge').textContent = 'LV.' + level;
+      document.getElementById('fullFamilyBadge').textContent = profile.familyName || 'SKY KINGS';
+
+      const flagEl = document.getElementById('fullFlag');
+      flagEl.innerHTML = cc ? COUNTRY_FLAGS[cc] : '';
+
+      const bioEl = document.getElementById('fullBio');
+      if (profile.bio && String(profile.bio).trim()) {
+        bioEl.textContent = String(profile.bio).trim();
+        bioEl.classList.remove('hidden');
+      } else {
+        bioEl.classList.add('hidden');
+      }
+
+      document.getElementById('fullSvipBadge').classList.toggle('hidden', svip <= 0);
+      document.getElementById('fullNewBadge').classList.toggle('hidden', !profile.isNew);
+      document.getElementById('moreHeaderBtn').classList.toggle('invisible', profile.isSelf && !isStandalone);
+
+      const gChip = document.getElementById('fullGenderChip');
+      const rGChip = document.getElementById('roomGenderChip');
+      if (profile.gender || age != null) {
+        const isF = String(profile.gender || '').toLowerCase() === 'female';
+        const isM = String(profile.gender || '').toLowerCase() === 'male';
+        const sym = isF ? '♀' : (isM ? '♂' : '⚧');
+        const label = [sym, age != null ? age : ''].filter(Boolean).join(' ');
+        gChip.textContent = label;
+        gChip.className = 'px-2.5 py-1 rounded-full border text-xs font-semibold flex items-center gap-1 ' +
+          (isF ? 'bg-pink-500/15 border-pink-400/35 text-pink-300' : 'bg-blue-500/15 border-blue-400/35 text-blue-300');
+        rGChip.textContent = label;
+        rGChip.className = 'px-2 py-0.5 rounded-full border text-[11px] font-semibold ' +
+          (isF ? 'bg-pink-500/15 border-pink-400/30 text-pink-300' : 'bg-blue-500/15 border-blue-400/30 text-blue-300');
+      } else {
+        gChip.classList.add('hidden');
+        rGChip.classList.add('hidden');
+      }
+
+      // Full Footer Buttons (Self vs Other)
+      const fBtn = document.getElementById('follow-btn');
+      const fLabel = document.getElementById('follow-label');
+      const rLabel = document.getElementById('primary-right-label');
+      if (profile.isSelf && !isStandalone) {
+        fLabel.textContent = 'Edit Profile';
+        rLabel.textContent = 'Wallet';
+        fBtn.classList.remove('border-emerald-400/60', 'text-emerald-300');
+      } else {
+        fLabel.textContent = profile.isFollowing ? 'Following' : 'Follow';
+        rLabel.textContent = 'Messages';
+        fBtn.classList.toggle('border-emerald-400/60', !!profile.isFollowing);
+        fBtn.classList.toggle('text-emerald-300', !!profile.isFollowing);
+      }
+
+      // Room Mini Card
+      renderAvatarEl(document.getElementById('roomAvatar'), profile.photo, name, 'text-3xl font-black text-white');
+      document.getElementById('roomName').textContent = name;
+      document.getElementById('roomUserId').textContent = uid;
+      document.getElementById('roomFansText').textContent = fans.toLocaleString() + ' Fans';
+      document.getElementById('roomSvipBadge').classList.toggle('hidden', svip <= 0);
+      document.getElementById('roomNewBadge').classList.toggle('hidden', !profile.isNew);
+      document.getElementById('roomSvipCardTitle').textContent = svip > 0 ? ('SVIP ' + svip) : 'Member';
+      document.getElementById('roomSvipCardSub').textContent = svip > 0 ? 'Royal Member' : 'SKY CHAT';
+      document.getElementById('roomLevelCircle').textContent = String(level);
+      document.getElementById('roomLevelCardTitle').textContent = 'Level ' + level;
+      document.getElementById('roomFamilyCardSub').textContent = profile.familyName || 'SKY KINGS';
+      document.getElementById('roomReportBtn').classList.toggle('invisible', profile.isSelf && !isStandalone);
+
+      const rfBtn = document.getElementById('roomFollowBtn');
+      rfBtn.classList.toggle('border-emerald-400/60', !profile.isSelf && !!profile.isFollowing);
+      rfBtn.classList.toggle('text-emerald-300', !profile.isSelf && !!profile.isFollowing);
+      rfBtn.title = profile.isSelf ? 'Edit Profile' : (profile.isFollowing ? 'Following' : 'Follow');
+      document.getElementById('roomMsgLabel').textContent = (profile.isSelf && !isStandalone) ? 'Edit' : 'Messages';
+
+      // Room Moderation Controls
+      const showMod = (isRoomContext || hasRoomParent) && profile.canModerate && !profile.isSelf && profile.seatIdx >= 0;
+      const showSelfSeat = (isRoomContext || hasRoomParent) && profile.isSelf && profile.seatIdx >= 0;
+      document.getElementById('roomModControls').classList.toggle('hidden', !showMod);
+      document.getElementById('roomSelfSeatControls').classList.toggle('hidden', !showSelfSeat);
+      document.getElementById('roomMuteLabel').textContent = profile.seatMuted ? 'Unmute Mic' : 'Mute Mic';
+
+      // Privilege Strip
+      const privCount = PRIVILEGES.length;
+      document.getElementById('fullPrivilegeCount').textContent = String(privCount);
+      document.getElementById('roomPrivilegeCount').textContent = String(privCount);
+      document.getElementById('privilege-strip').innerHTML = PRIVILEGES.map(p => `
+        <div class="shrink-0 w-[94px] rounded-2xl glass-card p-2.5 flex flex-col items-center relative">
+          <span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full bg-black/50 text-[9px] font-bold text-yellow-300">★${p.stars}</span>
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center my-1" style="background: radial-gradient(circle, ${p.color}33, transparent)">
+            ${p.type === 'frame'
+              ? `<svg class="w-10 h-10" viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="none" stroke="${p.color}" stroke-width="3.5" stroke-dasharray="6 3"/><circle cx="20" cy="20" r="11" fill="none" stroke="#f5d061" stroke-width="1.5"/></svg>`
+              : `<svg class="w-10 h-10" fill="${p.color}" viewBox="0 0 24 24"><path d="M5 11l1.5-4.5h11L19 11m-1.5 5a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm-11 0a1.5 1.5 0 110-3 1.5 1.5 0 010 3zM3 16v-4l2-1h14l2 1v4H3z"/></svg>`}
+          </div>
+          <span class="text-[10px] font-semibold text-gray-200 truncate w-full text-center">${escapeHtml(p.title)}</span>
+        </div>
+      `).join('');
+
+      // Gift Wall
+      const { counts, total } = computeGiftCounts(profile.giftWall);
+      document.getElementById('giftWallSummary').textContent = total > 0 ? (total.toLocaleString() + ' Gifts Received') : '0 Gifts Received';
+      document.getElementById('gift-wall-grid').innerHTML = GIFT_SLOTS.map(g => {
+        const cnt = counts[g.key] || 0;
+        const dimmed = cnt === 0 ? 'opacity-50' : '';
+        return `
+          <button type="button" onclick="showToast('${escapeHtml(g.name)} (×${cnt})')" class="rounded-2xl glass-card py-3 px-1 flex flex-col items-center justify-center gap-1.5 hover:border-yellow-400/45 active:scale-95 transition ${dimmed}">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background: radial-gradient(circle, ${g.color}2e, transparent)">
+              <svg class="w-6 h-6" fill="${g.color}" viewBox="0 0 24 24" style="filter: drop-shadow(0 0 6px ${g.color}88)">${g.svg}</svg>
+            </div>
+            <span class="text-[10px] font-bold text-gray-200">×${cnt}</span>
+          </button>
+        `;
+      }).join('');
+
+      // More Sheet
+      document.getElementById('moreSheetActions').innerHTML = `
+        <button type="button" onclick="reportUser()" class="w-full py-3.5 rounded-2xl bg-white/5 hover:bg-rose-500/15 border border-white/10 text-sm font-bold text-rose-400 active:scale-[0.98] transition">
+          Report
+        </button>
+        <button type="button" onclick="toggleBlockUser()" class="w-full py-3.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-bold text-white active:scale-[0.98] transition">
+          ${profile.isBlocked ? 'Unblock user' : 'Block user'}
+        </button>
+        <button type="button" onclick="closeMoreSheet()" class="w-full py-3.5 rounded-2xl bg-white/10 hover:bg-white/15 text-sm font-semibold text-gray-300 mt-1 active:scale-[0.98] transition">
+          Cancel
+        </button>
+      `;
+    }
+
+    function switchView(mode) {
+      currentView = mode === 'room' ? 'room' : 'full';
+      const full = document.getElementById('view-full-profile');
+      const room = document.getElementById('view-room-card');
+      const tabFull = document.getElementById('tab-full');
+      const tabRoom = document.getElementById('tab-room');
+      const shell = document.getElementById('appShell');
+
+      if (currentView === 'room') {
+        room.classList.remove('hidden');
+        full.classList.add('hidden');
+        tabRoom.classList.add('active');
+        tabFull.classList.remove('active');
+        if (!isStandalone) shell.classList.add('room-overlay-mode');
+      } else {
+        full.classList.remove('hidden');
+        room.classList.add('hidden');
+        tabFull.classList.add('active');
+        tabRoom.classList.remove('active');
+        shell.classList.remove('room-overlay-mode');
+      }
+    }
+
+    function closeOverlay() {
+      if (hasRoomParent) {
+        try { window.parent.skyRoomProfileAction({ type: 'close' }); return; } catch (e) {}
+      }
+      if (rootBridge && typeof rootBridge.skyCloseProfile === 'function') {
+        try { rootBridge.skyCloseProfile(); return; } catch (e) {}
+      }
+    }
+
+    function handleBack() {
+      if (isRoomContext && currentView === 'full' && !isStandalone) {
+        switchView('room');
+        return;
+      }
+      if (hasRoomParent || (rootBridge && typeof rootBridge.skyCloseProfile === 'function')) {
+        closeOverlay();
+      } else {
+        showToast('Back');
+      }
+    }
+
+    function handleRoomBackdropClick() {
+      if (hasRoomParent || (rootBridge && typeof rootBridge.skyCloseProfile === 'function')) {
+        closeOverlay();
+      } else {
+        switchView('full');
+      }
+    }
+
+    function copyCurrentId() {
+      const id = String(profile.uid || '');
+      if (!id) return;
+      const ta = document.createElement('textarea');
+      ta.value = id;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('ID copied: ' + id);
+      } catch (e) {
+        showToast('ID: ' + id);
+      }
+      document.body.removeChild(ta);
+    }
+
+    function toggleFollow() {
+      if (profile.isSelf && !isStandalone) return;
+      if (rootBridge && typeof rootBridge.skyToggleFollow === 'function') {
+        const next = !profile.isFollowing;
+        profile.isFollowing = next;
+        profile.fansCount = Math.max(0, (Number(profile.fansCount) || 0) + (next ? 1 : -1));
+        renderAll();
+        Promise.resolve(rootBridge.skyToggleFollow(profile.uid, next)).then(res => {
+          if (res && typeof res === 'object') {
+            if (typeof res.isFollowing === 'boolean') profile.isFollowing = res.isFollowing;
+            if (typeof res.fansCount === 'number') profile.fansCount = res.fansCount;
+            renderAll();
+          }
+        }).catch(() => {});
+        showToast(next ? ('Now following ' + profile.name) : ('Unfollowed ' + profile.name));
+        return;
+      }
+      profile.isFollowing = !profile.isFollowing;
+      profile.fansCount = Math.max(0, (Number(profile.fansCount) || 0) + (profile.isFollowing ? 1 : -1));
+      renderAll();
+      showToast(profile.isFollowing ? ('Now following ' + profile.name) : ('Unfollowed ' + profile.name));
+    }
+
+    function handlePrimaryLeftAction() {
+      if (profile.isSelf && !isStandalone) {
+        if (rootBridge && typeof rootBridge.skyOpenEdit === 'function') {
+          closeOverlay();
+          rootBridge.skyOpenEdit();
+          return;
+        }
+      }
+      toggleFollow();
+    }
+
+    function handlePrimaryRightAction() {
+      if (profile.isSelf && !isStandalone) {
+        if (rootBridge && typeof rootBridge.skyOpenWallet === 'function') {
+          closeOverlay();
+          rootBridge.skyOpenWallet();
+          return;
+        }
+      }
+      handleMessageAction();
+    }
+
+    function handleRoomFollowOrEdit() {
+      if (profile.isSelf && !isStandalone) {
+        handlePrimaryLeftAction();
+        return;
+      }
+      toggleFollow();
+    }
+
+    function handleMessageAction() {
+      if (profile.isSelf && !isStandalone) {
+        handlePrimaryLeftAction();
+        return;
+      }
+      if (hasRoomParent) {
+        try { window.parent.skyRoomProfileAction({ type: 'mention', name: profile.name, uid: profile.uid }); return; } catch (e) {}
+      }
+      showToast('Opening chat with ' + profile.name + '...');
+    }
+
+    function handleMention() {
+      if (hasRoomParent) {
+        try { window.parent.skyRoomProfileAction({ type: 'mention', name: profile.name, uid: profile.uid }); return; } catch (e) {}
+      }
+      showToast('Mentioned @' + profile.name + ' in room chat');
+    }
+
+    function handleSendGiftAction() {
+      if (hasRoomParent) {
+        try { window.parent.skyRoomProfileAction({ type: 'gift', name: profile.name, uid: profile.uid }); return; } catch (e) {}
+      }
+      showToast('Gift panel opened for ' + profile.name);
+    }
+
+    function handleMuteMic() {
+      if (hasRoomParent) {
+        try { window.parent.skyRoomProfileAction({ type: 'muteSeat', seatIdx: profile.seatIdx }); return; } catch (e) {}
+      }
+      profile.seatMuted = !profile.seatMuted;
+      renderAll();
+      showToast(profile.seatMuted ? 'User mic muted' : 'User mic unmuted');
+    }
+
+    function handleKickMic() {
+      if (hasRoomParent) {
+        try { window.parent.skyRoomProfileAction({ type: 'kickSeat', seatIdx: profile.seatIdx }); return; } catch (e) {}
+      }
+      showToast('User removed from mic seat');
+    }
+
+    function handleLeaveSeat() {
+      if (hasRoomParent) {
+        try { window.parent.skyRoomProfileAction({ type: 'leaveSeat', seatIdx: profile.seatIdx }); return; } catch (e) {}
+      }
+    }
+
+    function openMoreSheet() {
+      document.getElementById('more-backdrop').classList.add('open');
+      document.getElementById('more-sheet').classList.add('open');
+    }
+    function closeMoreSheet() {
+      document.getElementById('more-backdrop').classList.remove('open');
+      document.getElementById('more-sheet').classList.remove('open');
+    }
+    function reportUser() {
+      closeMoreSheet();
+      if (rootBridge && typeof rootBridge.skyReportUser === 'function') {
+        try { rootBridge.skyReportUser(profile.uid, profile.name); } catch (e) {}
+      }
+      showToast('Reported ' + profile.name + ' to SKY CHAT moderators');
+    }
+    function toggleBlockUser() {
+      closeMoreSheet();
+      const next = !profile.isBlocked;
+      profile.isBlocked = next;
+      if (rootBridge && typeof rootBridge.skyToggleBlock === 'function') {
+        try { rootBridge.skyToggleBlock(profile.uid, next); } catch (e) {}
+      }
+      renderAll();
+      showToast(next ? ('Blocked ' + profile.name) : ('Unblocked ' + profile.name));
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function hydrateProfile() {
+      if (isStandalone) {
+        document.body.classList.add('standalone-bg');
+        document.getElementById('topSwitcher').classList.remove('hidden');
+        document.getElementById('standaloneRoomBg').classList.remove('hidden');
+        document.getElementById('standaloneRoomBg').classList.add('flex');
+        profile = Object.assign({}, profile, {
+          uid: '1000069',
+          name: 'Sushil Kumar',
+          gender: 'Male',
+          age: 27,
+          country: 'IN',
+          level: 12,
+          svipLevel: 3,
+          isNew: true,
+          familyName: 'SKY KINGS',
+          fansCount: 263,
+          isSelf: false,
+          canModerate: true,
+          seatIdx: 1,
+          giftWall: { royal_crown: 5, fire_dragon: 13, supercar: 26, gold_yacht: 6, rose: 19, castle: 1, ring: 4, royal_lion: 2 }
+        });
+        renderAll();
+        switchView(initialMode);
+        return;
+      }
+
+      if (hasRoomParent && typeof window.parent.skyGetSeatProfileData === 'function') {
+        const seatData = window.parent.skyGetSeatProfileData(seatIdxParam, targetUidParam, targetNameParam);
+        if (seatData && typeof seatData === 'object') {
+          profile = Object.assign({}, profile, seatData);
+        }
+      }
+
+      if (rootBridge && typeof rootBridge.skyGetProfileCardData === 'function') {
+        try {
+          const syncData = rootBridge.skyGetProfileCardData(targetUidParam || profile.uid, targetNameParam || profile.name);
+          if (syncData && typeof syncData === 'object') {
+            profile = Object.assign({}, profile, syncData, {
+              seatIdx: hasRoomParent ? profile.seatIdx : -1,
+              canModerate: hasRoomParent ? profile.canModerate : false,
+              seatMuted: hasRoomParent ? profile.seatMuted : false
+            });
+          }
+        } catch (e) {}
+
+        if (typeof rootBridge.skyFetchProfileCardLive === 'function') {
+          Promise.resolve(rootBridge.skyFetchProfileCardLive(profile.uid)).then(live => {
+            if (live && typeof live === 'object') {
+              const keepMod = profile.canModerate;
+              const keepSeat = profile.seatIdx;
+              const keepMuted = profile.seatMuted;
+              const keepPhoto = profile.photo;
+              profile = Object.assign({}, profile, live, {
+                photo: live.photo || keepPhoto,
+                canModerate: keepMod,
+                seatIdx: keepSeat,
+                seatMuted: keepMuted
+              });
+              renderAll();
+            }
+          }).catch(() => {});
+        }
+      }
+
+      // Show switcher on own profile opened from Me tab
+      if (!isRoomContext && !hasRoomParent) {
+        document.getElementById('topSwitcher').classList.remove('hidden');
+      }
+
+      renderAll();
+      switchView(initialMode);
+    }
+
+    const scroller = document.getElementById('profile-scroll');
+    const header = document.getElementById('profile-header');
+    const compactUser = document.getElementById('header-compact-user');
+    scroller.addEventListener('scroll', () => {
+      const scrolled = scroller.scrollTop > 110;
+      header.classList.toggle('scrolled', scrolled);
+      compactUser.classList.toggle('opacity-100', scrolled);
+      compactUser.classList.toggle('opacity-0', !scrolled);
+    });
+
+    window.addEventListener('DOMContentLoaded', hydrateProfile);
+  </script>
+</body>
+</html>

@@ -307,9 +307,11 @@
 
       <!-- Right Controls: Avatar, Listener Count, Menu "..." -->
       <div class="flex items-center gap-2 shrink-0">
-        <div id="headerUserAvatar" class="w-9 h-9 rounded-full bg-gradient-to-br from-[#7b2cbf] to-[#3a86ff] border border-white/40 flex items-center justify-center text-sm font-extrabold text-white overflow-hidden">
-          G
-        </div>
+        <button type="button" onclick="openRoomProfileCard(currentUserUid, CURRENT_USER, -1)" aria-label="My ID Card" class="rounded-full active:scale-95 transition">
+          <div id="headerUserAvatar" class="w-9 h-9 rounded-full bg-gradient-to-br from-[#7b2cbf] to-[#3a86ff] border border-white/40 flex items-center justify-center text-sm font-extrabold text-white overflow-hidden">
+            G
+          </div>
+        </button>
         <div id="listenerCount" class="px-3 py-1.5 rounded-full bg-white/10 border border-white/10 text-xs font-bold text-white tabular-nums">
           1
         </div>
@@ -1792,10 +1794,8 @@
         }
         if (!seat.occupant) {
           takeSeat(idx, CURRENT_USER, currentUserUid, currentUserPhoto);
-        } else if (isMeHere) {
-          leaveSeat(idx);
         } else {
-          showToast(`Seat ${seat.number} is occupied by ${seat.occupant}`);
+          openRoomProfileCard(seat.uid || '', seat.occupant, idx);
         }
         return;
       }
@@ -1819,6 +1819,9 @@
       html += `<button onclick="toggleSeatMute(${idx}); closeModal('seatModal')" class="w-full py-3 rounded-2xl glass-subtle text-xs font-bold text-rose-300 active:scale-95 transition">${seat.muted ? '🔊 Unmute Seat' : '🔇 Mute Seat'}</button>`;
       if (!seat.occupant) {
         html += `<button onclick="closeModal('seatModal'); openInviteModal(${idx})" class="w-full py-3 rounded-2xl glass-subtle text-xs font-bold text-purple-200 active:scale-95 transition">📩 Invite User</button>`;
+      }
+      if (seat.occupant) {
+        html += `<button onclick="closeModal('seatModal'); openRoomProfileCard('${escapeJsStr(seat.uid || '')}', '${escapeJsStr(seat.occupant)}', ${idx})" class="w-full py-3 rounded-2xl bg-gradient-to-r from-[#7c3aed]/40 to-[#3b82f6]/40 border border-purple-300/45 text-xs font-extrabold text-white active:scale-95 transition">👤 View ID Card (${escapeHtml(seat.occupant)})</button>`;
       }
       if (seat.occupant && !isMeHere) {
         html += `<button onclick="kickUserFromSeat(${idx}); closeModal('seatModal')" class="w-full py-3 rounded-2xl bg-rose-500/20 border border-rose-400/45 text-xs font-bold text-rose-300 active:scale-95 transition">🚫 Kick User (${escapeHtml(seat.occupant)})</button>`;
@@ -2217,6 +2220,105 @@
     }
 
     window.skyCloseLuckyWheel = closeLuckyWheel;
+
+    // Room Mini ID Card / Full Profile Overlay
+    function openRoomProfileCard(uid, name, seatIdx) {
+      closeRoomProfileCard();
+      const sIdx = Number.isFinite(Number(seatIdx)) ? Number(seatIdx) : -1;
+      const q = [
+        'mode=room',
+        'context=room',
+        'uid=' + encodeURIComponent(String(uid || '')),
+        'name=' + encodeURIComponent(String(name || '')),
+        'seat=' + encodeURIComponent(String(sIdx)),
+        'v=' + Date.now()
+      ];
+      const frame = document.createElement('iframe');
+      frame.id = 'skyProfileCardFrame';
+      frame.title = 'User ID Card';
+      frame.src = 'profile.html?' + q.join('&');
+      frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:920;background:transparent;';
+      document.body.appendChild(frame);
+    }
+
+    function closeRoomProfileCard() {
+      const frame = document.getElementById('skyProfileCardFrame');
+      if (frame) frame.remove();
+    }
+
+    function skyGetSeatProfileData(seatIdx, uid, name) {
+      const sIdx = Number(seatIdx);
+      const seat = (sIdx >= 0 && seats[sIdx]) ? seats[sIdx] : null;
+      const resolvedUid = String((seat && seat.uid) || uid || currentUserUid || '');
+      const resolvedName = String((seat && seat.occupant) || name || CURRENT_USER || 'SKY User');
+      const isSelf = !!(resolvedUid && currentUserUid && resolvedUid === String(currentUserUid));
+      return {
+        uid: resolvedUid,
+        name: resolvedName,
+        photo: (seat && seat.photo) || (isSelf ? currentUserPhoto : ''),
+        isSelf: isSelf,
+        canModerate: currentRole === 'Owner' || currentRole === 'Admin',
+        seatIdx: seat ? sIdx : -1,
+        seatMuted: !!(seat && seat.muted)
+      };
+    }
+
+    function skyRoomProfileAction(action) {
+      if (!action || typeof action !== 'object') return;
+      if (action.type === 'close') {
+        closeRoomProfileCard();
+        return;
+      }
+      if (action.type === 'mention') {
+        closeRoomProfileCard();
+        const who = String(action.name || '').trim();
+        if (who && typeof mentionUser === 'function') {
+          mentionUser(who);
+        } else {
+          const inp = document.getElementById('roomChatInput');
+          if (inp && who) {
+            inp.value = '@' + who + ' ' + (inp.value || '');
+            inp.focus();
+          }
+        }
+        return;
+      }
+      if (action.type === 'gift') {
+        closeRoomProfileCard();
+        openModal('giftModal');
+        if (action.name && typeof selectGiftRecipient === 'function') {
+          selectGiftRecipient(String(action.name));
+        }
+        return;
+      }
+      if (action.type === 'muteSeat') {
+        const sIdx = Number(action.seatIdx);
+        if (sIdx >= 0 && seats[sIdx]) {
+          toggleSeatMute(sIdx);
+          closeRoomProfileCard();
+        }
+        return;
+      }
+      if (action.type === 'kickSeat') {
+        const sIdx = Number(action.seatIdx);
+        if (sIdx >= 0 && seats[sIdx]) {
+          closeRoomProfileCard();
+          kickUserFromSeat(sIdx);
+        }
+        return;
+      }
+      if (action.type === 'leaveSeat') {
+        const sIdx = Number(action.seatIdx);
+        if (sIdx >= 0 && seats[sIdx]) {
+          closeRoomProfileCard();
+          leaveSeat(sIdx);
+        }
+        return;
+      }
+    }
+
+    window.skyGetSeatProfileData = skyGetSeatProfileData;
+    window.skyRoomProfileAction = skyRoomProfileAction;
 
     window.skyLuckyWheelData = function () {
       return {
