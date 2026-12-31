@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SKY CHAT — Premium Splash Screen</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,800;1,900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-black: #05040c;
+      --bg-navy: #0b0c24;
+      --purple-deep: #4c1d95;
+      --purple-vivid: #7c3aed;
+      --blue-electric: #2563eb;
+      --gold-bright: #f5d061;
+      --gold-mid: #d4af37;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(124, 58, 237, 0.16), transparent 40%),
+        radial-gradient(circle at 80% 80%, rgba(37, 99, 235, 0.14), transparent 40%),
+        #020206;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Responsive Mobile Shell (Full screen on mobile, centered 420px phone frame on desktop) */
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      height: 100vh;
+      background: linear-gradient(180deg, var(--bg-black) 0%, var(--bg-navy) 52%, #09061a 100%);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 640px) {
+      .app-shell {
+        height: min(860px, 95vh);
+        border-radius: 36px;
+        border: 1px solid rgba(245, 208, 97, 0.22);
+        box-shadow:
+          0 30px 90px rgba(0, 0, 0, 0.9),
+          0 0 0 1px rgba(124, 58, 237, 0.25) inset,
+          0 0 50px rgba(124, 58, 237, 0.14);
+      }
+    }
+
+    /* ==================== SPLASH SCREEN LAYER ==================== */
+    #splash-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(ellipse at 50% 38%, rgba(76, 29, 149, 0.36) 0%, rgba(11, 12, 36, 0.72) 48%, var(--bg-black) 100%);
+    }
+
+    /* Faint Golden Arc behind logo */
+    .golden-arc {
+      position: absolute;
+      top: 19%;
+      left: 50%;
+      width: 145%;
+      aspect-ratio: 1 / 1;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      border-top: 2px solid rgba(245, 208, 97, 0.45);
+      box-shadow: 0 -8px 26px rgba(245, 208, 97, 0.16) inset, 0 -4px 20px rgba(245, 208, 97, 0.12);
+      pointer-events: none;
+      opacity: 0.75;
+    }
+
+    /* Subtle Equalizer Bars */
+    @keyframes eqPulse {
+      0%, 100% { transform: scaleY(0.25); opacity: 0.22; }
+      50% { transform: scaleY(1); opacity: 0.55; }
+    }
+    .eq-bar {
+      width: 2.5px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(245, 208, 97, 0.85), rgba(124, 58, 237, 0.2));
+      transform-origin: bottom center;
+      animation: eqPulse 1.8s ease-in-out infinite;
+    }
+
+    /* Twinkling Starlight Sparkles */
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.15; transform: scale(0.75) rotate(0deg); }
+      50% { opacity: 0.95; transform: scale(1.15) rotate(12deg); }
+    }
+    .sparkle-star {
+      position: absolute;
+      pointer-events: none;
+      animation: twinkle 3.2s ease-in-out infinite;
+    }
+
+    /* Rotating Halo Ring behind Logo */
+    @keyframes spinHalo {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .halo-ring {
+      position: absolute;
+      width: 158px;
+      height: 158px;
+      border-radius: 42px;
+      background: conic-gradient(from 0deg, transparent 0%, rgba(245, 208, 97, 0.6) 18%, rgba(124, 58, 237, 0.5) 45%, transparent 65%, rgba(37, 99, 235, 0.55) 85%, transparent 100%);
+      filter: blur(10px);
+      opacity: 0.7;
+      animation: spinHalo 5.5s linear infinite;
+    }
+
+    /* Logo 3D Pop-in & Breathing Glow */
+    @keyframes logoPopIn {
+      0% { opacity: 0; transform: scale(0.88) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes breatheGlow {
+      0%, 100% { box-shadow: 0 18px 42px rgba(0, 0, 0, 0.75), 0 0 28px rgba(124, 58, 237, 0.45), 0 0 14px rgba(245, 208, 97, 0.35); }
+      50% { box-shadow: 0 22px 48px rgba(0, 0, 0, 0.8), 0 0 42px rgba(124, 58, 237, 0.65), 0 0 26px rgba(245, 208, 97, 0.55); }
+    }
+    .logo-entrance {
+      animation: logoPopIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .logo-box {
+      border-radius: 30px;
+      border: 1.5px solid rgba(245, 208, 97, 0.75);
+      animation: breatheGlow 2.8s ease-in-out infinite 0.25s;
+    }
+
+    /* Metallic Gold-White Brand Name */
+    .brand-title {
+      font-family: 'Cinzel', 'Inter', serif;
+      font-weight: 900;
+      font-style: normal;
+      letter-spacing: 0.14em;
+      background: linear-gradient(180deg, #ffffff 0%, #fef08a 42%, #f5d061 72%, #b45309 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 18px rgba(245, 208, 97, 0.45));
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell" aria-label="SKY CHAT Splash Screen">
+
+    <!-- ==================== STANDALONE SPLASH SCREEN ==================== -->
+    <section id="splash-screen" aria-label="SKY CHAT Loading Screen">
+      <!-- Faint Golden Arc -->
+      <div class="golden-arc"></div>
+
+      <!-- Subtle Equalizer Bars (Left & Right) -->
+      <div id="eq-left" class="absolute left-5 top-[27%] flex items-end gap-1 h-12 pointer-events-none"></div>
+      <div id="eq-right" class="absolute right-5 top-[34%] flex items-end gap-1 h-12 pointer-events-none"></div>
+
+      <!-- Twinkling Starlight Sparkles Container -->
+      <div id="sparkles-layer" class="absolute inset-0 pointer-events-none"></div>
+
+      <!-- Centerpiece Logo + Brand Name -->
+      <div class="relative z-10 flex flex-col items-center -mt-10 logo-entrance">
+        <div class="relative flex items-center justify-center">
+          <!-- Rotating Glowing Halo -->
+          <div class="halo-ring"></div>
+
+          <!-- 3D Rounded-Square App Icon -->
+          <div class="logo-box relative w-[112px] h-[112px] overflow-hidden bg-gradient-to-br from-[#1e1b4b] via-[#3b0764] to-[#0b0c24] flex items-center justify-center">
+            <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="iconBg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#312e81" />
+                  <stop offset="48%" stop-color="#4c1d95" />
+                  <stop offset="100%" stop-color="#0b0c24" />
+                </linearGradient>
+                <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#fef9c3" />
+                  <stop offset="45%" stop-color="#f5d061" />
+                  <stop offset="100%" stop-color="#b45309" />
+                </linearGradient>
+                <linearGradient id="waveGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#60a5fa" />
+                  <stop offset="50%" stop-color="#f5d061" />
+                  <stop offset="100%" stop-color="#a78bfa" />
+                </linearGradient>
+                <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28" />
+                  <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+                </linearGradient>
+              </defs>
+
+              <!-- Background Fill -->
+              <rect width="120" height="120" rx="28" fill="url(#iconBg)" />
+              <!-- Inner Glow Circle -->
+              <circle cx="60" cy="62" r="42" fill="#2563eb" opacity="0.22" />
+              <circle cx="60" cy="62" r="38" fill="none" stroke="url(#goldGrad)" stroke-width="1.2" opacity="0.5" />
+
+              <!-- Sound-wave Wings (Left & Right) -->
+              <path d="M18 64 C24 52, 34 52, 40 62 C34 62, 27 65, 22 72 Z" fill="url(#waveGrad)" opacity="0.9" />
+              <path d="M23 73 C30 65, 38 66, 43 72 C36 74, 30 77, 27 81 Z" fill="#60a5fa" opacity="0.7" />
+              <path d="M102 64 C96 52, 86 52, 80 62 C86 62, 93 65, 98 72 Z" fill="url(#waveGrad)" opacity="0.9" />
+              <path d="M97 73 C90 65, 82 66, 77 72 C84 74, 90 77, 93 81 Z" fill="#a78bfa" opacity="0.7" />
+
+              <!-- Golden Crown -->
+              <path d="M44 37 L48 25 L60 32 L72 25 L76 37 Z" fill="url(#goldGrad)" stroke="#fef9c3" stroke-width="1" stroke-linejoin="round" />
+              <circle cx="48" cy="24" r="2.2" fill="#fef08a" />
+              <circle cx="60" cy="29" r="2.5" fill="#fef08a" />
+              <circle cx="72" cy="24" r="2.2" fill="#fef08a" />
+
+              <!-- Sleek 3D Studio Mic Crest -->
+              <rect x="49" y="42" width="22" height="33" rx="11" fill="url(#goldGrad)" stroke="#fef9c3" stroke-width="1.4" />
+              <line x1="54" y1="51" x2="66" y2="51" stroke="#78350f" stroke-width="2" stroke-linecap="round" opacity="0.65" />
+              <line x1="54" y1="57" x2="66" y2="57" stroke="#78350f" stroke-width="2" stroke-linecap="round" opacity="0.65" />
+              <line x1="54" y1="63" x2="66" y2="63" stroke="#78350f" stroke-width="2" stroke-linecap="round" opacity="0.65" />
+              <!-- Mic Stand Arc -->
+              <path d="M41 64 C41 76, 49 84, 60 84 C71 84, 79 76, 79 64" fill="none" stroke="url(#goldGrad)" stroke-width="3.2" stroke-linecap="round" />
+              <line x1="60" y1="84" x2="60" y2="95" stroke="url(#goldGrad)" stroke-width="3.2" stroke-linecap="round" />
+              <line x1="48" y1="95" x2="72" y2="95" stroke="url(#goldGrad)" stroke-width="3.2" stroke-linecap="round" />
+
+              <!-- Glossy Top Highlight -->
+              <path d="M0 0 H120 V48 C88 64 32 64 0 48 Z" fill="url(#gloss)" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Brand Title & Tagline -->
+        <h1 class="brand-title text-[32px] leading-tight mt-5">SKY CHAT</h1>
+        <p class="text-[11px] font-semibold uppercase tracking-[0.28em] text-purple-200/80 mt-1.5">
+          Connect • Voice • Party
+        </p>
+      </div>
+
+      <!-- Luxury Silk Waves with Thin Glowing Gold Edges (Bottom) -->
+      <div class="absolute bottom-0 left-0 right-0 h-[34%] pointer-events-none overflow-hidden z-10">
+        <svg viewBox="0 0 420 280" preserveAspectRatio="none" class="w-full h-full">
+          <defs>
+            <linearGradient id="silkBack" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#1e1b4b" stop-opacity="0.9" />
+              <stop offset="50%" stop-color="#0b0c24" stop-opacity="0.95" />
+              <stop offset="100%" stop-color="#05040c" />
+            </linearGradient>
+            <linearGradient id="silkMid" x1="0" y1="0" x2="1" y2="0.8">
+              <stop offset="0%" stop-color="#2e1065" />
+              <stop offset="55%" stop-color="#1e3a8a" />
+              <stop offset="100%" stop-color="#09061a" />
+            </linearGradient>
+            <linearGradient id="silkFront" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0b0c24" />
+              <stop offset="50%" stop-color="#1e1b4b" />
+              <stop offset="100%" stop-color="#05040c" />
+            </linearGradient>
+            <linearGradient id="goldEdge" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#f5d061" stop-opacity="0.15" />
+              <stop offset="30%" stop-color="#fef08a" stop-opacity="0.95" />
+              <stop offset="65%" stop-color="#d4af37" stop-opacity="0.85" />
+              <stop offset="100%" stop-color="#f5d061" stop-opacity="0.15" />
+            </linearGradient>
+          </defs>
+
+          <!-- Back Wave -->
+          <path d="M0,95 C95,145 190,45 310,110 C365,140 395,105 420,90 L420,280 L0,280 Z" fill="url(#silkBack)" />
+          <path d="M0,95 C95,145 190,45 310,110 C365,140 395,105 420,90" fill="none" stroke="url(#goldEdge)" stroke-width="1.4" opacity="0.65" />
+
+          <!-- Mid Wave -->
+          <path d="M0,165 C110,115 215,215 335,145 C375,122 400,138 420,145 L420,280 L0,280 Z" fill="url(#silkMid)" />
+          <path d="M0,165 C110,115 215,215 335,145 C375,122 400,138 420,145" fill="none" stroke="url(#goldEdge)" stroke-width="2" />
+
+          <!-- Front Wave -->
+          <path d="M0,210 C80,255 210,165 320,215 C370,238 400,220 420,205 L420,280 L0,280 Z" fill="url(#silkFront)" />
+          <path d="M0,210 C80,255 210,165 320,215 C370,238 400,220 420,205" fill="none" stroke="url(#goldEdge)" stroke-width="1.5" opacity="0.7" />
+        </svg>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function buildEqualizer() {
+      const makeBars = (containerId, heights) => {
+        const el = document.getElementById(containerId);
+        el.innerHTML = heights
+          .map((h, i) => `<div class="eq-bar" style="height:${h}%; animation-delay:${(i * 0.16).toFixed(2)}s;"></div>`)
+          .join('');
+      };
+      makeBars('eq-left', [35, 65, 95, 55, 80, 40, 28]);
+      makeBars('eq-right', [30, 55, 85, 100, 60, 45, 25]);
+    }
+
+    function buildSparkles() {
+      const layer = document.getElementById('sparkles-layer');
+      const stars = [
+        { x: 14, y: 18, size: 14, delay: 0.2 },
+        { x: 82, y: 14, size: 16, delay: 0.8 },
+        { x: 22, y: 60, size: 11, delay: 1.4 },
+        { x: 78, y: 58, size: 13, delay: 0.5 },
+        { x: 88, y: 40, size: 9,  delay: 1.9 },
+        { x: 10, y: 42, size: 10, delay: 1.1 },
+        { x: 64, y: 24, size: 8,  delay: 2.3 },
+        { x: 35, y: 22, size: 7,  delay: 0.6 }
+      ];
+      layer.innerHTML = stars.map(s => `
+        <svg class="sparkle-star" style="left:${s.x}%; top:${s.y}%; width:${s.size}px; height:${s.size}px; animation-delay:${s.delay}s;" viewBox="0 0 24 24">
+          <path d="M12 0 L14.5 9.5 L24 12 L14.5 14.5 L12 24 L9.5 14.5 L0 12 L9.5 9.5 Z" fill="#f5d061" />
+        </svg>
+      `).join('');
+    }
+
+    window.onload = function () {
+      buildEqualizer();
+      buildSparkles();
+    };
+  </script>
+</body>
+</html>

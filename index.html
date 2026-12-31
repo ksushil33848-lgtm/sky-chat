@@ -3267,6 +3267,12 @@ body:has(#message-screen.active-page)>nav{display:none}
 </head>
 <body>
 
+<!-- SPLASH SCREEN (design: splash.html) -->
+<div id="skySplash" style="position:fixed;inset:0;z-index:2147483647;background:#05040c">
+  <iframe id="skySplashFrame" title="SKY CHAT" src="splash.html" style="width:100%;height:100%;border:0;display:block;background:#05040c"></iframe>
+</div>
+
+
 <div id="loginScreen">
   <iframe id="skyLoginFrame" title="SKY Sign In" src="login.html?v=1" style="width:100%;height:100%;border:0;display:block;background:#0d0f14"></iframe>
 </div>
@@ -4101,6 +4107,20 @@ let toastTimer = null;
   function guestLogin(){currentUser={isGuest:true};try{const s=localStorage.getItem('skychat_guest');if(s)userData=JSON.parse(s)}catch(e){}$('loginScreen').style.display='none';updateUI();}
   function logoutUser(){['skySettingsFrame','skyWalletFrame','skyRoomFrame','skyEditFrame'].forEach(id=>{const f=$(id);if(f)f.remove();});if($('miniRoom'))$('miniRoom').style.display='none';if(currentUser&&!currentUser.isGuest&&auth)auth.signOut();currentUser=null;localStorage.removeItem('skychat_mode');$('loginScreen').style.display='flex';}
 if(auth){auth.onAuthStateChanged(u=>{if(u){currentUser=u;$('loginScreen').style.display='none';if(db){db.ref('users/'+u.uid).once('value').then(s=>{if(s.exists())userData=s.val();updateUI();});}else updateUI();}else if(localStorage.getItem('skychat_mode')==='guest'){guestLogin();}});}
+/* SPLASH: 2.5 second dikhao, phir login ya home */
+(function(){
+  const SPLASH_TIME=2500; // milliseconds (2500 = 2.5 second)
+  const box=$('skySplash'); if(!box) return;
+  let timeDone=false, authDone=!auth, timerStarted=false;
+  function close(){ if(box.isConnected) box.remove(); }
+  function check(){ if(timeDone&&authDone) close(); }
+  function startTimer(){ if(timerStarted) return; timerStarted=true; setTimeout(()=>{timeDone=true;check();},SPLASH_TIME); }
+  $('skySplashFrame').addEventListener('load',startTimer);
+  setTimeout(startTimer,1500);   // splash file slow ho tab bhi timer chale
+  setTimeout(close,8000);        // slow internet par app atke nahi
+  if(auth){ const stop=auth.onAuthStateChanged(()=>{authDone=true;check();setTimeout(()=>stop(),0);}); }
+})();
+
   
   function switchTab(id,i){document.querySelectorAll('.page').forEach(p=>p.classList.remove('show'));$(id).classList.add('show');document.querySelectorAll('nav div').forEach((b,idx)=>b.classList.toggle('sel',idx===i));}
   function ensureSixDigitId(){
