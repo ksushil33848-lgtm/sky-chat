@@ -5723,6 +5723,16 @@ async function adminKickUser(duration) {
 <script>
   
 function selectNav(btn, tabName) {
+  // Room button: seedha Voice Room (room.html) khole, Events page nahi
+  if (tabName === 'room') {
+    if (document.getElementById('skyRoomFrame') && typeof restoreRoom === 'function') {
+      restoreRoom();
+    } else if (typeof openMyRoom === 'function') {
+      openMyRoom();
+    }
+    return;
+  }
+
   // 1. Bottom bar ka active button badlo
   document.querySelectorAll('.nh-nav-item').forEach(function (el) {
     el.classList.remove('active');
@@ -5742,7 +5752,7 @@ function selectNav(btn, tabName) {
   if (tabName === 'home') pageId = 'home-screen';
   else if (tabName === 'me') pageId = 'me-screen';
   else if (tabName === 'family') pageId = 'family-screen';
-  else if (tabName === 'event' || tabName === 'room') pageId = 'pageEvent';
+  else if (tabName === 'event') pageId = 'pageEvent';
   else if (tabName === 'messages') pageId = 'message-screen';
 
   var target = document.getElementById(pageId);
