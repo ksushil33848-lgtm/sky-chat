@@ -329,7 +329,7 @@
         <span>🏆</span> Top 50+
       </button>
 
-      <button onclick="openModal('fruitModal')"
+      <button onclick="openLuckyWheel()"
               class="flex-1 max-w-[235px] px-3 py-1 rounded-full border border-cyan-300/35 flex items-center justify-between gap-1.5 text-[11px] font-bold text-white shadow-[0_0_16px_rgba(58,134,255,0.3)] active:scale-95 transition"
               style="background: linear-gradient(90deg, #4c1d95 0%, #7b2cbf 48%, #3a86ff 100%);">
         <span class="flex items-center gap-1.5">
@@ -418,7 +418,7 @@
         </button>
 
         <!-- Mini-Game Widget -->
-        <button onclick="openModal('fruitModal')" class="flex flex-col items-center active:scale-95 transition">
+        <button onclick="openLuckyWheel()" class="flex flex-col items-center active:scale-95 transition">
           <div class="relative w-[64px] h-[64px] rounded-2xl bg-gradient-to-br from-indigo-600 via-purple-600 to-amber-500 border border-white/40 flex items-center justify-center shadow-[0_8px_24px_rgba(123,44,191,0.6),inset_0_2px_6px_rgba(255,255,255,0.45)] overflow-hidden">
             <div class="absolute inset-0 bg-gradient-to-tr from-transparent via-white/10 to-white/30 pointer-events-none"></div>
             <svg class="w-11 h-11 rocket-3d drop-shadow-[0_6px_8px_rgba(0,0,0,0.45)]" viewBox="0 0 64 64" fill="none" aria-hidden="true">
@@ -814,41 +814,6 @@
         <button onclick="boostRocket()" class="w-full py-3 rounded-full bg-gradient-to-r from-[#7b2cbf] via-[#3a86ff] to-[#00bbf9] text-xs font-extrabold text-white shadow-[0_0_18px_rgba(0,187,249,0.35)] active:scale-95 transition">
           🔥 Boost Rocket (100 Coins)
         </button>
-      </div>
-    </div>
-
-    <!-- ===================== MODAL: GREEDY FRUIT MINI-GAME ===================== -->
-    <div id="fruitModal" class="modal-backdrop" onclick="closeOnBackdrop(event, 'fruitModal')">
-      <div class="modal-sheet">
-        <div class="w-10 h-1 bg-white/20 rounded-full mx-auto mb-3"></div>
-        <div class="flex items-center justify-between mb-3">
-          <div>
-            <h3 class="text-sm font-extrabold text-white">🍒 Greedy Fruit</h3>
-            <p class="text-[10.5px] text-slate-400">Pick a fruit &amp; multiply your coins</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <span id="fruitWalletCoins" class="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-[11px] font-bold text-amber-300 tabular-nums">🪙 0</span>
-            <button onclick="closeModal('fruitModal')" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
-          </div>
-        </div>
-        <div class="grid grid-cols-4 gap-2 mb-3">
-          <button onclick="spinFruit('Apple', 2)" class="p-2.5 rounded-2xl glass-subtle hover:border-cyan-400/60 active:scale-95 transition text-center"><div class="text-2xl">🍎</div><div class="text-[10px] font-bold text-white mt-1">x2</div></button>
-          <button onclick="spinFruit('Lemon', 3)" class="p-2.5 rounded-2xl glass-subtle hover:border-cyan-400/60 active:scale-95 transition text-center"><div class="text-2xl">🍋</div><div class="text-[10px] font-bold text-white mt-1">x3</div></button>
-          <button onclick="spinFruit('Cherry', 5)" class="p-2.5 rounded-2xl glass-subtle hover:border-cyan-400/60 active:scale-95 transition text-center"><div class="text-2xl">🍒</div><div class="text-[10px] font-bold text-white mt-1">x5</div></button>
-          <button onclick="spinFruit('Grapes', 8)" class="p-2.5 rounded-2xl glass-subtle hover:border-cyan-400/60 active:scale-95 transition text-center"><div class="text-2xl">🍇</div><div class="text-[10px] font-bold text-white mt-1">x8</div></button>
-          <button onclick="spinFruit('Orange', 10)" class="p-2.5 rounded-2xl glass-subtle hover:border-cyan-400/60 active:scale-95 transition text-center"><div class="text-2xl">🍊</div><div class="text-[10px] font-bold text-white mt-1">x10</div></button>
-          <button onclick="spinFruit('Melon', 15)" class="p-2.5 rounded-2xl glass-subtle hover:border-cyan-400/60 active:scale-95 transition text-center"><div class="text-2xl">🍉</div><div class="text-[10px] font-bold text-white mt-1">x15</div></button>
-          <button onclick="spinFruit('Mango', 25)" class="p-2.5 rounded-2xl glass-subtle hover:border-cyan-400/60 active:scale-95 transition text-center"><div class="text-2xl">🥭</div><div class="text-[10px] font-bold text-white mt-1">x25</div></button>
-          <button onclick="spinFruit('Crown', 45)" class="p-2.5 rounded-2xl bg-gradient-to-br from-amber-500/20 to-purple-600/25 border border-amber-400/40 active:scale-95 transition text-center"><div class="text-2xl">👑</div><div class="text-[10px] font-bold text-amber-300 mt-1">x45</div></button>
-        </div>
-        <div class="flex items-center justify-between gap-2 mb-3">
-          <div class="flex gap-1.5">
-            <button onclick="setFruitBet(10, this)" class="fruit-bet-btn px-3 py-1 rounded-full text-[11px] font-extrabold bg-cyan-400 text-[#06181c]">10</button>
-            <button onclick="setFruitBet(100, this)" class="fruit-bet-btn px-3 py-1 rounded-full text-[11px] font-bold bg-white/10 text-slate-200">100</button>
-            <button onclick="setFruitBet(500, this)" class="fruit-bet-btn px-3 py-1 rounded-full text-[11px] font-bold bg-white/10 text-slate-200">500</button>
-          </div>
-          <div id="fruitResult" class="text-[11px] text-slate-300 text-right truncate">Tap any fruit to spin!</div>
-        </div>
       </div>
     </div>
 
@@ -1270,7 +1235,6 @@
     let currentRole = 'Owner'; // 'Owner' | 'Admin' | 'User'
     let myMicOn = true;
     let demoCoins = 100000;
-    let fruitBet = 10;
     let totalGameWon = 0;
     let rocketPct = 0;
     let selectedGift = { name: 'Rose', price: 100, icon: '🌹' };
@@ -1324,11 +1288,13 @@
     function updateCoinsDisplay() {
       const text = Number(demoCoins || 0).toLocaleString('en-US');
       const coinEl = document.getElementById('demoCoinsVal');
-      const fruitEl = document.getElementById('fruitWalletCoins');
       const bannerEl = document.getElementById('playBannerCoins');
       if (coinEl) coinEl.textContent = text;
-      if (fruitEl) fruitEl.textContent = '🪙 ' + text;
       if (bannerEl) bannerEl.textContent = 'Win 🪙 ' + Number(totalGameWon || 0).toLocaleString('en-US') + ' >';
+      const lwFrame = document.getElementById('skyLuckyWheelFrame');
+      if (lwFrame && lwFrame.contentWindow && typeof lwFrame.contentWindow.skyLuckyWheelSyncCoins === 'function') {
+        try { lwFrame.contentWindow.skyLuckyWheelSyncCoins(demoCoins); } catch (e) {}
+      }
     }
 
     function updateHeaderDisplay() {
@@ -1530,6 +1496,7 @@
 
     // Parent Navigation Helpers
     function minimizeThisRoom() {
+      closeLuckyWheel();
       closeModal('moreMenuModal');
       if (hasParentBridge() && typeof window.parent.skyMinimizeRoom === 'function') {
         window.parent.skyMinimizeRoom();
@@ -1539,6 +1506,7 @@
     }
 
     function exitThisRoom() {
+      closeLuckyWheel();
       closeModal('moreMenuModal');
       if (hasParentBridge() && typeof window.parent.skyCloseRoom === 'function') {
         window.parent.skyCloseRoom();
@@ -1563,7 +1531,6 @@
         updateCoinsDisplay();
       }
       if (id === 'leaderboardModal') renderLeaderboard();
-      if (id === 'fruitModal') updateCoinsDisplay();
       if (id === 'rocketModal') updateRocketDisplay();
       const el = document.getElementById(id);
       if (el) el.classList.add('open');
@@ -2145,31 +2112,83 @@
       showToast('Rocket boosted +10%!');
     }
 
-    // Greedy Fruit Mini-Game
-    function setFruitBet(amount, btn) {
-      fruitBet = Number(amount) || 10;
-      document.querySelectorAll('.fruit-bet-btn').forEach(b => {
-        b.className = 'fruit-bet-btn px-3 py-1 rounded-full text-[11px] font-bold bg-white/10 text-slate-200';
-      });
-      if (btn) btn.className = 'fruit-bet-btn px-3 py-1 rounded-full text-[11px] font-extrabold bg-cyan-400 text-[#06181c]';
+    // 3D Greedy Fruit Lucky Wheel Overlay
+    function openLuckyWheel() {
+      let frame = document.getElementById('skyLuckyWheelFrame');
+      if (frame) {
+        try {
+          if (frame.contentWindow && typeof frame.contentWindow.skyLuckyWheelStop === 'function') {
+            frame.contentWindow.skyLuckyWheelStop();
+          }
+        } catch (e) {}
+        frame.remove();
+      }
+      frame = document.createElement('iframe');
+      frame.id = 'skyLuckyWheelFrame';
+      frame.src = 'lucky-wheel.html?v=1';
+      frame.allow = 'autoplay';
+      frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:900;background:#06040e;';
+      document.body.appendChild(frame);
     }
 
-    function spinFruit(fruit, mult) {
-      if (!spendRoomCoins(fruitBet, `Greedy Fruit (${fruit})`, 'Game')) return;
-      const winChance = mult <= 3 ? 0.42 : mult <= 10 ? 0.22 : 0.08;
-      const win = Math.random() < winChance;
-      const resEl = document.getElementById('fruitResult');
-      if (win) {
-        const prize = fruitBet * mult;
-        totalGameWon += prize;
-        addRoomCoins(prize, `Greedy Fruit Win (${fruit} x${mult})`, 'Game');
-        if (resEl) resEl.innerHTML = `<span class="text-emerald-300 font-bold">🎉 ${escapeHtml(fruit)} Hit! +${prize.toLocaleString('en-US')}</span>`;
-        showToast(`Won +${prize.toLocaleString('en-US')} coins!`);
-      } else {
-        if (resEl) resEl.innerHTML = `<span class="text-slate-400">Missed on ${escapeHtml(fruit)}. Try again!</span>`;
-      }
+    function closeLuckyWheel() {
+      const frame = document.getElementById('skyLuckyWheelFrame');
+      if (!frame) return;
+      try {
+        if (frame.contentWindow && typeof frame.contentWindow.skyLuckyWheelStop === 'function') {
+          frame.contentWindow.skyLuckyWheelStop();
+        }
+      } catch (e) {}
+      frame.remove();
       updateCoinsDisplay();
     }
+
+    window.skyCloseLuckyWheel = closeLuckyWheel;
+
+    window.skyLuckyWheelData = function () {
+      return {
+        coins: Number(demoCoins || 0),
+        totalWon: Number(totalGameWon || 0)
+      };
+    };
+
+    window.skyLuckyWheelAction = function (payload) {
+      if (!payload || typeof payload !== 'object') return { ok: false };
+      if (payload.type === 'spendCoins') {
+        const amt = Math.max(0, Number(payload.amount) || 0);
+        if (demoCoins < amt) {
+          return { ok: false, coins: demoCoins, message: 'Low balance! Tap + to open Wallet.' };
+        }
+        const res = callParentAction({
+          type: 'spendCoins',
+          amount: amt,
+          label: String(payload.label || 'Lucky Wheel Bet'),
+          category: 'Game'
+        });
+        if (res && res.ok === false) {
+          return { ok: false, coins: demoCoins, message: res.message || 'Insufficient coins' };
+        }
+        demoCoins = (res && isFinite(Number(res.coins))) ? Number(res.coins) : (demoCoins - amt);
+        updateCoinsDisplay();
+        return { ok: true, coins: demoCoins };
+      }
+      if (payload.type === 'addCoins') {
+        const gain = Math.max(0, Number(payload.amount) || 0);
+        if (gain > 0) {
+          totalGameWon += gain;
+          addRoomCoins(gain, String(payload.label || 'Lucky Wheel Win'), 'Game');
+        }
+        return { ok: true, coins: demoCoins, totalWon: totalGameWon };
+      }
+      if (payload.type === 'openWallet') {
+        if (hasParentBridge() && typeof window.parent.skyOpenWallet === 'function') {
+          window.parent.skyOpenWallet();
+          return { ok: true };
+        }
+        return { ok: false };
+      }
+      return { ok: false };
+    };
 
     // Copy Room ID (iframe-safe)
     function copyRoomId() {
