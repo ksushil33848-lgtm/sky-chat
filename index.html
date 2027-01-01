@@ -4331,7 +4331,7 @@ function openRoom(name,id,ownerUid){
     try{if(roomMsgRef)roomMsgRef.off();if(roomSeatsRef)roomSeatsRef.off();}catch(e){}
     window._skyRoomMsgs=[];
     roomMsgRef=db.ref('rooms/'+activeRoomId+'/messages');
-    roomMsgRef.limitToLast(50).on('child_added',s=>{const m=s.val();if(!m)return;const n=m.n||m.name||'User',t=m.t||m.text||'',g=!!(m.g||m.type==='gift'),tp=m.type||(g?'gift':'text'),tm=Number(m.time)||0,mu=String(m.uid||''),mp=String(m.photo||'');window._skyRoomMsgs.push({n:n,t:t,g:g,type:tp,time:tm,uid:mu,photo:mp});if(window._skyRoomMsgs.length>50)window._skyRoomMsgs.shift();appendMsg(n,t,g);if(typeof skyPushRoomMsg==='function')skyPushRoomMsg({n:n,t:t,g:g,type:tp,time:tm,uid:mu,photo:mp});});
+    roomMsgRef.limitToLast(50).on('child_added',s=>{const m=s.val();if(!m)return;const n=m.n||m.name||'User',t=m.t||m.text||'',g=!!(m.g||m.type==='gift'),tp=m.type||(g?'gift':'text'),tm=Number(m.time)||0,mu=String(m.uid||''),mp=String(m.photo||'');if(tp==='reaction'){const f=$('skyRoomFrame');if(Math.abs(skyServerNow()-tm)<15000&&f&&f.contentWindow&&f.contentWindow.skyPlayReaction)f.contentWindow.skyPlayReaction(mu,n,t);return;}window._skyRoomMsgs.push({n:n,t:t,g:g,type:tp,time:tm,uid:mu,photo:mp});if(window._skyRoomMsgs.length>50)window._skyRoomMsgs.shift();appendMsg(n,t,g);if(typeof skyPushRoomMsg==='function')skyPushRoomMsg({n:n,t:t,g:g,type:tp,time:tm,uid:mu,photo:mp});});
     roomSeatsRef=db.ref('rooms/'+activeRoomId+'/seats');
     let firstLoad=true;
     roomSeatsRef.on('value',s=>{
@@ -6646,6 +6646,10 @@ function skyRoomAction(p){
     var txt=String(p.text||'').trim();
     if(!txt||!activeRoomId)return {ok:false,broadcasted:false};
     var tp=p.msgType||'text';
+    if(db&&tp==='reaction'){
+      db.ref('rooms/'+activeRoomId+'/messages').push({name:userData.name||'SKY User',n:userData.name||'SKY User',uid:String(p.uid||''),text:txt,t:txt,type:tp,g:false,time:skyServerNow()});
+      return {ok:true,broadcasted:true};
+    }
     if(db){
       db.ref('rooms/'+activeRoomId+'/messages').push({name:userData.name||'SKY User',n:userData.name||'SKY User',text:txt,t:txt,type:tp,g:tp==='gift',time:Date.now()});
       return {ok:true,broadcasted:true};
