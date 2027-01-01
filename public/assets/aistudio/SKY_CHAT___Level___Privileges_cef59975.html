@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SKY CHAT — Level & Privileges (Lv.1–Lv.100)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(124, 58, 237, 0.22), transparent 42%),
+        radial-gradient(circle at 80% 90%, rgba(37, 99, 235, 0.16), transparent 42%),
+        #030208;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Mobile App Shell */
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      height: 100vh;
+      background: linear-gradient(180deg, #160c2e 0%, #0b081c 45%, #06040f 100%);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    @media (min-width: 640px) {
+      .app-shell {
+        height: min(880px, 95vh);
+        border-radius: 36px;
+        border: 1.5px solid rgba(250, 204, 21, 0.25);
+        box-shadow: 0 32px 96px rgba(0, 0, 0, 0.92), 0 0 40px rgba(124, 58, 237, 0.18);
+      }
+    }
+
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Glass Card */
+    .glass-card {
+      background: linear-gradient(180deg, rgba(24, 18, 52, 0.85) 0%, rgba(12, 9, 28, 0.92) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+    .glass-card:active {
+      transform: scale(0.97);
+    }
+    .glass-card.unlocked {
+      border-color: rgba(250, 204, 21, 0.55);
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.22);
+    }
+
+    /* Category Filter Pills */
+    .cat-pill {
+      transition: all 0.2s ease;
+    }
+    .cat-pill.active {
+      background: linear-gradient(90deg, #7c3aed, #2563eb);
+      border-color: #fef08a;
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(124, 58, 237, 0.55);
+    }
+
+    /* Entrance Banner Shimmer */
+    @keyframes shimmerMove {
+      0% { transform: translateX(-120%) skewX(-20deg); }
+      100% { transform: translateX(240%) skewX(-20deg); }
+    }
+    .shimmer-bar {
+      position: relative;
+      overflow: hidden;
+    }
+    .shimmer-bar::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+      animation: shimmerMove 2.8s ease-in-out infinite;
+    }
+
+    /* Modal Backdrop */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      background: rgba(4, 2, 12, 0.8);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Toast Notification */
+    .toast-pill {
+      position: absolute;
+      top: 64px;
+      left: 50%;
+      z-index: 80;
+      transform: translate(-50%, -14px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      white-space: nowrap;
+      max-width: 90%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast-pill.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell" aria-label="SKY CHAT Level and Privileges">
+    <!-- ==================== 1. HEADER ==================== -->
+    <header class="relative z-20 px-4 pt-4 pb-3 flex items-center justify-between shrink-0 border-b border-white/5 bg-[#120b24]/90 backdrop-blur-md">
+      <button id="btn-back" type="button" class="w-9 h-9 rounded-full bg-white/10 border border-white/15 flex items-center justify-center text-white active:scale-90 transition" aria-label="Back">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+      </button>
+
+      <div class="text-center">
+        <h1 class="text-[16px] font-black tracking-tight text-white">Level &amp; Privileges</h1>
+        <p class="text-[10px] font-semibold text-yellow-300/90">Lv.0 – Lv.100 Rewards</p>
+      </div>
+
+      <button id="btn-upgrade-info" type="button" class="w-9 h-9 rounded-full bg-amber-400/15 border border-yellow-400/50 text-yellow-200 font-black text-sm flex items-center justify-center active:scale-90 transition" aria-label="How to upgrade">
+        ?
+      </button>
+    </header>
+
+    <!-- ==================== 2. CURRENT LEVEL SUMMARY CARD ==================== -->
+    <section class="px-4 pt-3 pb-2 shrink-0">
+      <div class="rounded-2xl p-3.5 bg-gradient-to-r from-purple-900/80 via-indigo-900/80 to-slate-900/90 border border-yellow-400/35 shadow-lg flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-yellow-200 via-amber-400 to-amber-600 p-[2px] shadow-[0_0_16px_rgba(245,158,11,0.45)] shrink-0">
+            <div class="w-full h-full rounded-[14px] bg-[#160c2e] flex flex-col items-center justify-center">
+              <span class="text-[8px] font-bold text-yellow-200 leading-none">LV</span>
+              <span id="hero-lv-num" class="text-lg font-black text-white leading-tight">0</span>
+            </div>
+          </div>
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-white truncate">Current Level: <span class="text-yellow-300">Lv.0</span></div>
+            <div class="text-[10px] text-cyan-200/85 mt-0.5">Total EXP: <strong class="text-white">0</strong> • Next: <strong class="text-yellow-200">5,000</strong></div>
+            <div class="mt-1.5 w-36 h-1.5 rounded-full bg-black/50 overflow-hidden">
+              <div class="h-full w-0 rounded-full bg-gradient-to-r from-amber-300 via-yellow-400 to-fuchsia-400"></div>
+            </div>
+          </div>
+        </div>
+        <div class="text-right shrink-0">
+          <div class="text-[9px] uppercase font-bold text-purple-200/75">Next: Lv.1</div>
+          <div class="text-xs font-black text-cyan-300">5,000 EXP left</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. STICKY CATEGORY FILTER TABS ==================== -->
+    <nav class="px-4 py-2 bg-[#0b081c]/95 border-b border-white/5 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0">
+      <button type="button" data-cat="all"       class="cat-pill active shrink-0 px-3.5 py-1.5 rounded-full border border-white/10 bg-white/5 text-[11px] font-bold text-gray-200">All</button>
+      <button type="button" data-cat="id"        class="cat-pill shrink-0 px-3.5 py-1.5 rounded-full border border-white/10 bg-white/5 text-[11px] font-bold text-gray-200">Unique ID</button>
+      <button type="button" data-cat="entry"     class="cat-pill shrink-0 px-3.5 py-1.5 rounded-full border border-white/10 bg-white/5 text-[11px] font-bold text-gray-200">Entry</button>
+      <button type="button" data-cat="frames"    class="cat-pill shrink-0 px-3.5 py-1.5 rounded-full border border-white/10 bg-white/5 text-[11px] font-bold text-gray-200">Frames</button>
+      <button type="button" data-cat="entrances" class="cat-pill shrink-0 px-3.5 py-1.5 rounded-full border border-white/10 bg-white/5 text-[11px] font-bold text-gray-200">Entrances</button>
+      <button type="button" data-cat="levels"    class="cat-pill shrink-0 px-3.5 py-1.5 rounded-full border border-white/10 bg-white/5 text-[11px] font-bold text-gray-200">Lv.0–100</button>
+    </nav>
+
+    <!-- ==================== 4. SCROLLABLE REWARD SECTIONS ==================== -->
+    <div id="sections-container" class="flex-1 overflow-y-auto no-scrollbar px-4 py-3 pb-6 space-y-5">
+      <!-- Populated dynamically by JS -->
+    </div>
+
+    <!-- ==================== 5. HOW TO UPGRADE MODAL ==================== -->
+    <div id="upgrade-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="How to upgrade">
+      <div class="w-full max-w-[340px] rounded-3xl bg-gradient-to-b from-[#172554] to-[#0a0f1f] border border-yellow-400/50 p-5 shadow-2xl">
+        <div class="flex items-center justify-between pb-3 border-b border-white/10">
+          <h2 class="text-base font-black text-yellow-300">How to upgrade?</h2>
+          <button id="btn-close-upgrade" type="button" class="w-7 h-7 rounded-full bg-white/10 text-xs text-white flex items-center justify-center active:scale-90 transition">✕</button>
+        </div>
+        <div class="mt-3 space-y-2.5 text-xs text-gray-200">
+          <div class="p-2.5 rounded-xl bg-black/35 border border-yellow-400/25">
+            <div class="font-bold text-white">Gift coins consumption</div>
+            <div class="text-yellow-300 font-extrabold mt-0.5">1 coin = 1 EXP</div>
+            <div class="mt-1.5 space-y-1 text-[11px] text-amber-100/90">
+              <div>• SVIP 2 privilege: 1 coin = 1.2 EXP</div>
+              <div>• SVIP 7 privilege: 1 coin = 1.3 EXP</div>
+              <div>• SVIP 9 privilege: 1 coin = 1.4 EXP</div>
+            </div>
+          </div>
+          <div class="flex justify-between p-2 rounded-xl bg-white/5 border border-white/10">
+            <span>Enter the room</span>
+            <span class="text-yellow-300 font-bold">10,000 EXP/day</span>
+          </div>
+          <div class="flex justify-between p-2 rounded-xl bg-white/5 border border-white/10">
+            <span>Share the room</span>
+            <span class="text-yellow-300 font-bold">10,000 EXP/day</span>
+          </div>
+          <div class="flex justify-between p-2 rounded-xl bg-white/5 border border-white/10">
+            <span>Stay in own room (10m)</span>
+            <span class="text-yellow-300 font-bold">50,000 EXP/day</span>
+          </div>
+          <div class="flex justify-between p-2 rounded-xl bg-white/5 border border-white/10">
+            <span>Stay in other rooms (10m)</span>
+            <span class="text-yellow-300 font-bold">100,000 EXP/day</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast-pill px-4 py-2 rounded-full bg-[#151133]/95 border border-yellow-400/50 text-xs font-bold text-white shadow-2xl"></div>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const userLevel = 0;
+      let activeCat = 'all';
+
+      const UNIQUE_IDS = [
+        { lv: 10, digits: '7', label: '7 Digits (Lv.10–40)', days: 'x30 Days' },
+        { lv: 41, digits: '6', label: '6 Digits (Lv.41–60)', days: 'x45 Days' },
+        { lv: 61, digits: '5', label: '5 Digits (Lv.61–80)', days: 'x60 Days' },
+        { lv: 81, digits: '4', label: '4 Digits (Lv.81–96)', days: 'x90 Days' },
+        { lv: 97, digits: '3', label: '3 Digits (Lv.97–100)', days: 'x120 Days' }
+      ];
+
+      const ENTRY_DATA = [
+        { lv: 10, name: 'Street Bike Entry', icon: '🏍️', days: 'x7 Days' },
+        { lv: 25, name: 'Neon Superbike', icon: '🏍️', days: 'x10 Days' },
+        { lv: 35, name: 'Thunder Cruiser', icon: '🏍️', days: 'x15 Days' },
+        { lv: 50, name: 'Luxury Sports Car', icon: '🏎️', days: 'x15 Days' },
+        { lv: 55, name: 'Turbo Drift Coupe', icon: '🚗', days: 'x20 Days' },
+        { lv: 65, name: 'Royal Gold Coupe', icon: '🚗', days: 'x25 Days' },
+        { lv: 70, name: 'Phantom Supercar', icon: '🏎️', days: 'x30 Days' },
+        { lv: 85, name: 'Cyber Hypercar', icon: '🏎️', days: 'x30 Days' },
+        { lv: 95, name: 'Titan Limousine', icon: '🚘', days: 'x45 Days' },
+        { lv: 100, name: 'Imperial Bugatti', icon: '👑', days: 'x60 Days' }
+      ];
+
+      const FRAMES_DATA = [
+        { lv: 1,  name: 'Bronze Frame (Lv.1–9)',      color: '#cd7f32', days: 'Permanent' },
+        { lv: 10, name: 'Silver Frame (Lv.10–25)',    color: '#cbd5e1', days: 'Permanent' },
+        { lv: 26, name: 'Gold Frame (Lv.26–40)',      color: '#f59e0b', days: 'Permanent' },
+        { lv: 41, name: 'Platinum Frame (Lv.41–55)',  color: '#38bdf8', days: 'Permanent' },
+        { lv: 56, name: 'Diamond Frame (Lv.56–75)',   color: '#67e8f9', days: 'Permanent' },
+        { lv: 76, name: 'Challenger Frame (Lv.76–90)',color: '#a855f7', days: 'Permanent' },
+        { lv: 91, name: 'Legend Frame (Lv.91–100)',   color: '#ef4444', days: 'Permanent' }
+      ];
+
+      const ENTRANCES_DATA = [
+        { lv: 30, name: 'Lv.30 Entrance', bg: 'linear-gradient(90deg,#6d28d9,#a855f7)' },
+        { lv: 40, name: 'Lv.40 Entrance', bg: 'linear-gradient(90deg,#9a3412,#f97316)' },
+        { lv: 50, name: 'Lv.50 Entrance', bg: 'linear-gradient(90deg,#b45309,#facc15)' },
+        { lv: 60, name: 'Lv.60 Entrance', bg: 'linear-gradient(90deg,#065f46,#10b981)' },
+        { lv: 80, name: 'Lv.80 Entrance', bg: 'linear-gradient(90deg,#1e3a8a,#3b82f6)' },
+        { lv: 100, name: 'Lv.100 Entrance', bg: 'linear-gradient(90deg,#4c1d95,#eab308)' }
+      ];
+
+      const COINS_DATA = [
+        { lv: 1, amount: '2,000' },
+        { lv: 10, amount: '80,000' },
+        { lv: 25, amount: '1,200,000' },
+        { lv: 50, amount: '18,000,000' },
+        { lv: 75, amount: '43,000,000' },
+        { lv: 100, amount: '100,000,000' }
+      ];
+
+      // Exact Coins Reward table for Lv.1 to Lv.100 (individual reward per level)
+      const LEVEL_COINS = [
+        2000, 5000, 10000, 15000, 20000, 30000, 40000, 50000, 65000, 80000,
+        100000, 125000, 150000, 180000, 220000, 260000, 300000, 350000, 400000, 500000,
+        600000, 700000, 800000, 1000000, 1200000, 1400000, 1600000, 1800000, 2000000, 2500000,
+        3000000, 3500000, 4000000, 4500000, 5000000, 5500000, 6000000, 6500000, 7000000, 8000000,
+        9000000, 10000000, 11000000, 12000000, 13000000, 14000000, 15000000, 16000000, 17000000, 18000000,
+        19000000, 20000000, 21000000, 22000000, 23000000, 24000000, 25000000, 26000000, 27000000, 28000000,
+        29000000, 30000000, 31000000, 32000000, 33000000, 34000000, 35000000, 36000000, 37000000, 38000000,
+        39000000, 40000000, 41000000, 42000000, 43000000, 44000000, 45000000, 46000000, 47000000, 48000000,
+        50000000, 52000000, 54000000, 56000000, 58000000, 60000000, 62000000, 64000000, 66000000, 68000000,
+        70000000, 73000000, 76000000, 79000000, 82000000, 85000000, 90000000, 93000000, 97000000, 100000000
+      ];
+
+      // Exact Total EXP table for Lv.1 to Lv.100 (Max Level 100 = 40 Crore EXP)
+      const LEVEL_EXP = [
+        5000, 10000, 15000, 20000, 25000, 30000, 35000, 40000, 45000, 50000,
+        100000, 155000, 215000, 280000, 350000, 425000, 505000, 590000, 680000, 775000,
+        875000, 980000, 1090000, 1205000, 1325000, 1450000, 1580000, 1715000, 1855000, 2000000,
+        2200000, 2420000, 2660000, 2920000, 3200000, 3500000, 3820000, 4160000, 4520000, 5000000,
+        5500000, 6050000, 6650000, 7300000, 8000000, 8750000, 9550000, 10400000, 11300000, 12250000,
+        13300000, 14450000, 15700000, 17050000, 18500000, 20050000, 21700000, 23450000, 25300000, 27250000,
+        29500000, 31950000, 34600000, 37450000, 40500000, 43750000, 47200000, 50850000, 54700000, 58750000,
+        63250000, 68000000, 73000000, 78250000, 83750000, 89500000, 95500000, 101750000, 108250000, 115000000,
+        122500000, 130500000, 139000000, 148000000, 157500000, 167500000, 178000000, 189000000, 200500000, 212500000,
+        226000000, 240500000, 256000000, 272500000, 290000000, 308500000, 328000000, 348500000, 370000000, 400000000
+      ];
+
+      // Rewards for EVERY level from Lv.0 to Lv.100
+      const ALL_100_REWARDS = [
+        { lv: 0, coins: '0', totalExp: '0', extra: '🌟 Welcome Starter Badge' }
+      ].concat(Array.from({ length: 100 }, function (_, idx) {
+        const lv = idx + 1;
+        const coins = LEVEL_COINS[idx].toLocaleString();
+        const totalExp = LEVEL_EXP[idx].toLocaleString();
+        const extras = [];
+        const entItem = ENTRY_DATA.find(function (x) { return x.lv === lv; });
+        const frameItem = FRAMES_DATA.find(function (x) { return x.lv === lv; });
+        const bannerItem = ENTRANCES_DATA.find(function (x) { return x.lv === lv; });
+        const idItem = UNIQUE_IDS.find(function (x) { return x.lv === lv; });
+        if (entItem) extras.push(entItem.icon + ' ' + entItem.name);
+        if (frameItem) extras.push('🖼️ ' + frameItem.name);
+        if (bannerItem) extras.push('✨ ' + bannerItem.name);
+        if (idItem) extras.push('🆔 ' + idItem.label + ' ID');
+        if (extras.length === 0) {
+          const cycle = [
+            '⚡ +' + (lv * 150).toLocaleString() + ' Bonus EXP',
+            '🎁 Lucky Gift Box',
+            '💎 ' + Math.max(50, lv * 10) + ' Bonus Gems',
+            '🏅 Lv.' + lv + ' Honor Badge',
+            '🚀 Rocket Fuel +10%'
+          ];
+          extras.push(cycle[lv % cycle.length]);
+        }
+        return { lv: lv, coins: coins, totalExp: totalExp, extra: extras.join(' • ') };
+      }));
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove('show');
+        }, 2200);
+      }
+
+      function sectionHeader(title) {
+        return '<div class="flex items-center justify-center gap-2 mb-2.5">' +
+          '<span class="h-[1px] flex-1 bg-gradient-to-r from-transparent to-yellow-400/50"></span>' +
+          '<h2 class="text-xs font-black uppercase tracking-[0.14em] text-yellow-200">' + title + '</h2>' +
+          '<span class="h-[1px] flex-1 bg-gradient-to-l from-transparent to-yellow-400/50"></span>' +
+          '</div>';
+      }
+
+      function statusPillHTML(reqLv) {
+        const un = userLevel >= reqLv;
+        return '<div class="w-full py-1.5 text-[10px] font-black text-center ' +
+          (un ? 'bg-emerald-500/20 text-emerald-300 border-t border-emerald-400/30' : 'bg-white/5 text-gray-400 border-t border-white/10') +
+          '">' + (un ? '✓ Unlocked' : '🔒 Lv.' + reqLv) + '</div>';
+      }
+
+      function renderSections() {
+        const container = document.getElementById('sections-container');
+        let html = '';
+
+        if (activeCat === 'all' || activeCat === 'id') {
+          html += '<section>' + sectionHeader('Unique Short ID') +
+            '<div class="grid grid-cols-3 gap-2">' +
+            UNIQUE_IDS.map(function (item) {
+              const un = userLevel >= item.lv;
+              return '<button type="button" data-toast="Lv.' + item.lv + ' — ' + item.label + ' ID (' + item.days + ')" class="glass-card ' + (un ? 'unlocked' : '') + ' rounded-2xl overflow-hidden flex flex-col items-center">' +
+                '<span class="self-start px-2 py-0.5 rounded-br-lg bg-cyan-500/20 text-[9px] font-black text-cyan-200">Lv.' + item.lv + '</span>' +
+                '<div class="py-2.5 flex flex-col items-center">' +
+                  '<div class="w-11 h-11 rounded-full bg-gradient-to-br from-amber-300 to-rose-600 border-2 border-yellow-200 flex items-center justify-center text-lg font-black text-white shadow">' + item.digits + '</div>' +
+                  '<div class="text-[10px] font-bold text-white mt-1.5">' + item.label + '</div>' +
+                  '<div class="text-[9px] text-gray-400">' + item.days + '</div>' +
+                '</div>' +
+                statusPillHTML(item.lv) +
+              '</button>';
+            }).join('') +
+            '</div></section>';
+        }
+
+        if (activeCat === 'all' || activeCat === 'entry') {
+          html += '<section>' + sectionHeader('Entry') +
+            '<div class="grid grid-cols-2 gap-2.5">' +
+            ENTRY_DATA.map(function (item) {
+              const un = userLevel >= item.lv;
+              return '<button type="button" data-toast="Lv.' + item.lv + ' — ' + item.name + ' (' + item.days + ')" class="glass-card ' + (un ? 'unlocked' : '') + ' rounded-2xl overflow-hidden flex flex-col items-center">' +
+                '<span class="self-start px-2 py-0.5 rounded-br-lg bg-purple-500/25 text-[9px] font-black text-purple-200">Lv.' + item.lv + '</span>' +
+                '<div class="py-3 flex flex-col items-center">' +
+                  '<div class="w-12 h-12 rounded-2xl bg-purple-500/15 border border-purple-300/30 flex items-center justify-center text-2xl">' + item.icon + '</div>' +
+                  '<div class="text-[11px] font-extrabold text-white mt-2">' + item.name + '</div>' +
+                  '<div class="text-[9.5px] text-yellow-200/80">' + item.days + '</div>' +
+                '</div>' +
+                statusPillHTML(item.lv) +
+              '</button>';
+            }).join('') +
+            '</div></section>';
+        }
+
+        if (activeCat === 'all' || activeCat === 'frames') {
+          html += '<section>' + sectionHeader('Royal Avatar Frames') +
+            '<div class="grid grid-cols-2 gap-2.5">' +
+            FRAMES_DATA.map(function (f) {
+              const un = userLevel >= f.lv;
+              return '<button type="button" data-toast="Lv.' + f.lv + ' — ' + f.name + ' (' + f.days + ')" class="glass-card ' + (un ? 'unlocked' : '') + ' rounded-2xl overflow-hidden flex flex-col items-center">' +
+                '<span class="self-start px-2 py-0.5 rounded-br-lg bg-amber-500/25 text-[9px] font-black text-yellow-200">Lv.' + f.lv + '</span>' +
+                '<div class="py-3 flex flex-col items-center">' +
+                  '<div class="w-14 h-14 rounded-full border-4 flex items-center justify-center text-2xl shadow-lg" style="border-color:' + f.color + '; box-shadow:0 0 14px ' + f.color + '66;">👑</div>' +
+                  '<div class="text-[11px] font-extrabold text-white mt-2">' + f.name + '</div>' +
+                  '<div class="text-[9.5px] text-gray-400">' + f.days + '</div>' +
+                '</div>' +
+                statusPillHTML(f.lv) +
+              '</button>';
+            }).join('') +
+            '</div></section>';
+        }
+
+        if (activeCat === 'all' || activeCat === 'entrances') {
+          html += '<section>' + sectionHeader('Entrance Effects') +
+            '<div class="grid grid-cols-2 gap-2.5">' +
+            ENTRANCES_DATA.map(function (e) {
+              const un = userLevel >= e.lv;
+              return '<button type="button" data-toast="' + e.name + ' Banner" class="glass-card ' + (un ? 'unlocked' : '') + ' rounded-2xl overflow-hidden flex flex-col">' +
+                '<span class="self-start px-2 py-0.5 rounded-br-lg bg-cyan-500/20 text-[9px] font-black text-cyan-200">Lv.' + e.lv + '</span>' +
+                '<div class="px-2.5 py-3.5">' +
+                  '<div class="shimmer-bar h-7 rounded-full border border-yellow-200/50 flex items-center px-2.5" style="background:' + e.bg + ';">' +
+                    '<span class="text-[9px] font-black text-white drop-shadow">👑 Lv.' + e.lv + '</span>' +
+                  '</div>' +
+                  '<div class="text-[10.5px] font-bold text-gray-100 mt-2 truncate">' + e.name + '</div>' +
+                '</div>' +
+                statusPillHTML(e.lv) +
+              '</button>';
+            }).join('') +
+            '</div></section>';
+        }
+
+        if (activeCat === 'all' || activeCat === 'levels') {
+          html += '<section>' + sectionHeader('All Rewards (Lv.0 – Lv.100)') +
+            '<div class="space-y-2 max-h-[380px] overflow-y-auto no-scrollbar pr-0.5">' +
+            ALL_100_REWARDS.map(function (item) {
+              const un = userLevel >= item.lv;
+              return '<button type="button" data-toast="Lv.' + item.lv + ' (' + item.totalExp + ' EXP): ' + item.coins + ' Coins' + (item.extra ? ' + ' + item.extra : '') + '" class="w-full glass-card ' + (un ? 'unlocked' : '') + ' rounded-2xl px-3 py-2.5 flex items-center justify-between gap-2 text-left">' +
+                '<div class="flex items-center gap-2.5 min-w-0">' +
+                  '<span class="w-11 py-1 rounded-xl bg-black/45 border border-yellow-400/35 text-[10px] font-black text-yellow-200 text-center shrink-0">Lv.' + item.lv + '</span>' +
+                  '<div class="min-w-0">' +
+                    '<div class="text-[11px] font-extrabold text-yellow-300">🪙 ' + item.coins + ' Coins</div>' +
+                    '<div class="text-[9.5px] font-bold text-cyan-200/90">Total EXP: ' + item.totalExp + '</div>' +
+                    '<div class="text-[10px] text-purple-200/80 truncate">' + (item.extra || 'Standard Level Bonus') + '</div>' +
+                  '</div>' +
+                '</div>' +
+                '<span class="text-[10px] font-black shrink-0 ' + (un ? 'text-emerald-300' : 'text-gray-400') + '">' + (un ? '✓ Open' : '🔒') + '</span>' +
+              '</button>';
+            }).join('') +
+            '</div></section>';
+        }
+
+        container.innerHTML = html;
+        container.querySelectorAll('button[data-toast]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            showToast(btn.getAttribute('data-toast'));
+          });
+        });
+      }
+
+      document.querySelectorAll('.cat-pill').forEach(function (pill) {
+        pill.addEventListener('click', function () {
+          document.querySelectorAll('.cat-pill').forEach(function (p) { p.classList.remove('active'); });
+          pill.classList.add('active');
+          activeCat = pill.getAttribute('data-cat');
+          renderSections();
+        });
+      });
+
+      document.getElementById('btn-upgrade-info').addEventListener('click', function () {
+        document.getElementById('upgrade-modal').classList.add('open');
+      });
+      document.getElementById('btn-close-upgrade').addEventListener('click', function () {
+        document.getElementById('upgrade-modal').classList.remove('open');
+      });
+      document.getElementById('upgrade-modal').addEventListener('click', function (e) {
+        if (e.target.id === 'upgrade-modal') {
+          document.getElementById('upgrade-modal').classList.remove('open');
+        }
+      });
+      document.getElementById('btn-back').addEventListener('click', function () {
+        showToast('Returning to SKY CHAT...');
+      });
+
+      renderSections();
+    });
+  </script>
+</body>
+</html>

@@ -306,12 +306,12 @@
 
           <!-- Level & Family Crest Badges Row -->
           <div class="mt-3 flex items-center gap-2 flex-wrap">
-            <div class="px-2.5 py-1 rounded-full bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 text-xs font-black text-white shadow-[0_0_14px_rgba(245,158,11,0.45)] flex items-center gap-1">
+            <button type="button" onclick="openLevelPage()" class="px-2.5 py-1 rounded-full bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 text-xs font-black text-white shadow-[0_0_14px_rgba(245,158,11,0.45)] flex items-center gap-1 active:scale-95 transition">
               <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M12 2l3 7h7l-5.5 4.5L18.5 21 12 16.5 5.5 21l2-7.5L2 9h7l3-7z" />
               </svg>
               <span id="fullLevelBadge">LV.1</span>
-            </div>
+            </button>
 
             <div class="px-2.5 py-1 rounded-full bg-gradient-to-r from-purple-700 to-indigo-700 border border-purple-300/45 text-[11px] font-bold text-purple-100 flex items-center gap-1.5 shadow-[0_0_12px_rgba(124,58,237,0.4)]">
               <svg class="w-3.5 h-3.5 text-yellow-300" fill="currentColor" viewBox="0 0 24 24">
@@ -338,7 +338,7 @@
           <div class="mt-6">
             <div class="flex items-center justify-between mb-2.5">
               <h2 class="text-sm font-bold text-white tracking-wide">Privilege</h2>
-              <button type="button" onclick="showToast('All SVIP privileges active soon')" class="flex items-center gap-1 text-xs font-semibold text-yellow-300">
+              <button type="button" onclick="openLevelPage()" class="flex items-center gap-1 text-xs font-semibold text-yellow-300 active:scale-95 transition">
                 <svg class="w-3.5 h-3.5 fill-yellow-400" viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5L18.5 21 12 16.5 5.5 21l2-7.5L2 9h7l3-7z"/></svg>
                 <span id="fullPrivilegeCount">4</span>
                 <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
@@ -468,13 +468,13 @@
               <div id="roomSvipCardSub" class="text-[10px] text-amber-200/75">SKY CHAT</div>
             </div>
           </div>
-          <div class="rounded-2xl p-2.5 bg-gradient-to-r from-emerald-500/25 via-teal-600/20 to-blue-900/30 border border-emerald-400/40 flex items-center gap-2.5">
+          <button type="button" onclick="openLevelPage()" class="rounded-2xl p-2.5 text-left bg-gradient-to-r from-emerald-500/25 via-teal-600/20 to-blue-900/30 border border-emerald-400/40 flex items-center gap-2.5 active:scale-95 transition">
             <div id="roomLevelCircle" class="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-300 to-teal-600 flex items-center justify-center text-[#052e16] font-black text-xs shadow">1</div>
             <div>
               <div id="roomLevelCardTitle" class="text-xs font-extrabold text-emerald-200">Level 1</div>
               <div id="roomFamilyCardSub" class="text-[10px] text-emerald-200/75">SKY KINGS</div>
             </div>
-          </div>
+          </button>
         </div>
 
         <!-- Privilege & SafeMatch / Album Rows -->
@@ -1004,6 +1004,13 @@
       if (hasRoomParent) {
         try { window.parent.skyRoomProfileAction({ type: 'leaveSeat', seatIdx: profile.seatIdx }); return; } catch (e) {}
       }
+    }
+
+    function openLevelPage() {
+      if (rootBridge && typeof rootBridge.skyOpenLevel === 'function') {
+        try { rootBridge.skyOpenLevel(); return; } catch (e) {}
+      }
+      showToast('Level & Privileges (Lv.0–100)');
     }
 
     function openMoreSheet() {

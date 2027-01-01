@@ -710,6 +710,7 @@
   font-size: 16px;
   color: #c7c7cc;
 }
+  
 /* Pages ko alag-alag rakhne ke liye */
 .app-page {
   display: none;
@@ -3341,7 +3342,7 @@ body:has(#message-screen.active-page)>nav{display:none}
                   <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 013 3h-15a3 3 0 013-3m9 0v-3.375c0-.621-.503-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.007 0H9.497m5.007 0a7.454 7.454 0 01-.982-3.172M9.497 14.25a7.454 7.454 0 00.981-3.172" />
                 </svg>
               </div>
-              <div id="homeTopWealth" class="flex items-center -space-x-1.5">
+              <div class="flex items-center -space-x-1.5">
                 <span class="w-5 h-5 rounded-full bg-white/15 border border-white/40"></span>
                 <span class="w-5 h-5 rounded-full bg-white/15 border border-white/40"></span>
                 <span class="w-5 h-5 rounded-full bg-white/15 border border-white/40"></span>
@@ -3358,7 +3359,7 @@ body:has(#message-screen.active-page)>nav{display:none}
                   <path stroke-linecap="round" stroke-linejoin="round" d="M21 11.25v8.25a1.5 1.5 0 01-1.5 1.5H5.25a1.5 1.5 0 01-1.5-1.5v-8.25M12 4.875A2.625 2.625 0 109.375 7.5H12m0-2.625V7.5m0-2.625A2.625 2.625 0 1114.625 7.5H12m0 0V21m-8.625-9.75h18c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125h-18c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
                 </svg>
               </div>
-              <div id="homeTopCharm" class="flex items-center -space-x-1.5">
+              <div class="flex items-center -space-x-1.5">
                 <span class="w-5 h-5 rounded-full bg-white/15 border border-white/40"></span>
                 <span class="w-5 h-5 rounded-full bg-white/15 border border-white/40"></span>
                 <span class="w-5 h-5 rounded-full bg-white/15 border border-white/40"></span>
@@ -3519,23 +3520,23 @@ let toastTimer = null;
             <button onclick="showToast('Search Families')" class="w-9 h-9 rounded-full glass-card flex items-center justify-center text-slate-200">
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
             </button>
-            <button id="famTopCreate" onclick="skyOpenCreateFamily()" class="px-4 py-1.5 rounded-full bg-gradient-to-r from-[#7b2cbf] to-[#3a86ff] text-xs font-bold text-white shadow">
+            <button onclick="showToast('Create Family form opened')" class="px-4 py-1.5 rounded-full bg-gradient-to-r from-[#7b2cbf] to-[#3a86ff] text-xs font-bold text-white shadow">
               Create
             </button>
           </div>
         </div>
 
         <!-- My Family Status Card (Reset State) -->
-        <div id="famCard" class="glass-card rounded-3xl p-6 text-center mb-5 border-purple-400/25">
+        <div class="glass-card rounded-3xl p-6 text-center mb-5 border-purple-400/25">
           <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-[#7b2cbf]/35 to-[#00bbf9]/30 border border-white/15 flex items-center justify-center mb-3">
             <svg class="w-7 h-7 text-cyan-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
             </svg>
           </div>
-          <h2 id="famTitle" class="text-base font-bold text-white">You haven't joined a family yet</h2>
-          <p id="famSub" class="text-xs text-slate-400 mt-1 mb-4">Unite with friends, unlock exclusive tags &amp; weekly rewards.</p>
-          <div id="famButtons" class="grid grid-cols-2 gap-2.5">
-            <button onclick="skyOpenCreateFamily()" class="py-2.5 rounded-full bg-gradient-to-r from-[#7b2cbf] to-[#3a86ff] text-xs font-bold text-white active:scale-95 transition">
+          <h2 class="text-base font-bold text-white">You haven't joined a family yet</h2>
+          <p class="text-xs text-slate-400 mt-1 mb-4">Unite with friends, unlock exclusive tags &amp; weekly rewards.</p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="showToast('Create Family wizard opened')" class="py-2.5 rounded-full bg-gradient-to-r from-[#7b2cbf] to-[#3a86ff] text-xs font-bold text-white active:scale-95 transition">
               Create Family
             </button>
             <button onclick="showToast('Exploring available families')" class="py-2.5 rounded-full glass-subtle text-xs font-semibold text-purple-100 active:scale-95 transition">
@@ -3684,9 +3685,6 @@ let toastTimer = null;
           <input type="text" placeholder="Search messages..." class="w-full py-2.5 pl-10 pr-4 rounded-2xl glass-subtle text-xs text-white placeholder-slate-400 focus:outline-none focus:border-purple-400" />
         </div>
 
-        <!-- Private chats -->
-        <div id="dmList" class="space-y-2.5 mb-3"></div>
-
         <!-- Pinned Rows -->
         <div class="space-y-2.5 mb-6">
           <div onclick="showToast('System Notice: 0 unread')" class="glass-card rounded-2xl p-3.5 flex items-center gap-3 cursor-pointer">
@@ -3803,9 +3801,9 @@ let toastTimer = null;
 
         <!-- Stats Bar Card -->
         <div class="glass-card rounded-2xl py-4 px-2 grid grid-cols-3 text-center mb-4">
-          <button type="button" onclick="skyOpenSocialList('following')" class="active:opacity-80 transition"><p id="meFollowingCount" class="text-lg font-extrabold text-white">0</p><p class="text-[11px] text-slate-400">Following</p></button>
-          <button type="button" onclick="skyOpenSocialList('followers')" class="border-x border-white/10 active:opacity-80 transition"><p id="meFollowersCount" class="text-lg font-extrabold text-white">0</p><p class="text-[11px] text-slate-400">Followers</p></button>
-          <button type="button" onclick="skyOpenSocialList('visitors')" class="active:opacity-80 transition"><p id="meVisitorsCount" class="text-lg font-extrabold text-white">0</p><p class="text-[11px] text-slate-400">Visitors</p></button>
+          <button type="button" onclick="skyOpenProfile()" class="active:opacity-80 transition"><p id="meFollowingCount" class="text-lg font-extrabold text-white">0</p><p class="text-[11px] text-slate-400">Following</p></button>
+          <button type="button" onclick="skyOpenProfile()" class="border-x border-white/10 active:opacity-80 transition"><p id="meFollowersCount" class="text-lg font-extrabold text-white">0</p><p class="text-[11px] text-slate-400">Followers</p></button>
+          <button type="button" onclick="skyOpenProfile()" class="active:opacity-80 transition"><p id="meVisitorsCount" class="text-lg font-extrabold text-white">0</p><p class="text-[11px] text-slate-400">Visitors</p></button>
         </div>
 
         <!-- Menu List Group 1 -->
@@ -3835,7 +3833,7 @@ let toastTimer = null;
             <span class="flex items-center gap-2 text-xs text-slate-400">Get SVIP <svg class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg></span>
           </button>
 
-          <button onclick="showToast('Level: LV.1')" class="w-full flex items-center justify-between px-4 py-3.5 hover:bg-white/5 transition">
+          <button onclick="skyOpenLevel()" class="w-full flex items-center justify-between px-4 py-3.5 hover:bg-white/5 transition">
             <span class="flex items-center gap-3 text-sm font-semibold text-white">
               <span class="text-emerald-300">⭐</span> Level
             </span>
@@ -3937,6 +3935,7 @@ let toastTimer = null;
   </div>
 </div>
   <div class="sk-pill" onclick="closeRoom();switchTab('pageEvent',1)">🏆 Top 50+</div>
+  
   <div class="sg" id="seatGrid"></div>
   <div class="cb" id="roomChatBox"></div>
   <div class="cib" id="chatInputBar"><input id="chatInput" placeholder="Kuch likhein..." onkeydown="if(event.key==='Enter')sendChatMessage()"><button class="sb" onclick="sendChatMessage()">Send</button></div>
@@ -4039,7 +4038,7 @@ let toastTimer = null;
       <button class="rr-boost" onclick="boostRocket()">🔥 Boost Rocket (100 Coins)</button>
       <div class="rr-rewards"><h4>REWARDS</h4>
         <div class="rr-item"><i>🪙</i>500 Coins</div>
-        <div class="rr-item"><i>✨</i>EXP<small>Jald</small></div>
+        <div class="rr-item"><i>✨</i>Top 3 EXP<small>+500 EXP each</small></div>
         <div class="rr-item"><i>🖼️</i>Rocket Frame<small>Jald</small></div>
       </div>
     </div>
@@ -4070,6 +4069,7 @@ let toastTimer = null;
     <button id="spinBtn" onclick="spinFruitGame()" style="width:100%;padding:12px;border:none;border-radius:14px;background:linear-gradient(90deg,#ffd700,#ff8c00);color:#12061c;font-size:15px;font-weight:bold;cursor:pointer;box-shadow:0 4px 16px rgba(255,215,0,0.45)">SPIN NOW</button>
   </div>
 </div>
+  
 <div id="wheelModal">
   <div class="sg-box">
     <div class="sg-top"><button class="rr-round sg-b" onclick="closeWheelGame()" aria-label="Band karo">✕</button><button class="rr-round sg-b" onclick="sgHelp()" aria-label="Help">?</button><button class="rr-round sg-b" id="sgMusicBtn" onclick="sgToggleMusic()" aria-label="Music">🔊</button><b>SKY FOOD WHEEL</b></div>
@@ -4087,6 +4087,7 @@ let toastTimer = null;
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
   let auth=null,db=null,currentUser=null,micOn=true,activeRoomId=null,roomMsgRef=null,roomSeatsRef=null,currentSeats={};
+  
   const firebaseConfig={apiKey:"AIzaSyBp7iRIL51f2zUTRG42q5psK4tT_UBcuP0",authDomain:"sky-chat-fc55b.firebaseapp.com",databaseURL:"https://sky-chat-fc55b-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"sky-chat-fc55b",storageBucket:"sky-chat-fc55b.firebasestorage.app",messagingSenderId:"231171225153",appId:"1:231171225153:web:eda6d6e5013739bbddb8c0"};
   try{if(typeof firebase!=='undefined'){firebase.initializeApp(firebaseConfig);auth=firebase.auth();db=firebase.database();}}catch(e){alert("Firebase Error: "+e.message);}
   let userData={name:"SKY User",uid:"100001",photo:"",coins:1000,level:1,checkinDay:0,lastCheckin:""};
@@ -4133,6 +4134,7 @@ let toastTimer = null;
       if(!currentUser||currentUser.uid===authUid){
         updateUI();
         if(typeof skyStartDiamondInboxListener==='function')skyStartDiamondInboxListener();
+        if(typeof skyStartExpInboxListener==='function')skyStartExpInboxListener();
       }
       if(data.skyId!==lockedId||data.uid!==lockedId){
         return db.ref('users/'+authUid).update({uid:lockedId,skyId:lockedId}).then(()=>lockedId).catch(()=>lockedId);
@@ -4165,6 +4167,7 @@ let toastTimer = null;
               userData.skyId=candidate;
               updateUI();
               if(typeof skyStartDiamondInboxListener==='function')skyStartDiamondInboxListener();
+              if(typeof skyStartExpInboxListener==='function')skyStartExpInboxListener();
             }
             return finish(candidate);
           });
@@ -4184,6 +4187,7 @@ let toastTimer = null;
             userData.skyId=freshId;
             updateUI();
             if(typeof skyStartDiamondInboxListener==='function')skyStartDiamondInboxListener();
+            if(typeof skyStartExpInboxListener==='function')skyStartExpInboxListener();
           }
           if(fresh.skyId!==freshId||fresh.uid!==freshId){
             db.ref('users/'+authUid).update({uid:freshId,skyId:freshId});
@@ -4228,13 +4232,12 @@ let toastTimer = null;
       if(db){syncAuthUserProfile(currentUser,!!(res.additionalUserInfo&&res.additionalUserInfo.isNewUser)).then(info=>{updateUI();if(info&&info.isNew)skyOpenEdit();}).catch(e=>{alert("DB Error: "+e.message);updateUI();});}else updateUI();
     }).catch(e=>alert("Google Login Error: "+e.message));
   }
-  function guestLogin(){currentUser={isGuest:true};try{const s=localStorage.getItem('skychat_guest');if(s)userData=JSON.parse(s)}catch(e){}if(!userData.createdAt)userData.createdAt=Date.now();if(!isPermanentNumericId(userData.uid)){let gId='';try{gId=localStorage.getItem('skychat_guest_uid')||'';}catch(e){}if(!isPermanentNumericId(gId)){gId=makeRandomSevenDigitId();try{localStorage.setItem('skychat_guest_uid',gId);}catch(e){}}userData.uid=gId;userData.skyId=gId;}else{userData.skyId=String(userData.uid);try{localStorage.setItem('skychat_guest_uid',userData.skyId);}catch(e){}}try{localStorage.setItem('skychat_guest',JSON.stringify(userData))}catch(e){}$('loginScreen').style.display='none';updateUI();if(typeof skyStartDiamondInboxListener==='function')skyStartDiamondInboxListener();}
-  function logoutUser(){if(typeof skyStopDiamondInboxListener==='function')skyStopDiamondInboxListener();if(activeRoomId){try{closeRoom()}catch(e){}}['skySettingsFrame','skyWalletFrame','skyRoomFrame','skyEditFrame','skyProfileFrame','skyRankingFrame'].forEach(id=>{const f=$(id);if(f)f.remove();});if($('miniRoom'))$('miniRoom').style.display='none';if(currentUser&&!currentUser.isGuest&&auth)auth.signOut();currentUser=null;_skyAssignUidPromise=null;_skyAssignUidFor='';userData={name:"SKY User",uid:"100001",photo:"",coins:1000,level:1,checkinDay:0,lastCheckin:""};localStorage.removeItem('skychat_mode');$('loginScreen').style.display='flex';}
-if(auth){auth.onAuthStateChanged(u=>{if(u){currentUser=u;$('loginScreen').style.display='none';if(db){syncAuthUserProfile(u,false).then(()=>{updateUI();window._skyUserReady=true;}).catch(()=>updateUI());}else updateUI();}else if(localStorage.getItem('skychat_mode')==='guest'){guestLogin();}});}
+  function guestLogin(){currentUser={isGuest:true};try{const s=localStorage.getItem('skychat_guest');if(s)userData=JSON.parse(s)}catch(e){}if(!userData.createdAt)userData.createdAt=Date.now();if(!isPermanentNumericId(userData.uid)){let gId='';try{gId=localStorage.getItem('skychat_guest_uid')||'';}catch(e){}if(!isPermanentNumericId(gId)){gId=makeRandomSevenDigitId();try{localStorage.setItem('skychat_guest_uid',gId);}catch(e){}}userData.uid=gId;userData.skyId=gId;}else{userData.skyId=String(userData.uid);try{localStorage.setItem('skychat_guest_uid',userData.skyId);}catch(e){}}try{localStorage.setItem('skychat_guest',JSON.stringify(userData))}catch(e){}$('loginScreen').style.display='none';updateUI();if(typeof skyStartDiamondInboxListener==='function')skyStartDiamondInboxListener();if(typeof skyStartExpInboxListener==='function')skyStartExpInboxListener();}
+  function logoutUser(){if(typeof skyStopDiamondInboxListener==='function')skyStopDiamondInboxListener();if(typeof skyStopExpInboxListener==='function')skyStopExpInboxListener();if(activeRoomId){try{closeRoom()}catch(e){}}['skySettingsFrame','skyWalletFrame','skyRoomFrame','skyEditFrame','skyProfileFrame','skyRankingFrame','skyLevelFrame'].forEach(id=>{const f=$(id);if(f)f.remove();});if($('miniRoom'))$('miniRoom').style.display='none';if(currentUser&&!currentUser.isGuest&&auth)auth.signOut();currentUser=null;_skyAssignUidPromise=null;_skyAssignUidFor='';userData={name:"SKY User",uid:"100001",photo:"",coins:1000,level:1,checkinDay:0,lastCheckin:""};localStorage.removeItem('skychat_mode');$('loginScreen').style.display='flex';}
+if(auth){auth.onAuthStateChanged(u=>{if(u){currentUser=u;$('loginScreen').style.display='none';if(db){syncAuthUserProfile(u,false).then(()=>updateUI()).catch(()=>updateUI());}else updateUI();}else if(localStorage.getItem('skychat_mode')==='guest'){guestLogin();}});}
 /* SPLASH: 1.8 second dikhao, phir login ya home */
 (function(){
-  const isReload=(performance.getEntriesByType('navigation')[0]||{}).type==='reload';
-  const SPLASH_TIME=isReload?0:1800; // milliseconds (1800 = 1.8 second); refresh par turant
+  const SPLASH_TIME=1800; // milliseconds (1800 = 1.8 second)
   const box=$('skySplash'); if(!box) return;
   let timeDone=false, authDone=!auth, timerStarted=false;
   function close(){ if(box.isConnected) box.remove(); }
@@ -4246,6 +4249,7 @@ if(auth){auth.onAuthStateChanged(u=>{if(u){currentUser=u;$('loginScreen').style.
   if(auth){ const stop=auth.onAuthStateChanged(()=>{authDone=true;check();setTimeout(()=>stop(),0);}); }
 })();
 
+  
   function switchTab(id,i){document.querySelectorAll('.page').forEach(p=>p.classList.remove('show'));$(id).classList.add('show');document.querySelectorAll('nav div').forEach((b,idx)=>b.classList.toggle('sel',idx===i));}
   function ensureSixDigitId(){
     if(isPermanentNumericId(userData.skyId)){
@@ -4282,40 +4286,8 @@ function openMyRoom(){
   openRoom((userData.name||'SKY')+"'s Room", userData.uid, userData.uid);
 }
 
-function skyIsRoomOwner(){var me=String(userData.uid||'');return !!me&&!!activeRoomId&&(me===String(activeRoomOwner)||me===String(activeRoomId));}
-/* Owner ne jo naam/photo/announcement save kiya, wahi rahega */
-function skySaveRoomInfo(patch){
-  if(!skyIsRoomOwner())return false;
-  var id=String(activeRoomId);
-  var info=skyRoomInfoLocal(id); Object.assign(info,patch);
-  try{localStorage.setItem('skychat_room_info_'+id,JSON.stringify(info));}catch(e){}
-  if(db){db.ref('rooms/'+id+'/info').update(patch).catch(function(e){alert('Room save nahi hua: '+e.message);});}
-  return true;
-}
-function skyRoomInfoLocal(id){try{return JSON.parse(localStorage.getItem('skychat_room_info_'+id))||{};}catch(e){return {};}}
-function skyApplyRoomInfo(id,info){
-  if(!info||String(activeRoomId)!==String(id))return;
-  if(info.name){$('vrTitle').innerText=info.name;if($('miniRoomTitle'))$('miniRoomTitle').innerText=info.name;}
-  if(info.photo){try{localStorage.setItem('skychat_room_dp_'+id,info.photo);}catch(e){}}
-  window._skyRoomInfo=info;
-}
-function skyLoadRoomInfo(id,done){
-  id=String(id);
-  var local=skyRoomInfoLocal(id);
-  if(!db){done(local);return;}
-  db.ref('rooms/'+id).once('value').then(function(s){
-    var v=(s&&s.val&&s.val())||{};
-    var info=Object.assign({},local,v.info||{});
-    /* purane room: pehle se rakha naam bachao */
-    if(!info.name&&v.meta&&v.meta.name)info.name=v.meta.name;
-    if(!info.photo&&v.meta&&v.meta.roomPhoto)info.photo=v.meta.roomPhoto;
-    done(info);
-  }).catch(function(){done(local);});
-}
-
 function openRoom(name,id,ownerUid){
   ensureSixDigitId();
-  window._skyRoomInfo=null;
   activeRoomId=String(id);
   activeRoomOwner=String(ownerUid||activeRoomId);
   $('vrTitle').innerText=name;
@@ -4529,13 +4501,14 @@ function boostRocket() {
   if (rocketLevel >= 100) {
     rocketBusy = true;
     userData.coins += 500;
+    if (typeof skyAddRawExp === 'function') skyAddRawExp(500, 'Rocket Top #1');
     playRocket('launch');
     setTimeout(() => {
       rocketLevel = 0;
       rocketBusy = false;
       $('rrRocket').classList.remove('launch');
       updateRocketUI();
-      alert('🚀 BOOM! Rocket Launch hua! Aapko 500 Lucky Coins mile!');
+      alert('🚀 BOOM! Rocket Launch hua! Aapko 500 Lucky Coins aur Top 3 ko +500 EXP mile!');
     }, 1500);
   } else {
     playRocket('kick');
@@ -4810,6 +4783,7 @@ function sendGift() {
   const total = selectedGift.price * selectedGiftCombo;
   if (userData.coins < total) return alert('Coins kam hain! ' + total + ' chahiye.');
   userData.coins -= total;
+  if (typeof skyAddExp === 'function') skyAddExp(total);
   updateUI();
   saveUserData();
   if ($('giftWalletCoins')) $('giftWalletCoins').innerText = 'Coins: ' + userData.coins;
@@ -4844,6 +4818,7 @@ function sendRoomMsg() {
 window.onerror = (msg) => alert('Error: ' + msg);
 
 </script> 
+  
   <!-- GAME MENU SLIDER POPUP -->
 <style>
   #game-menu-modal {
@@ -5212,59 +5187,23 @@ window.onerror = (msg) => alert('Error: ' + msg);
 })();
 </script>
 
+  
 <script>
 // === ROOM VOICE (Agora) ===
 // Yahan apni Agora App ID likhein. Khali rahe to voice band rahega.
 const VOICE_TOKEN_URL = 'https://curly-bread-911d.ksushil33848.workers.dev/';
 (function () {
   let client = null, track = null, channel = null, muted = false;
-  let music = null, musicSource = null; // room me sabko sunane wala gaana
-  async function syncMusic() {
-    const old = music;
-    if (old && (old.getMediaStreamTrack() !== musicSource)) {
-      music = null;
-      try { if (client) await client.unpublish(old); } finally { old.close(); }
-    }
-    if (client && musicSource && !music && musicSource.readyState === 'live') {
-      const t = AgoraRTC.createCustomAudioTrack({ mediaStreamTrack: musicSource, encoderConfig: 'music_standard' });
-      try { await client.publish(t); } catch (e) { t.close(); throw e; }
-      music = t;
-    }
-  }
-  window.skyRoomMusic = t => { musicSource = t || null; if (ready()) run(syncMusic); };
   let queue = Promise.resolve();
   const run = job => (queue = queue.then(job).catch(e => alert('Voice Error: ' + e.message)));
   const ready = () => !!window.AgoraRTC;
-  const remotes = new Map(); // doosron ki awaaz
-  let blocked = false;       // browser ne awaaz roki ho
-  function note(text) {
-    const old = $('skyVoiceNote'); if (old) old.remove();
-    const n = document.createElement('div'); n.id = 'skyVoiceNote'; n.textContent = text;
-    n.style.cssText = 'position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:100025;background:#1b1544;color:#fff;border:1px solid #7b2cbf;border-radius:999px;padding:8px 16px;font-size:12px;white-space:nowrap;pointer-events:none';
-    document.body.appendChild(n); setTimeout(() => n.remove(), 2500);
-  }
-  function hidePlayButton() { const b = $('skyPlaySound'); if (b) b.remove(); blocked = false; }
-  // screen chhute hi ruki hui awaaz dobara chalao
-  window.skyVoiceResume = () => {
-    const force = blocked; hidePlayButton();
-    remotes.forEach(t => { try { if (force || !t.isPlaying) { t.stop(); t.play(); } } catch (e) {} });
-  };
-  function showPlayButton() {
-    blocked = true;
-    if ($('skyPlaySound')) return;
-    const b = document.createElement('button'); b.id = 'skyPlaySound'; b.type = 'button';
-    b.textContent = '🔊 Awaaz sunne ke liye yahan dabayein';
-    b.style.cssText = 'position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:100025;background:linear-gradient(135deg,#7b2cbf,#3a86ff);color:#fff;border:0;border-radius:999px;padding:14px 22px;font-size:14px;font-weight:700;white-space:nowrap';
-    b.onclick = () => window.skyVoiceResume();
-    document.body.appendChild(b);
-  }
   async function getToken(id) {
     const res = await fetch(VOICE_TOKEN_URL + '?channel=' + encodeURIComponent('room_' + id));
     const data = await res.json().catch(() => ({}));
     if (!res.ok || !data.token) throw new Error(data.error || 'Token nahi mila (' + res.status + ')');
     return data;
   }
-  const seated = () => Object.values(currentSeats || {}).some(x => x && String(x.uid || x.id || '') === String(userData.uid));
+  const seated = () => Object.values(currentSeats || {}).some(x => x && x.uid === userData.uid);
   const micIcon = $('micBtn').innerHTML;
   const drawMic = () => { $('micBtn').innerHTML = muted ? '🔇' : micIcon; };
 
@@ -5274,9 +5213,7 @@ const VOICE_TOKEN_URL = 'https://curly-bread-911d.ksushil33848.workers.dev/';
     try { if (client) await client.unpublish(t); } finally { t.close(); }
   }
   async function leave() {
-    remotes.clear(); hidePlayButton(); hideMicBox(); micLater = false;
     await dropMic();
-    if (music) { const m = music; music = null; try { if (client) await client.unpublish(m); } finally { m.close(); } }
     if (client) { const c = client; client = null; channel = null; await c.leave(); }
   }
   async function join(id) {
@@ -5285,76 +5222,20 @@ const VOICE_TOKEN_URL = 'https://curly-bread-911d.ksushil33848.workers.dev/';
     const c = AgoraRTC.createClient({ mode: 'rtc', codec: 'vp8' });
     c.on('user-published', async (user, type) => {
       if (type !== 'audio') return;
-      try {
-        await c.subscribe(user, type);
-        remotes.set(user.uid, user.audioTrack);
-        user.audioTrack.play();
-        note('🔊 Saamne wale ki awaaz jud gayi');
-      } catch (e) { note('Awaaz judne me dikkat: ' + e.message); }
+      await c.subscribe(user, type);
+      user.audioTrack.play();
     });
-    c.on('user-unpublished', (user, type) => { if (type === 'audio') remotes.delete(user.uid); });
-    c.on('user-left', user => remotes.delete(user.uid));
     c.on('token-privilege-will-expire', () => run(async () => c.renewToken((await getToken(id)).token)));
     const { appId, token } = await getToken(id);
     await c.join(appId, 'room_' + id, token, null);
     client = c; channel = id;
-    await syncMusic();
-  }
-  /* ---- Mic permission: app ke andar hi maango ---- */
-  let micLater = false, micStatus = null;
-  function hideMicBox() { const b = $('skyMicBox'); if (b) b.remove(); }
-  window.skyCloseMicBox = () => { micLater = true; hideMicBox(); };
-  async function micState() {
-    try {
-      const st = await navigator.permissions.query({ name: 'microphone' });
-      if (!micStatus) { micStatus = st; st.onchange = () => { if (st.state === 'granted') { hideMicBox(); run(sync); } }; }
-      return st.state;
-    } catch (e) { return 'unknown'; }
-  }
-  function showMicBox(denied) {
-    if (micLater) return;
-    hideMicBox();
-    const box = document.createElement('div'); box.id = 'skyMicBox';
-    box.style.cssText = 'position:fixed;inset:0;z-index:100035;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:24px;font-family:Inter,system-ui,sans-serif';
-    box.innerHTML = '<div style="width:100%;max-width:320px;background:#1b1544;border:1px solid #7b2cbf;border-radius:24px;padding:22px;text-align:center;color:#fff">'
-      + '<div style="font-size:42px">🎤</div><b style="display:block;font-size:17px;margin:8px 0">Mic chalu karein</b>'
-      + '<p style="font-size:13px;color:#cbd5e1;margin:0 0 16px;line-height:1.5"></p>'
-      + '<button type="button" style="width:100%;border:0;border-radius:999px;padding:13px;font-size:15px;font-weight:700;color:#fff;background:linear-gradient(135deg,#7b2cbf,#3a86ff)"></button>'
-      + '<button type="button" style="width:100%;border:0;background:none;color:#94a3b8;font-size:13px;padding:12px 0 0">Abhi nahi</button></div>';
-    document.body.appendChild(box);
-    const text = box.querySelector('p'), btns = box.querySelectorAll('button');
-    const blockedHelp = () => {
-      text.textContent = 'Mic pehle Block ho chuka hai, isliye phone dobara nahi poochega. Sirf ek baar: upar website ke naam ke left wale icon par tap karein, Permissions me Microphone ko Allow karein.';
-      btns[0].textContent = 'Allow kar diya, ab chalu karein';
-    };
-    if (denied) blockedHelp();
-    else { text.textContent = 'Baat karne ke liye neeche dabayein, phir phone ke box me "Allow" chunein.'; btns[0].textContent = 'Mic Allow karein'; }
-    btns[1].onclick = window.skyCloseMicBox;
-    btns[0].onclick = async () => {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        stream.getTracks().forEach(t => t.stop());
-        hideMicBox(); run(sync);
-      } catch (e) {
-        if (await micState() === 'denied') blockedHelp();
-        else text.textContent = 'Mic chalu nahi hua. Phone ke box me "Allow" chunein aur dobara dabayein.';
-      }
-    };
   }
   // seat par ho to mic chalu, warna sirf suno
   async function sync() {
     if (!client) return;
-    if (!seated()) { micLater = false; hideMicBox(); return dropMic(); }
+    if (!seated()) return dropMic();
     if (!track) {
-      const state = await micState();
-      if (state === 'prompt' || state === 'denied') return showMicBox(state === 'denied');
-      let t;
-      try { t = await AgoraRTC.createMicrophoneAudioTrack(); }
-      catch (e) {
-        if (/PERMISSION_DENIED|NotAllowed/i.test(e.code + ' ' + e.message)) return showMicBox(true);
-        throw e;
-      }
-      hideMicBox();
+      const t = await AgoraRTC.createMicrophoneAudioTrack();
       try { await client.publish(t); } catch (e) { t.close(); throw e; }
       track = t;
     }
@@ -5366,16 +5247,14 @@ const VOICE_TOKEN_URL = 'https://curly-bread-911d.ksushil33848.workers.dev/';
     oldOpen(name, id, owner);
     if (ready()) { const room = activeRoomId; run(async () => { await join(room); await sync(); }); }
   };
-  closeRoom = function () { oldClose(); musicSource = null; run(leave); };
+  closeRoom = function () { oldClose(); run(leave); };
   renderSeats = function () { oldSeats(); if (ready()) run(sync); };
   toggleMic = function () {
     if (!ready()) return alert('Voice abhi chalu nahi hai.');
     if (!seated()) return alert('Bolne ke liye pehle kisi seat par baithein.');
-    muted = !muted; micLater = false; drawMic(); run(sync);
-    if (window.skyRoomSave) window.skyRoomSave();
+    muted = !muted; drawMic(); run(sync);
   };
-  window.skyVoiceSetMuted = m => { muted = !!m; drawMic(); if (client) run(sync); };
-  if (window.AgoraRTC) AgoraRTC.onAutoplayFailed = showPlayButton;
+  if (window.AgoraRTC) AgoraRTC.onAutoplayFailed = () => alert('Awaaz sunne ke liye OK dabayein.');
 })();
   /* ===== NEW HOME UI & ID SEARCH ===== */
 window.switchHomeTab = function(tab, btn) {
@@ -5425,11 +5304,9 @@ window.searchUserById = function() {
     res.innerHTML = '⚠️ Kripya koi ID number dalein.';
     return;
   }
-  if (!/^\d{1,12}$/.test(id)) { res.textContent = '⚠️ Sirf number dalein.'; return; }
   res.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:center; background:#2b0f5e; padding:10px; border-radius:12px; margin-top:8px;">
       <span>🆔 Room / User ID: <b>${id}</b></span>
-      <button onclick="closeSearchModal(); skyOpenProfile('${id}')" style="background:#2563eb; color:#fff; border:none; padding:6px 12px; border-radius:10px; font-weight:bold; cursor:pointer;">Profile</button>
       <button onclick="closeSearchModal(); openRoom('Room ' + '${id}', '${id}')" style="background:#9d00ff; color:#fff; border:none; padding:6px 12px; border-radius:10px; font-weight:bold; cursor:pointer;">Join</button>
     </div>
   `;
@@ -5520,6 +5397,7 @@ let activeAdminRoomId = null;
 async function openAdminMenu(roomId, seatIndex, targetUserId) {
     const myUserId = String((typeof userData !== 'undefined' && (userData.uid || userData.id)) || (typeof currentUser !== 'undefined' && currentUser.uid) || localStorage.getItem('skychat_uid6') || '');
   const role = (currentRoomRole === "owner" || currentRoomRole === "admin") ? currentRoomRole : await checkUserRole(roomId, myUserId);
+  
   if (role === "user") {
     alert("Sirf Room Owner ya Admin ye controls use kar sakte hain!");
     return;
@@ -6022,6 +5900,7 @@ async function adminKickUser(duration) {
 }
 </style>
 <script>
+  
 function selectNav(btn, tabName) {
   // Room button: seedha Voice Room (room.html) khole, Events page nahi
   if (tabName === 'room') {
@@ -6172,7 +6051,6 @@ function skyGetRoomData(){
     roomPhoto:savedDp||((userData.profile&&userData.profile.avatar)||userData.photo||''),
     coins:Number(userData.coins||0),
     isOwner:(myUid===owner||myUid===rId),
-    announcement:(window._skyRoomInfo&&window._skyRoomInfo.announcement)||'',
     seats:currentSeats||{},
     messages:Array.isArray(window._skyRoomMsgs)?window._skyRoomMsgs.slice(-50):[],
     micMuted:_skyRoomMuted
@@ -6187,8 +6065,6 @@ function skyPushRoomState(){
       roomName:($('vrTitle')&&$('vrTitle').innerText)||'ROOM',
       coins:Number(userData.coins||0),
       seats:currentSeats||{},
-      announcement:(window._skyRoomInfo&&window._skyRoomInfo.announcement)||'',
-      roomPhoto:(window._skyRoomInfo&&window._skyRoomInfo.photo)||'',
       micMuted:_skyRoomMuted
     });
   }catch(e){}
@@ -6203,37 +6079,6 @@ function skyRoomDateParts(){
   var date=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   var time=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
   return {date:date,time:time};
-}
-/* ROCKET: LV.1-LV.5 ko 100% karne ke liye coins */
-const SKY_ROCKET_TARGETS=[3000000,6000000,12000000,20000000,30000000];
-let _skyRkt={id:'',level:1,coins:0},_skyRktRef=null;
-function skyRocketClean(v){v=v||{};return {level:Math.min(5,Math.max(1,Number(v.level)||1)),coins:Math.max(0,Number(v.coins)||0),top:Object.assign({},v.top),last:Object.assign({},v.last)};}
-function skyRocketTop(m){return Object.values(m||{}).sort(function(a,b){return b.coins-a.coins;}).slice(0,3);}
-function skyRocketView(){var t=SKY_ROCKET_TARGETS[_skyRkt.level-1];return {level:_skyRkt.level,coins:_skyRkt.coins,target:t,pct:Math.min(99,Math.floor(_skyRkt.coins*100/t)),targets:SKY_ROCKET_TARGETS.slice(),
-  top:skyRocketTop(Object.keys(_skyRkt.top||{}).length?_skyRkt.top:_skyRkt.last)};}
-function skyRocketGet(){
-  var id=String(activeRoomId||'');
-  if(id!==_skyRkt.id){
-    if(_skyRktRef){_skyRktRef.off();_skyRktRef=null;}
-    _skyRkt={id:id,level:1,coins:0};
-    if(db&&id){_skyRktRef=db.ref('rooms/'+id+'/rocket');_skyRktRef.on('value',function(s){if(_skyRkt.id===id)Object.assign(_skyRkt,skyRocketClean(s.val()));},function(){});}
-  }
-  return skyRocketView();
-}
-function skyRocketAdd(amount,done){
-  skyRocketGet();
-  var id=_skyRkt.id,launched=0;
-  var key=String(userData.uid||'guest').replace(/[.#$\[\]\/]/g,'_');
-  var me={name:String(userData.name||'SKY User').slice(0,20),photo:skySafeImgUrl(userData.photo)||''};
-  var step=function(v){
-    var r=skyRocketClean(v);launched=0;r.coins+=amount;
-    r.top[key]={name:me.name,photo:me.photo,coins:((r.top[key]&&r.top[key].coins)||0)+amount};
-    if(r.coins>=SKY_ROCKET_TARGETS[r.level-1]){launched=r.level;r.level=r.level%5+1;r.coins=0;r.last=r.top;r.top={};}
-    return r;
-  };
-  var finish=function(r){if(_skyRkt.id===id)Object.assign(_skyRkt,r);done(skyRocketView(),launched);};
-  if(db&&id){db.ref('rooms/'+id+'/rocket').transaction(step,function(err,ok,snap){if(err||!ok){alert('Rocket update nahi hua'+(err?': '+err.message:''));return;}finish(skyRocketClean(snap.val()));},false);}
-  else finish(step(_skyRkt));
 }
 function skyRoomAction(p){
   if(!p||typeof p!=='object')return {ok:false};
@@ -6281,15 +6126,7 @@ function skyRoomAction(p){
     if(typeof _skyBaseRenderSeats==='function')_skyBaseRenderSeats();
     return {ok:true};
   }
-  if((p.type==='renameRoom'||p.type==='roomPhoto'||p.type==='announcement')&&!skyIsRoomOwner()){
-    return {ok:false,message:'Sirf room owner edit kar sakta hai'};
-  }
-  if(p.type==='announcement'){
-    skySaveRoomInfo({announcement:String(p.text||'').slice(0,300)});
-    return {ok:true};
-  }
   if(p.type==='renameRoom'){
-    if(String(p.name||'').trim())skySaveRoomInfo({name:String(p.name).trim().slice(0,40)});
     var nm=String(p.name||'').trim();
     if(nm&&$('vrTitle'))$('vrTitle').innerText=nm;
     if(nm&&$('miniRoomTitle'))$('miniRoomTitle').innerText=nm;
@@ -6344,7 +6181,6 @@ function skyRoomAction(p){
     if(!activeRoomId)return {ok:false};
     var rDp=skySafeImgUrl(p.photo);
     if(!rDp)return {ok:false};
-    skySaveRoomInfo({photo:rDp});
     try{localStorage.setItem('skychat_room_dp_'+activeRoomId,rDp);}catch(e){}
     if(window._skyLocalLiveRoom&&String(window._skyLocalLiveRoom.id)===String(activeRoomId)){
       window._skyLocalLiveRoom.roomPhoto=rDp;
@@ -6391,10 +6227,116 @@ function skyRoomAction(p){
           if(typeof skyRecordRankingGift==='function'){
             skyRecordRankingGift(myUid, userData.name||'SKY User', userData.photo||'', userData.level||1, userData.country||'IN', userData.familyName||'', rUid, String(r.name||'Host'), activeRoomId, ($('vrTitle')&&$('vrTitle').innerText)||'Voice Room', amt);
           }
+          if(typeof skyAddExp==='function') skyAddExp(amt);
         }catch(e){}
       }
     });
     return {ok:true};
+  }
+  if(p.type==='addExp'){
+    var eGain=Math.max(0,Number(p.amount)||0);
+    if(eGain>0&&typeof skyAddRawExp==='function'){
+      var r=skyAddRawExp(eGain,String(p.source||'Rocket Top #1'));
+      return {ok:true,exp:r.exp,level:r.level,leveledUp:r.leveledUp};
+    }
+    return {ok:false};
+  }
+  if(p.type==='rocketContribute'){
+    var cAmt=Math.max(0,Math.floor(Number(p.amount)||0));
+    if(cAmt<=0)return {ok:false};
+    ensureSixDigitId();
+    var cUid=String(userData.uid||'').trim();
+    var cName=String(userData.name||'SKY User').trim()||'SKY User';
+    var cPhoto=String((userData.profile&&userData.profile.avatar)||userData.photo||'');
+    if(db&&activeRoomId&&cUid){
+      try{
+        db.ref('rooms/'+activeRoomId+'/rocketContributors/'+cUid).transaction(function(curr){
+          var cur=curr&&typeof curr==='object'?curr:{};
+          return {
+            uid:cUid,
+            name:cName,
+            photo:cPhoto,
+            coins:(Number(cur.coins)||0)+cAmt,
+            updatedAt:Date.now()
+          };
+        });
+      }catch(e){}
+    }
+    return {ok:true,uid:cUid,name:cName,photo:cPhoto,amount:cAmt};
+  }
+  if(p.type==='getRocketTop3'){
+    if(!db||!activeRoomId)return {ok:false,async:false};
+    try{
+      db.ref('rooms/'+activeRoomId+'/rocketContributors').once('value').then(function(snap){
+        var list=skySortRocketTop3(snap&&snap.exists()?snap.val():null);
+        var rf=$('skyRoomFrame');
+        if(rf&&rf.contentWindow&&typeof rf.contentWindow.skySetRocketTop3==='function'){
+          rf.contentWindow.skySetRocketTop3(list);
+        }
+      }).catch(function(){});
+      return {ok:true,async:true};
+    }catch(e){
+      return {ok:false,async:false};
+    }
+  }
+  if(p.type==='rocketLaunchReward'){
+    ensureSixDigitId();
+    var myUidR=String(userData.uid||'').trim();
+    var tiers=Array.isArray(p.rewards)&&p.rewards.length>=3?p.rewards.slice(0,3).map(function(v){return Math.max(0,Number(v)||0);}):SKY_ROCKET_TOP_EXP;
+    var localList=Array.isArray(p.localContributors)?p.localContributors:[];
+    var payoutTop3=function(rawList){
+      var sorted=skySortRocketTop3(rawList);
+      if(sorted.length===0){
+        sorted=[{uid:myUidR,name:String(userData.name||'SKY User'),coins:0,updatedAt:Date.now()}];
+      }
+      var winners=[];
+      var myRes=null;
+      sorted.slice(0,3).forEach(function(entry,idx){
+        var reward=tiers[idx]||0;
+        var wUid=String(entry.uid||'').trim();
+        var wName=String(entry.name||'SKY User');
+        if(reward<=0)return;
+        winners.push({rank:idx+1,uid:wUid,name:wName,coins:Number(entry.coins)||0,exp:reward});
+        if(wUid===myUidR){
+          if(typeof skyAddRawExp==='function'){
+            myRes=skyAddRawExp(reward,'Rocket Top #'+(idx+1));
+          }
+        }else if(db&&wUid){
+          try{
+            db.ref('expInbox/'+wUid).push({
+              amount:reward,
+              rank:idx+1,
+              source:'Rocket Top #'+(idx+1),
+              roomId:activeRoomId||'',
+              createdAt:Date.now()
+            });
+          }catch(e){}
+        }
+      });
+      return {winners:winners,myRes:myRes};
+    };
+    if(db&&activeRoomId){
+      var captured=null;
+      try{
+        db.ref('rooms/'+activeRoomId+'/rocketContributors').transaction(function(curr){
+          if(curr===null)return undefined;
+          captured=curr;
+          return null;
+        },function(err,committed){
+          if(err||!committed||!captured){
+            return;
+          }
+          var out=payoutTop3(captured);
+          var rf=$('skyRoomFrame');
+          if(rf&&rf.contentWindow&&typeof rf.contentWindow.skyShowRocketWinners==='function'){
+            rf.contentWindow.skyShowRocketWinners(out.winners,out.myRes);
+          }
+        });
+        return {ok:true,async:true};
+      }catch(e){}
+    }
+    var syncOut=payoutTop3(localList);
+    return {ok:true,async:false,syncWinners:syncOut.winners,myRes:syncOut.myRes};
   }
   return {ok:false};
 }
@@ -6441,6 +6383,71 @@ function skyStartDiamondInboxListener(){
         var gCombo=Math.max(1,Number(payload.combo)||1);
         var fromName=String(payload.fromName||'User');
         skyCreditDiamonds(amt, gIcon+' Received '+gName+' x'+gCombo+' from '+fromName);
+      });
+    });
+  }catch(e){}
+}
+var SKY_ROCKET_TOP_EXP=[500,500,500];
+function skySortRocketTop3(raw){
+  var arr=[];
+  if(Array.isArray(raw)){
+    arr=raw.slice();
+  }else if(raw&&typeof raw==='object'){
+    arr=Object.keys(raw).map(function(k){
+      var it=raw[k]||{};
+      return {
+        uid:String(it.uid||k),
+        name:String(it.name||'SKY User'),
+        photo:String(it.photo||''),
+        coins:Math.max(0,Number(it.coins)||0),
+        updatedAt:Number(it.updatedAt)||0
+      };
+    });
+  }
+  arr=arr.filter(function(it){return it&&String(it.uid||'').trim()&&(Number(it.coins)||0)>0;});
+  arr.sort(function(a,b){
+    var diff=(Number(b.coins)||0)-(Number(a.coins)||0);
+    if(diff!==0)return diff;
+    return (Number(a.updatedAt)||0)-(Number(b.updatedAt)||0);
+  });
+  return arr.slice(0,3);
+}
+var _skyExpInboxRef=null;
+var _skyExpInboxUid='';
+function skyStopExpInboxListener(){
+  if(_skyExpInboxRef){
+    try{_skyExpInboxRef.off();}catch(e){}
+    _skyExpInboxRef=null;
+  }
+  _skyExpInboxUid='';
+}
+function skyStartExpInboxListener(){
+  if(!db)return;
+  ensureSixDigitId();
+  var myUid=String(userData.uid||'').trim();
+  if(!myUid)return;
+  if(_skyExpInboxRef&&_skyExpInboxUid===myUid)return;
+  skyStopExpInboxListener();
+  _skyExpInboxUid=myUid;
+  try{
+    _skyExpInboxRef=db.ref('expInbox/'+myUid);
+    _skyExpInboxRef.on('child_added',function(snap){
+      var payload=snap.val();
+      if(!payload||typeof payload!=='object')return;
+      snap.ref.transaction(function(curr){
+        return curr?null:undefined;
+      },function(err,committed){
+        if(err||!committed)return;
+        var amt=Math.max(0,Number(payload.amount)||0);
+        if(amt<=0)return;
+        var rank=Math.max(1,Number(payload.rank)||1);
+        var src=String(payload.source||('Rocket Top #'+rank));
+        if(typeof skyAddRawExp==='function'){
+          var res=skyAddRawExp(amt,src);
+          if(typeof showToast==='function'&&(!res||!res.leveledUp)){
+            showToast('🚀 '+src+': +'+amt+' EXP added to Level!');
+          }
+        }
       });
     });
   }catch(e){}
@@ -6685,18 +6692,9 @@ function skyStartHomeRoomsListener(){
   }catch(e){}
 }
 
-function skyPublishRoomLive(name,id,ownerUid,loaded){
+function skyPublishRoomLive(name,id,ownerUid){
   var rId=String(id||'');
   if(!rId)return;
-  if(!loaded){
-    skyLoadRoomInfo(rId,function(info){
-      if(String(activeRoomId)!==rId)return;
-      skyApplyRoomInfo(rId,info);
-      skyPublishRoomLive(info.name||name,rId,ownerUid,true);
-      skyPushRoomState();
-    });
-    return;
-  }
   var myUid=String(userData.uid||'');
   var owner=String(ownerUid||rId);
   var isOwner=(!ownerUid||myUid===owner||myUid===rId);
@@ -6839,6 +6837,7 @@ restoreRoom=function(){
 };
 skyStartHomeRoomsListener();
 skyStartDiamondInboxListener();
+skyStartExpInboxListener();
 skyRenderHomeRooms();
 renderSeats=function(){
   _skyBaseRenderSeats();
@@ -6956,12 +6955,7 @@ function skyFetchProfileCardLive(targetUid){
   var isSelf=(tUid===myUid);
   if(!db||!tUid)return Promise.resolve(null);
   if(!isSelf){
-    try{
-      db.ref('userSocial/'+tUid+'/visitors/'+myUid).transaction(function(c){
-        var v=skyVisitInfo(c);
-        return {time:Date.now(),count:v.count+1};
-      });
-    }catch(e){}
+    try{db.ref('userSocial/'+tUid+'/visitors/'+myUid).set(Date.now());}catch(e){}
   }
   var socialP=db.ref('userSocial/'+tUid).once('value').then(function(s){
     return s&&s.exists()?(s.val()||{}):{};
@@ -7055,73 +7049,6 @@ function skyReportUser(targetUid, targetName){
     }catch(e){}
   }
 }
-// Followers / Following / Visitors list
-function skyVisitInfo(v){
-  if(typeof v==='number')return {time:v,count:1};
-  if(v&&typeof v==='object')return {time:Number(v.time)||0,count:Number(v.count)||0};
-  return {time:0,count:0};
-}
-function skyCloseSocialList(){
-  var b=$('skySocialBox'); if(b)b.remove();
-}
-function skyOpenSocialList(kind){
-  ensureSixDigitId();
-  var me=String(userData.uid||'');
-  var titles={following:'Following',followers:'Followers',visitors:'Visitors'};
-  var empty={following:'Aapne abhi kisi ko follow nahi kiya hai.',followers:'Abhi koi follower nahi hai.',visitors:'Abhi kisi ne aapki profile nahi dekhi hai.'};
-  if(!titles[kind])return;
-  skyCloseSocialList();
-  var box=document.createElement('div');box.id='skySocialBox';
-  box.style.cssText='position:fixed;inset:0;z-index:100004;background:#0b0918;color:#fff;display:flex;flex-direction:column;font-family:Inter,system-ui,sans-serif';
-  box.innerHTML='<div style="display:flex;gap:12px;align-items:center;padding:14px;background:#1b1544"><button type="button" aria-label="Back" style="background:none;border:0;color:#fff;font-size:24px;padding:0 6px">‹</button><b></b></div><div style="flex:1;overflow-y:auto;padding:10px 14px"></div>';
-  document.body.appendChild(box);
-  box.querySelector('b').textContent=titles[kind];
-  box.querySelector('button').onclick=skyCloseSocialList;
-  var list=box.children[1];
-  var msg=function(t){list.textContent='';var p=document.createElement('p');p.style.cssText='text-align:center;color:#94a3b8;font-size:13px;padding:40px 10px';p.textContent=t;list.appendChild(p);};
-  if(!db||!me){msg('List abhi load nahi ho sakti.');return;}
-  msg('Loading...');
-  db.ref('userSocial/'+me+'/'+kind).once('value').then(function(s){
-    if(!box.isConnected)return;
-    var v=(s&&s.exists()&&s.val())||{};
-    var ids=Object.keys(v).sort(function(a,b){return skyVisitInfo(v[b]).time-skyVisitInfo(v[a]).time;});
-    if(!ids.length){msg(empty[kind]);return;}
-    list.textContent='';
-    ids.forEach(function(id){
-      var row=document.createElement('button');row.type='button';
-      row.style.cssText='display:flex;width:100%;align-items:center;gap:12px;text-align:left;background:#ffffff0d;border:1px solid #ffffff14;border-radius:16px;padding:10px 12px;margin-bottom:8px;color:#fff';
-      var av=document.createElement('span');
-      av.style.cssText='flex:none;width:44px;height:44px;border-radius:50%;background:#6d28d9 center/cover;display:flex;align-items:center;justify-content:center;font-weight:700';
-      av.textContent='S';
-      var info=document.createElement('span');info.style.cssText='flex:1;min-width:0';
-      var nm=document.createElement('span'),sub=document.createElement('span');
-      nm.style.cssText='display:block;font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
-      sub.style.cssText='display:block;font-size:11px;color:#94a3b8';
-      nm.textContent='SKY User';sub.textContent='ID: '+id;
-      info.appendChild(nm);info.appendChild(sub);row.appendChild(av);row.appendChild(info);
-      if(kind==='visitors'){
-        var vi=skyVisitInfo(v[id]);
-        var when=document.createElement('span');when.style.cssText='display:block;font-size:11px;color:#c4b5fd';
-        when.textContent=vi.time?'Last dekha: '+new Date(vi.time).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true}):'';
-        info.appendChild(when);
-        var c=document.createElement('span');c.style.cssText='flex:none;font-size:12px;font-weight:700;background:#6d28d955;border-radius:999px;padding:5px 10px';
-        c.textContent=vi.count+' baar';row.appendChild(c);
-      }
-      row.onclick=function(){skyOpenProfile(id,nm.textContent);};
-      list.appendChild(row);
-      db.ref('uidIndex/'+id).once('value').then(function(a){
-        if(!a.exists())return null;
-        return db.ref('users/'+a.val()).once('value').then(function(us){
-          var u=(us.exists()&&us.val())||null;if(!u)return;
-          var pr=u.profile||{},name=u.name||pr.nickname||'SKY User',photo=String(pr.avatar||u.photo||'');
-          nm.textContent=name;
-          av.textContent=name.charAt(0).toUpperCase();
-          if(/^(https?:|data:image\/)/.test(photo)){av.textContent='';av.style.backgroundImage='url("'+photo.replace(/["\\\n]/g,'')+'")';}
-        });
-      }).catch(function(){});
-    });
-  }).catch(function(e){msg('List load nahi hui: '+e.message);});
-}
 function skyOpenProfile(targetUid, targetName, mode){
   ensureSixDigitId();
   var old=$('skyProfileFrame'); if(old)old.remove();
@@ -7172,9 +7099,6 @@ function skyRecordRankingGift(senderUid, senderName, senderPhoto, senderLv, send
   var b=skyRankBuckets();
   var sMeta={name:String(senderName||'SKY User'),photo:senderPhoto||'',level:Math.max(1,Number(senderLv)||1),country:senderCountry||'IN',familyName:senderFam||''};
   var rMeta={name:String(recName||'Host')};
-  var rSeat=Object.values(currentSeats||{}).find(function(x){return x&&String(x.uid||'')===String(recUid);});
-  var rPhoto=String(recUid)===String(senderUid)?senderPhoto:(rSeat&&rSeat.photo);
-  if(rPhoto)rMeta.photo=rPhoto;
   ['Day','Week','Month'].forEach(function(p){
     skyBumpRankEntry('wealth',b[p],senderUid,amt,sMeta);
     skyBumpRankEntry('charm',b[p],recUid,amt,rMeta);
@@ -7186,141 +7110,6 @@ function skyRecordRankingGift(senderUid, senderName, senderPhoto, senderLv, send
     });
   }
 }
-/* Home page: aaj ke Wealth / Charm top 3 ki DP */
-let _skyHomeKey='',_skyHomeRefs=[];
-function skyHomeDraw(boxId,val){
-  var box=$(boxId); if(!box)return;
-  var rows=Object.values(val||{}).sort(function(a,b){return (b.score||0)-(a.score||0);}).slice(0,3);
-  Array.prototype.forEach.call(box.children,function(el,i){
-    var u=rows[i]; el.textContent=''; el.title=u?String(u.name||''):'';
-    /* 1 = Gold, 2 = Silver, 3 = Bronze frame */
-    var f=[['#ffd700','#fff3a0'],['#c0c7d1','#ffffff'],['#cd7f32','#f3b27a']][i]||['#ffffff66','#fff'];
-    el.style.cssText='display:inline-flex;align-items:center;justify-content:center;overflow:hidden;box-sizing:border-box;width:26px;height:26px;border-radius:50%;font-size:10px;font-weight:800;color:#fff;position:relative;z-index:'+(3-i)+';border:2.5px solid '+f[0]+';box-shadow:0 0 6px '+f[0]+',inset 0 0 3px '+f[1];
-    if(!u)return;
-    var url=skySafeImgUrl(u.photo);
-    if(url){var img=document.createElement('img');img.alt='';img.src=url;img.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:50%';el.appendChild(img);}
-    else el.textContent=String(u.name||'S').charAt(0).toUpperCase();
-  });
-}
-function skyHomeRankWatch(){
-  if(!db)return;
-  var day=skyRankBuckets().Day, key=day+'|'+((auth&&auth.currentUser&&auth.currentUser.uid)||'');
-  if(key===_skyHomeKey)return;
-  _skyHomeKey=key;
-  _skyHomeRefs.forEach(function(r){r.off();}); _skyHomeRefs=[];
-  [['wealth','homeTopWealth'],['charm','homeTopCharm']].forEach(function(c){
-    var ref=db.ref('rankings/'+c[0]+'/'+day).orderByChild('score').limitToLast(3);
-    ref.on('value',function(s){skyHomeDraw(c[1],s.val());},function(){});
-    _skyHomeRefs.push(ref);
-  });
-}
-setInterval(skyHomeRankWatch,3000);
-/* ===== FAMILY ===== */
-const SKY_FAMILY_COST=1000000;
-function skyFamilyBalance(){return Number(userData.coins||0);}
-function skyOpenCreateFamily(){
-  if(userData.familyId){showToast('Aapki Family pehle se hai: '+userData.familyName);return;}
-  skyCloseCreateFamily();
-  var f=document.createElement('iframe');
-  f.id='skyFamilyFrame'; f.title='Create Family'; f.src='create-family.html?v=1';
-  f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:100004;background:#06040f';
-  document.body.appendChild(f);
-}
-function skyCloseCreateFamily(){var f=$('skyFamilyFrame'); if(f)f.remove(); skyFamilyDraw(); skyMeRefresh();}
-function skyCreateFamily(d){
-  var fail=function(m){return Promise.resolve({ok:false,message:m});};
-  if(!db||!currentUser||currentUser.isGuest)return fail('Pehle Google se sign in karein');
-  ensureSixDigitId();
-  if(userData.familyId)return fail('Aapki Family pehle se hai');
-  if(Number(userData.coins||0)<SKY_FAMILY_COST)return fail('10 lakh coins chahiye');
-  var id=String(userData.uid).replace(/[.#$\[\]\/]/g,'_');
-  var fam={name:String(d.name||'').slice(0,20),plate:String(d.plate||'').slice(0,20),theme:String(d.theme||'emerald'),
-    emblem:skySafeImgUrl(d.emblem),approval:!!d.approval,levelReq:String(d.levelReq||'User Lv.1'),
-    leaderId:id,leaderName:String(userData.name||'SKY User'),createdAt:Date.now(),members:{}};
-  fam.members[id]={name:fam.leaderName,role:'leader',joinedAt:fam.createdAt};
-  return db.ref('families/'+id).transaction(function(v){return v===null?fam:undefined;},undefined,false).then(function(t){
-    var saved=t.snapshot.val();
-    if(!t.committed&&!saved)return {ok:false,message:'Family save nahi hui'};
-    if(t.committed){
-      var w=skyGetWalletData(),dt=skyRoomDateParts();
-      var hist=Array.isArray(w.coinHistory)?w.coinHistory.slice():[];
-      hist.unshift({amount:-SKY_FAMILY_COST,category:'Family',label:'Create Family',date:dt.date,time:dt.time});
-      userData.familyId=id; userData.familyName=saved.name;
-      skyApplyWalletAction({coins:Number(userData.coins)-SKY_FAMILY_COST,coinHistory:hist});
-    }else{userData.familyId=id; userData.familyName=saved.name;}
-    saveUserData(); updateUI(); skyFamilyDraw();
-    return t.committed?{ok:true,coins:Number(userData.coins)}:{ok:false,message:'Aapki Family pehle se hai'};
-  }).catch(function(e){return {ok:false,message:'Family save nahi hui: '+e.message};});
-}
-/* Family page par apni family dikhao */
-let _skyFamDefault=null;
-function skyFamilyDraw(){
-  var t=$('famTitle'),s=$('famSub'),b=$('famButtons'),c=$('famTopCreate');
-  if(!t||!s||!b)return;
-  if(!_skyFamDefault)_skyFamDefault={t:t.textContent,s:s.textContent};
-  var has=!!(userData.familyId&&userData.familyName);
-  t.textContent=has?userData.familyName:_skyFamDefault.t;
-  s.textContent=has?'Aap is Family ke Leader hain 👑':_skyFamDefault.s;
-  b.style.display=has?'none':'';
-  if(c)c.style.display=has?'none':'';
-}
-setInterval(skyFamilyDraw,1500);
-/* ===== PRIVATE MESSAGE ===== */
-function skyDmKey(a,b){return [String(a),String(b)].sort().join('_').replace(/[.#$\[\]\/]/g,'-');}
-let _skyDmRef=null,_skyDmListRef=null,_skyDmListId='';
-function skyCloseChat(){if(_skyDmRef){_skyDmRef.off();_skyDmRef=null;}var b=$('skyDmBox');if(b)b.remove();}
-function skyOpenChat(uid,name){
-  if(!db||!currentUser||currentUser.isGuest){alert('Message bhejne ke liye Google se sign in karein.');return;}
-  var me=String(userData.uid||''),other=String(uid||'').replace(/[.#$\[\]\/]/g,'-');
-  if(!other||other===me)return;
-  skyCloseChat();
-  var title=String(name||('ID '+other)).slice(0,30);
-  var box=document.createElement('div');box.id='skyDmBox';
-  box.style.cssText='position:fixed;inset:0;z-index:100020;background:#0b0918;color:#fff;display:flex;flex-direction:column;font-family:Inter,system-ui,sans-serif';
-  box.innerHTML='<div style="display:flex;gap:12px;align-items:center;padding:14px;background:#1b1544"><button type="button" style="background:none;border:0;color:#fff;font-size:24px">‹</button><b></b></div><div style="flex:1;overflow-y:auto;padding:12px"></div><form style="display:flex;gap:8px;padding:10px;background:#120e2e"><input maxlength="500" placeholder="Message likhein..." style="flex:1;border:0;border-radius:99px;padding:12px 16px;background:#ffffff14;color:#fff"><button style="border:0;border-radius:99px;padding:0 20px;background:linear-gradient(90deg,#7b2cbf,#3a86ff);color:#fff;font-weight:800">Send</button></form>';
-  document.body.appendChild(box);
-  box.querySelector('b').textContent=title;
-  box.querySelector('button').onclick=skyCloseChat;
-  var list=box.children[1],input=box.querySelector('input');
-  var fail=function(e){alert('Message nahi chala: '+e.message);};
-  db.ref('dmIndex/'+me+'/'+other+'/unread').once('value').then(function(s){if(s.val())db.ref('dmIndex/'+me+'/'+other+'/unread').set(false);}).catch(function(){});
-  _skyDmRef=db.ref('dm/'+skyDmKey(me,other)).limitToLast(100);
-  _skyDmRef.on('child_added',function(s){
-    var m=s.val();if(!m)return;
-    var mine=String(m.from)===me,row=document.createElement('div'),b=document.createElement('span');
-    row.style.cssText='display:flex;margin:6px 0;justify-content:'+(mine?'flex-end':'flex-start');
-    b.style.cssText='max-width:78%;padding:9px 13px;border-radius:16px;font-size:14px;overflow-wrap:anywhere;background:'+(mine?'#6d28d9':'#ffffff18');
-    b.textContent=String(m.text||'');row.appendChild(b);list.appendChild(row);list.scrollTop=list.scrollHeight;
-  },fail);
-  box.querySelector('form').onsubmit=function(ev){
-    ev.preventDefault();var text=input.value.trim();if(!text)return;input.value='';
-    var now=Date.now(),myName=String(userData.name||'SKY User').slice(0,30);
-    db.ref('dm/'+skyDmKey(me,other)).push({from:me,text:text,time:now}).then(function(){
-      db.ref('dmIndex/'+me+'/'+other).set({name:title,last:text.slice(0,60),time:now,unread:false});
-      db.ref('dmIndex/'+other+'/'+me).set({name:myName,last:text.slice(0,60),time:now,unread:true});
-    }).catch(fail);
-  };
-}
-function skyDmListWatch(){
-  var me=(db&&currentUser&&!currentUser.isGuest)?String(userData.uid||''):'';
-  if(me===_skyDmListId)return;
-  if(_skyDmListRef){_skyDmListRef.off();_skyDmListRef=null;}
-  _skyDmListId=me;var box=$('dmList');if(box)box.textContent='';
-  if(!me||!box)return;
-  _skyDmListRef=db.ref('dmIndex/'+me);
-  _skyDmListRef.on('value',function(s){
-    var v=s.val()||{};box.textContent='';
-    Object.keys(v).sort(function(a,b){return (v[b].time||0)-(v[a].time||0);}).forEach(function(k){
-      var c=v[k]||{},row=document.createElement('div');
-      row.className='glass-card rounded-2xl p-3.5 cursor-pointer';
-      var n=document.createElement('p'),l=document.createElement('p');
-      n.className='text-sm font-bold text-white';n.textContent=(c.unread?'🔴 ':'')+(c.name||('ID '+k));
-      l.className='text-[11px] text-slate-400';l.textContent=c.last||'';
-      row.appendChild(n);row.appendChild(l);row.onclick=function(){skyOpenChat(k,c.name);};box.appendChild(row);
-    });
-  },function(){_skyDmListId='';});
-}
-setInterval(skyDmListWatch,2000);
 function skyOpenRanking(cat){
   ensureSixDigitId();
   var old=$('skyRankingFrame'); if(old)old.remove();
@@ -7332,6 +7121,69 @@ function skyOpenRanking(cat){
 }
 function skyCloseRanking(){
   var f=$('skyRankingFrame'); if(f)f.remove();
+}
+var SKY_LEVEL_EXP=[
+  5000,10000,15000,20000,25000,30000,35000,40000,45000,50000,
+  100000,155000,215000,280000,350000,425000,505000,590000,680000,775000,
+  875000,980000,1090000,1205000,1325000,1450000,1580000,1715000,1855000,2000000,
+  2200000,2420000,2660000,2920000,3200000,3500000,3820000,4160000,4520000,5000000,
+  5500000,6050000,6650000,7300000,8000000,8750000,9550000,10400000,11300000,12250000,
+  13300000,14450000,15700000,17050000,18500000,20050000,21700000,23450000,25300000,27250000,
+  29500000,31950000,34600000,37450000,40500000,43750000,47200000,50850000,54700000,58750000,
+  63250000,68000000,73000000,78250000,83750000,89500000,95500000,101750000,108250000,115000000,
+  122500000,130500000,139000000,148000000,157500000,167500000,178000000,189000000,200500000,212500000,
+  226000000,240500000,256000000,272500000,290000000,308500000,328000000,348500000,370000000,400000000
+];
+function skyCalcLevelFromExp(exp){
+  var e=Math.max(0,Number(exp)||0),lv=0;
+  for(var i=0;i<SKY_LEVEL_EXP.length;i++){
+    if(e>=SKY_LEVEL_EXP[i])lv=i+1;
+    else break;
+  }
+  return lv;
+}
+function skyRoundExp(val){
+  return Math.round((Math.max(0,Number(val)||0))*100)/100;
+}
+function skyAddRawExp(expAmount, source){
+  var gain=skyRoundExp(expAmount);
+  if(gain<=0)return {exp:skyRoundExp(userData.exp),level:Number(userData.level)||0,leveledUp:false};
+  var nextExp=skyRoundExp((Number(userData.exp)||0)+gain);
+  var oldLv=Number(userData.level)||0;
+  var newLv=Math.max(oldLv,skyCalcLevelFromExp(nextExp));
+  userData.exp=nextExp;
+  userData.level=newLv;
+  saveUserData();
+  if(newLv>oldLv&&typeof showToast==='function'){
+    showToast('Level Up! Now Lv.'+newLv+(source?' ('+source+')':''));
+  }
+  updateUI();
+  skyMeRefresh();
+  return {exp:nextExp,level:newLv,leveledUp:newLv>oldLv};
+}
+function skyAddExp(coinAmount){
+  var base=Math.max(0,Number(coinAmount)||0);
+  if(base<=0)return {exp:skyRoundExp(userData.exp),level:Number(userData.level)||0,leveledUp:false};
+  var svip=Number(userData.svipLevel||0);
+  var rate=svip>=9?0.28:(svip>=7?0.26:(svip>=2?0.24:0.2));
+  var gain=skyRoundExp(base*rate);
+  return skyAddRawExp(gain,'Gift');
+}
+function skyGetLevelData(){
+  var exp=Math.max(0,Number(userData.exp)||0);
+  var lv=Math.max(skyCalcLevelFromExp(exp),Math.min(100,Math.max(0,Number(userData.level)||0)));
+  return {exp:exp,level:lv,svipLevel:Number(userData.svipLevel||0)};
+}
+function skyOpenLevel(){
+  var old=$('skyLevelFrame'); if(old)old.remove();
+  var f=document.createElement('iframe');
+  f.id='skyLevelFrame'; f.title='Level & Privileges'; f.src='level.html?v='+Date.now();
+  f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:100006;background:#06040f';
+  document.body.appendChild(f);
+}
+function skyCloseLevel(){
+  var f=$('skyLevelFrame'); if(f)f.remove();
+  updateUI(); skyMeRefresh();
 }
 function skyGetRankingData(cat, time){
   ensureSixDigitId();
@@ -7390,109 +7242,6 @@ function copyUID() {
     function closeModalOnBackdrop(e,id){if(e.target.id===id)closeModal(id);}
 new MutationObserver(function(){if($('me-screen').classList.contains('active-page'))skyMeRefresh();}).observe($('me-screen'),{attributes:true,attributeFilter:['class']});
 var skyAdd=addCoins; addCoins=function(a){skyAdd(a);skyMeRefresh();};
-</script>
-<script>
-/* ===== BACK BUTTON + REFRESH ===== */
-(function(){
-  var ROOM_KEY='skychat_open_room', TAB_KEY='skychat_open_tab';
-  function get(k){try{return JSON.parse(sessionStorage.getItem(k)||'null');}catch(e){return null;}}
-  function set(k,v){try{if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,JSON.stringify(v));}catch(e){}}
-
-  function account(){return currentUser?(currentUser.isGuest?'guest':String(currentUser.uid||'')):'';}
-  function roomShown(){var f=$('skyRoomFrame');return !!(f&&f.style.display!=='none');}
-  window.skyRoomSave=function(){
-    if(!activeRoomId)return;
-    set(ROOM_KEY,{acc:account(),id:String(activeRoomId),owner:String(activeRoomOwner||activeRoomId),
-      name:($('vrTitle')&&$('vrTitle').innerText)||'Room',min:!roomShown(),muted:!!_skyRoomMuted});
-  };
-  var open0=openRoom, close0=closeRoom, min0=skyMinimizeRoom, restore0=restoreRoom, mute0=skyRoomAction;
-  openRoom=function(name,id,ownerUid){open0(name,id,ownerUid);skyRoomSave();};
-  closeRoom=function(){hideMenu();close0();set(ROOM_KEY,null);};
-  skyMinimizeRoom=function(){hideMenu();min0();skyRoomSave();};
-  restoreRoom=function(){restore0();skyRoomSave();};
-  skyRoomAction=function(p){var r=mute0(p);if(p&&p.type==='toggleMic')skyRoomSave();return r;};
-
-  /* ---- Room me back: Minimize / Exit ---- */
-  function hideMenu(){var m=$('skyBackMenu');if(m)m.remove();}
-  function showMenu(){
-    hideMenu();
-    var m=document.createElement('div');m.id='skyBackMenu';
-    m.style.cssText='position:fixed;inset:0;z-index:100030;background:rgba(0,0,0,.55);font-family:Inter,system-ui,sans-serif';
-    var svg='<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">';
-    var btn='display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;color:#fff;font-size:13px;font-weight:700';
-    var ring='width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;';
-    m.innerHTML='<div style="display:flex;justify-content:center;gap:56px;padding:22px 16px 20px;background:linear-gradient(#1b1544,#120f2a);border-radius:0 0 26px 26px">'
-      +'<button type="button" id="skyBackMin" style="'+btn+'"><span style="'+ring+'background:linear-gradient(135deg,#7b2cbf,#3a86ff)">'+svg+'<path d="M4 14h6v6"/><path d="M20 10h-6V4"/><path d="M14 10l7-7"/><path d="M3 21l7-7"/></svg></span>Minimize</button>'
-      +'<button type="button" id="skyBackExit" style="'+btn+'"><span style="'+ring+'background:linear-gradient(135deg,#f43f5e,#b91c1c)">'+svg+'<path d="M12 3v9"/><path d="M6.4 7a8 8 0 1 0 11.2 0"/></svg></span>Exit</button></div>';
-    document.body.appendChild(m);
-    m.onclick=function(e){if(e.target===m)hideMenu();};
-    $('skyBackMin').onclick=function(){skyMinimizeRoom();};
-    $('skyBackExit').onclick=function(){hideMenu();closeRoom();};
-  }
-
-  /* ---- Back button ---- */
-  function handleBack(){
-    if($('skyMicBox'))return skyCloseMicBox();
-    if($('skyBackMenu'))return hideMenu();
-    if($('skyDmBox'))return skyCloseChat();
-    if($('skyProfileFrame'))return skyCloseProfile();
-    if($('skySettingsFrame'))return skyCloseSettings();
-    if($('skyWalletFrame'))return skyCloseWallet();
-    if(roomShown()){
-      var d=null;try{d=$('skyRoomFrame').contentWindow;}catch(e){}
-      if(d&&d.document.getElementById('skyRocketEventFrame'))return d.closeRocketEvent();
-      return showMenu();
-    }
-    if($('skySocialBox'))return skyCloseSocialList();
-    if($('skyFamilyFrame'))return skyCloseCreateFamily();
-    if($('skyRankingFrame'))return skyCloseRanking();
-    if($('skyEditFrame'))return skyCloseEdit();
-    var sm=$('nh-search-modal');if(sm&&sm.style.display==='flex')return closeSearchModal();
-    var t=get(TAB_KEY);
-    if(t&&t!=='home')selectNav(document.querySelector('[data-tab=home]'),'home');
-    // home page par: kuch nahi, app khula rahega
-  }
-  function guard(){
-    var n=(history.state&&history.state.skyGuard)||0;
-    while(n<2){n++;history.pushState({skyGuard:n},'');}
-  }
-  window.addEventListener('popstate',function(){handleBack();guard();});
-  function watch(win){
-    try{
-      if(win.__skyBackWatch)return;win.__skyBackWatch=true;
-      // browser tabhi back rokne deta hai jab user ne screen chhui ho
-      ['pointerup','touchend','keydown'].forEach(function(ev){win.document.addEventListener(ev,guard,true);});
-      // room screen alag frame hai, isliye wahan ka touch bhi awaaz chalu kare
-      win.document.addEventListener('click',function(){if(window.skyVoiceResume)window.skyVoiceResume();},true);
-      win.document.addEventListener('load',function(e){if(e.target&&e.target.tagName==='IFRAME')watch(e.target.contentWindow);},true);
-      [].forEach.call(win.document.querySelectorAll('iframe'),function(f){watch(f.contentWindow);});
-    }catch(e){}
-  }
-  watch(window);
-
-  /* ---- Refresh ke baad wahi page aur room ---- */
-  var nav0=selectNav;
-  selectNav=function(el,page){nav0(el,page);if(page!=='room')set(TAB_KEY,page);};
-  function restoreNow(){
-    var t=get(TAB_KEY), r=get(ROOM_KEY);
-    if(t&&t!=='home'){var el=document.querySelector('[data-tab="'+(t==='messages'?'message':t)+'"]');if(el)selectNav(el,t);}
-    if(r&&r.acc===account()&&!activeRoomId){
-      openRoom(r.name,r.id,r.owner);
-      _skyRoomMuted=!!r.muted;
-      if(window.skyVoiceSetMuted)skyVoiceSetMuted(r.muted);
-      if(r.min)skyMinimizeRoom();else skyRoomSave();
-    }
-
-  }
-  var tries=0;
-  var timer=setInterval(function(){
-    tries++;
-    // sign-in aur permanent ID aane ka wait
-    var ready=currentUser&&(currentUser.isGuest||(window._skyUserReady&&isPermanentNumericId(userData.uid)));
-    if(ready){clearInterval(timer);restoreNow();}
-    else if(tries>60){clearInterval(timer);}
-  },250);
-})();
 </script>
 </body>
 </html>
