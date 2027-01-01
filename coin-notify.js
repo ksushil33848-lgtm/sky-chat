@@ -28,7 +28,7 @@
     if(cloudRef)cloudRef.off();
     cloudRef=null;cloudFor='';
     if(!db||currentUser.isGuest||!currentUser.uid)return;
-    cloudFor=uid();cloudRef=db.ref('users/'+currentUser.uid+'/officialMsgs');
+    cloudFor=uid();cloudRef=db.ref('userSocial/'+uid()+'/official');
     var first=true,key=listKey();
     cloudRef.on('value',function(s){
       var v=s.val(),remote=v?Object.keys(v).map(function(k){return v[k];}):[];
