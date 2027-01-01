@@ -4096,17 +4096,47 @@ let toastTimer = null;
   renderCheckin();
 }
 
-  function saveUserData(){if(currentUser&&!currentUser.isGuest&&db)db.ref('users/'+currentUser.uid).set(userData);else try{localStorage.setItem('skychat_guest',JSON.stringify(userData))}catch(e){}}
+  function saveUserData(){if(currentUser&&!currentUser.isGuest&&db){db.ref('users/'+currentUser.uid).set(userData);if(/^\d{7}$/.test(userData.uid))db.ref('userIds/'+userData.uid).update({owner:currentUser.uid,name:userData.name||'SKY User',photo:userData.photo||''});}else try{localStorage.setItem('skychat_guest',JSON.stringify(userData))}catch(e){}}
+  /* PERMANENT 7 ANKON KI ID: userIdOf/<login> = ID, userIds/<ID> = profile */
+  let skyIdJob=null,skyIdFor='';
+  async function skyClaimId(authUid){
+    const mine=db.ref('userIdOf/'+authUid);
+    const old=(await mine.once('value')).val();
+    if(old)return String(old);
+    for(let i=0;i<20;i++){
+      const cand=String(1000000+Math.floor(Math.random()*9000000));
+      const taken=await db.ref('userIds/'+cand).transaction(v=>v===null?{owner:authUid}:undefined);
+      if(!taken.committed)continue; // ye ID kisi aur ki hai
+      const t=await mine.transaction(v=>v===null?cand:undefined);
+      const id=String(t.snapshot.val());
+      if(id!==cand)await db.ref('userIds/'+cand).remove();
+      return id;
+    }
+    throw new Error('Nayi ID nahi ban payi');
+  }
+  async function skyPermanentId(){
+    const u=currentUser;
+    if(!db||!u||u.isGuest)return;
+    if(skyIdFor!==u.uid){skyIdFor=u.uid;skyIdJob=skyClaimId(u.uid);}
+    try{
+      const id=await skyIdJob;
+      if(currentUser!==u)return;
+      userData.uid=id;
+      await db.ref('users/'+u.uid+'/uid').set(id);
+      await db.ref('userIds/'+id).update({owner:u.uid,name:userData.name||'SKY User',photo:userData.photo||''});
+      updateUI(); skyMeRefresh();
+    }catch(e){skyIdFor='';alert('ID save nahi hui: '+e.message);}
+  }
   function googleLogin(){
     if(!auth){alert("Firebase load nahi hua! Guest button dabayein.");return;}
     auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(res=>{
       currentUser=res.user;$('loginScreen').style.display='none';
-      if(db){const ref=db.ref('users/'+currentUser.uid);ref.once('value').then(s=>{const isNew=!s.exists()||!!(res.additionalUserInfo&&res.additionalUserInfo.isNewUser);if(s.exists())userData=s.val();else{userData={name:currentUser.displayName||"SKY User",uid:currentUser.uid,photo:currentUser.photoURL||"",coins:1000,level:1,checkinDay:0,lastCheckin:""};ref.set(userData);}updateUI();if(isNew)skyOpenEdit(); /* naya user: Edit Profile kholo */}).catch(e=>{alert("DB Error: "+e.message);updateUI();});}else updateUI();
+      if(db){const ref=db.ref('users/'+currentUser.uid);ref.once('value').then(s=>{const isNew=!s.exists()||!!(res.additionalUserInfo&&res.additionalUserInfo.isNewUser);if(s.exists())userData=s.val();else{userData={name:currentUser.displayName||"SKY User",uid:currentUser.uid,photo:currentUser.photoURL||"",coins:1000,level:1,checkinDay:0,lastCheckin:""};ref.set(userData);}updateUI();skyPermanentId().finally(()=>{if(isNew)skyOpenEdit();}); /* ID banao, naya user: Edit Profile kholo */}).catch(e=>{alert("DB Error: "+e.message);updateUI();});}else updateUI();
     }).catch(e=>alert("Google Login Error: "+e.message));
   }
   function guestLogin(){currentUser={isGuest:true};try{const s=localStorage.getItem('skychat_guest');if(s)userData=JSON.parse(s)}catch(e){}$('loginScreen').style.display='none';updateUI();}
   function logoutUser(){if(activeRoomId){try{closeRoom()}catch(e){}}['skySettingsFrame','skyWalletFrame','skyRoomFrame','skyEditFrame'].forEach(id=>{const f=$(id);if(f)f.remove();});if($('miniRoom'))$('miniRoom').style.display='none';if(currentUser&&!currentUser.isGuest&&auth)auth.signOut();currentUser=null;localStorage.removeItem('skychat_mode');$('loginScreen').style.display='flex';}
-if(auth){auth.onAuthStateChanged(u=>{if(u){currentUser=u;$('loginScreen').style.display='none';if(db){db.ref('users/'+u.uid).once('value').then(s=>{if(s.exists())userData=s.val();updateUI();});}else updateUI();}else if(localStorage.getItem('skychat_mode')==='guest'){guestLogin();}});}
+if(auth){auth.onAuthStateChanged(u=>{if(u){currentUser=u;$('loginScreen').style.display='none';if(db){db.ref('users/'+u.uid).once('value').then(s=>{if(s.exists())userData=s.val();updateUI();if(s.exists())skyPermanentId();});}else updateUI();}else if(localStorage.getItem('skychat_mode')==='guest'){guestLogin();}});}
 /* SPLASH: 1.8 second dikhao, phir login ya home */
 (function(){
   const SPLASH_TIME=1800; // milliseconds (1800 = 1.8 second)
@@ -5153,6 +5183,24 @@ window.searchUserById = function() {
   const res = document.getElementById('search-result');
   if (!id) {
     res.innerHTML = '⚠️ Kripya koi ID number dalein.';
+    return;
+  }
+  if (!/^\d{1,8}$/.test(id)) {
+    res.textContent = '⚠️ Sirf number dalein.';
+    return;
+  }
+  if (id.length === 7 && db) {
+    res.textContent = '🔎 Dhoondh rahe hain...';
+    db.ref('userIds/' + id).once('value').then(snap => {
+      const user = snap.val();
+      if (!user) { res.textContent = '❌ Is ID ka koi user nahi mila.'; return; }
+      res.innerHTML = '<div style="display:flex;align-items:center;gap:10px;background:#2b0f5e;padding:10px;border-radius:12px;margin-top:8px"><img alt="" style="width:40px;height:40px;border-radius:50%;object-fit:cover"><div style="flex:1;text-align:left"><b></b><br><small></small></div><button style="background:#9d00ff;color:#fff;border:none;padding:6px 12px;border-radius:10px;font-weight:bold">Join</button></div>';
+      const img = res.querySelector('img');
+      if (user.photo) img.src = user.photo; else img.remove();
+      res.querySelector('b').textContent = user.name || 'SKY User';
+      res.querySelector('small').textContent = 'ID: ' + id;
+      res.querySelector('button').onclick = () => { closeSearchModal(); openRoom((user.name || 'SKY') + "'s Room", id, id); };
+    }).catch(e => { res.textContent = 'Search Error: ' + e.message; });
     return;
   }
   res.innerHTML = `
