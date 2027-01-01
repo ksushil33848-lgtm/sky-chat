@@ -331,7 +331,7 @@
         <span>🏆</span> Top 50+
       </button>
 
-      <button onclick="openLuckyWheel()"
+      <button onclick="openModal('roomGamePickerModal')"
               class="flex-1 max-w-[235px] px-3 py-1 rounded-full border border-cyan-300/35 flex items-center justify-between gap-1.5 text-[11px] font-bold text-white shadow-[0_0_16px_rgba(58,134,255,0.3)] active:scale-95 transition"
               style="background: linear-gradient(90deg, #4c1d95 0%, #7b2cbf 48%, #3a86ff 100%);">
         <span class="flex items-center gap-1.5">
@@ -420,7 +420,7 @@
         </button>
 
         <!-- Mini-Game Widget -->
-        <button onclick="openLuckyWheel()" class="flex flex-col items-center active:scale-95 transition">
+        <button onclick="openModal('roomGamePickerModal')" class="flex flex-col items-center active:scale-95 transition">
           <div class="relative w-[64px] h-[64px] rounded-2xl bg-gradient-to-br from-indigo-600 via-purple-600 to-amber-500 border border-white/40 flex items-center justify-center shadow-[0_8px_24px_rgba(123,44,191,0.6),inset_0_2px_6px_rgba(255,255,255,0.45)] overflow-hidden">
             <div class="absolute inset-0 bg-gradient-to-tr from-transparent via-white/10 to-white/30 pointer-events-none"></div>
             <svg class="w-11 h-11 rocket-3d drop-shadow-[0_6px_8px_rgba(0,0,0,0.45)]" viewBox="0 0 64 64" fill="none" aria-hidden="true">
@@ -795,6 +795,29 @@
           <button onclick="closeModal('leaderboardModal')" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
         </div>
         <div id="leaderboardList" class="space-y-2 overflow-y-auto no-scrollbar pb-2"></div>
+      </div>
+    </div>
+
+    <!-- ===================== MODAL: ROOM GAME PICKER ===================== -->
+    <div id="roomGamePickerModal" class="modal-backdrop" onclick="closeOnBackdrop(event, 'roomGamePickerModal')">
+      <div class="modal-sheet">
+        <div class="w-10 h-1 bg-white/20 rounded-full mx-auto mb-3"></div>
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-extrabold text-white flex items-center gap-1.5"><span>🎮</span> Select Game</h3>
+          <button onclick="closeModal('roomGamePickerModal')" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
+        </div>
+        <div class="grid grid-cols-2 gap-3 pb-1">
+          <button onclick="closeModal('roomGamePickerModal'); openLuckyFruit();" class="p-4 rounded-2xl border-2 border-amber-400/70 bg-gradient-to-b from-[#0f5c56] to-[#062e2b] flex flex-col items-center gap-1.5 active:scale-95 transition shadow-lg">
+            <span class="text-4xl">🍀</span>
+            <span class="text-xs font-black text-amber-300">Lucky Fruit</span>
+            <span class="text-[9px] text-teal-200 font-semibold">Real Wallet • x45</span>
+          </button>
+          <button onclick="closeModal('roomGamePickerModal'); openLuckyWheel();" class="p-4 rounded-2xl border-2 border-purple-400/60 bg-gradient-to-b from-[#3b1566] to-[#1a0933] flex flex-col items-center gap-1.5 active:scale-95 transition shadow-lg">
+            <span class="text-4xl">🎡</span>
+            <span class="text-xs font-black text-purple-200">Lucky Wheel</span>
+            <span class="text-[9px] text-cyan-200 font-semibold">3D Greedy Fruit</span>
+          </button>
+        </div>
       </div>
     </div>
 
@@ -1309,6 +1332,10 @@
       const lwFrame = document.getElementById('skyLuckyWheelFrame');
       if (lwFrame && lwFrame.contentWindow && typeof lwFrame.contentWindow.skyLuckyWheelSyncCoins === 'function') {
         try { lwFrame.contentWindow.skyLuckyWheelSyncCoins(demoCoins); } catch (e) {}
+      }
+      const lfFrame = document.getElementById('skyLuckyFruitFrame');
+      if (lfFrame && lfFrame.contentWindow && typeof lfFrame.contentWindow.skyLuckyFruitSyncCoins === 'function') {
+        try { lfFrame.contentWindow.skyLuckyFruitSyncCoins(demoCoins); } catch (e) {}
       }
     }
 
@@ -2455,6 +2482,76 @@
     }
 
     window.skyCloseRoomRanking = closeRoomRanking;
+
+    function openLuckyFruit() {
+      let frame = document.getElementById('skyLuckyFruitFrame');
+      if (frame) {
+        try {
+          if (frame.contentWindow && typeof frame.contentWindow.skyLuckyFruitStop === 'function') {
+            frame.contentWindow.skyLuckyFruitStop();
+          }
+        } catch (e) {}
+        frame.remove();
+      }
+      frame = document.createElement('iframe');
+      frame.id = 'skyLuckyFruitFrame';
+      frame.src = 'lucky-fruit.html?v=' + Date.now();
+      frame.allow = 'autoplay';
+      frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:905;background:#062a26;';
+      document.body.appendChild(frame);
+      gameActive = true;
+      syncRoomStatusToParent();
+    }
+
+    function closeLuckyFruit() {
+      const frame = document.getElementById('skyLuckyFruitFrame');
+      if (frame) {
+        try {
+          if (frame.contentWindow && typeof frame.contentWindow.skyLuckyFruitStop === 'function') {
+            frame.contentWindow.skyLuckyFruitStop();
+          }
+        } catch (e) {}
+        frame.remove();
+      }
+      gameActive = false;
+      syncRoomStatusToParent();
+    }
+
+    window.skyCloseLuckyFruit = closeLuckyFruit;
+    window.skyLuckyFruitData = function () {
+      try {
+        if (window.parent && window.parent !== window && typeof window.parent.skyLuckyFruitData === 'function') {
+          return window.parent.skyLuckyFruitData();
+        }
+      } catch (e) {}
+      return {
+        coins: Number(demoCoins || 0),
+        uid: String(CURRENT_UID || ''),
+        name: String(CURRENT_USER || 'SKY User')
+      };
+    };
+    window.skyLuckyFruitAction = function (payload) {
+      if (!payload || typeof payload !== 'object') return { ok: false };
+      try {
+        if (window.parent && window.parent !== window && typeof window.parent.skyLuckyFruitAction === 'function') {
+          const res = window.parent.skyLuckyFruitAction(payload);
+          if (res && isFinite(Number(res.coins))) {
+            demoCoins = Number(res.coins);
+            if (payload.type === 'addCoins' && res.ok) totalGameWon += Math.max(0, Number(payload.amount) || 0);
+            updateCoinsDisplay();
+          }
+          return res;
+        }
+      } catch (e) {}
+      return window.skyLuckyWheelAction(payload);
+    };
+    window.skyOpenWallet = function () {
+      try {
+        if (window.parent && window.parent !== window && typeof window.parent.skyOpenWallet === 'function') {
+          window.parent.skyOpenWallet();
+        }
+      } catch (e) {}
+    };
 
     window.skyLuckyWheelData = function () {
       return {

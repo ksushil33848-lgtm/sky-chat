@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Lucky Fruit • SKY CHAT</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Lobster+Two:ital,wght@1,700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at 50% 10%, #0f5c56 0%, #062a26 55%, #02110f 100%);
+      color: #f8fafc;
+      overflow: hidden;
+    }
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 9:16 Phone Shell */
+    .phone-shell {
+      width: 100%;
+      max-width: 430px;
+      height: 100dvh;
+      max-height: 920px;
+      background: linear-gradient(180deg, #0c4a46 0%, #0f5c56 48%, #083330 100%);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 25px 70px rgba(0,0,0,0.85), 0 0 0 2px rgba(251,191,36,0.45);
+    }
+    @media (min-width: 640px) {
+      .phone-shell {
+        height: 840px;
+        border-radius: 36px;
+        border: 3px solid #d97706;
+      }
+    }
+
+    /* Brushed Metallic Gold Machine Frame */
+    .gold-frame {
+      background: linear-gradient(180deg, #fef08a 0%, #f59e0b 18%, #b45309 50%, #f59e0b 82%, #fde047 100%);
+      padding: 6px 8px;
+      border-radius: 22px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.65), inset 0 2px 3px rgba(255,255,255,0.75);
+      position: relative;
+    }
+    .gold-title {
+      font-family: 'Lobster Two', cursive;
+      background: linear-gradient(180deg, #fffbeb 0%, #fde047 45%, #f59e0b 85%, #b45309 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 3px 0 #78350f) drop-shadow(0 4px 10px rgba(251,191,36,0.65));
+    }
+
+    /* Marquee Bulbs */
+    @keyframes bulbBlink {
+      0%, 100% { opacity: 1; transform: scale(1.1); box-shadow: 0 0 8px #fde047, 0 0 14px #f59e0b; }
+      50% { opacity: 0.35; transform: scale(0.85); box-shadow: none; }
+    }
+    .marquee-bulb {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #fef08a;
+      animation: bulbBlink 1s infinite;
+    }
+    .marquee-bulb:nth-child(even) {
+      animation-delay: 0.5s;
+    }
+
+    /* Fruit Cards */
+    .fruit-card {
+      background: linear-gradient(180deg, #0f5c56 0%, #0c4a46 60%, #07302d 100%);
+      border: 2px solid #2dd4bf66;
+      border-radius: 14px;
+      position: relative;
+      transition: transform 0.08s ease, box-shadow 0.1s ease, border-color 0.1s ease;
+      box-shadow: inset 0 2px 6px rgba(255,255,255,0.14), 0 4px 8px rgba(0,0,0,0.4);
+      cursor: pointer;
+    }
+    .fruit-card:active { transform: scale(0.95); }
+    .fruit-card.active-spin,
+    .fruit-card.highlighted {
+      border: 3px solid #facc15 !important;
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.95), inset 0 0 10px rgba(250, 204, 21, 0.5) !important;
+      transform: scale(1.04);
+      z-index: 15;
+    }
+    .fruit-card.winner-glow {
+      animation: winPulse 0.45s ease infinite alternate;
+      border: 4px solid #fde047 !important;
+      box-shadow: 0 0 26px rgba(253, 224, 71, 1), inset 0 0 14px rgba(253, 224, 71, 0.7) !important;
+      z-index: 20;
+    }
+    @keyframes winPulse {
+      from { box-shadow: 0 0 12px #fde047, inset 0 0 12px rgba(253,224,71,0.5); transform: scale(1.04); }
+      to { box-shadow: 0 0 28px #f59e0b, 0 0 40px #fde047, inset 0 0 20px rgba(253,224,71,0.85); transform: scale(1.08); }
+    }
+
+    /* Lucky & Super Lucky Cards */
+    .card-lucky {
+      background: linear-gradient(135deg, #c084fc 0%, #9333ea 55%, #581c87 100%);
+      border: 2px solid #e9d5ff;
+    }
+    .card-super-lucky {
+      background: linear-gradient(135deg, #facc15 0%, #4ade80 50%, #166534 100%);
+      border: 2px solid #fef08a;
+    }
+
+    /* Digital Timer Box */
+    .timer-box {
+      background: radial-gradient(circle, #0a3c38 0%, #041d1b 100%);
+      border: 3px solid #2dd4bf;
+      border-radius: 16px;
+      box-shadow: 0 0 18px rgba(45,212,191,0.35), inset 0 0 16px rgba(0,0,0,0.85);
+    }
+    .timer-digit {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: #facc15;
+      text-shadow: 0 0 12px rgba(250,204,21,0.9), 0 0 24px rgba(245,158,11,0.6);
+      letter-spacing: 0.08em;
+    }
+
+    /* Glossy Scrollable Bet Chips (1K to 50M) */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .chip {
+      flex: 0 0 auto;
+      min-width: 52px;
+      height: 52px;
+      border-radius: 9999px;
+      font-weight: 900;
+      font-size: 11px;
+      color: #ffffff;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.75);
+      background: radial-gradient(circle at 30% 30%, var(--c1), var(--c2));
+      border: 3px dashed rgba(255, 255, 255, 0.88);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.48), inset 0 2px 4px rgba(255, 255, 255, 0.35);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+      cursor: pointer;
+    }
+    .chip.selected {
+      transform: translateY(-4px) scale(1.1);
+      border: 3px solid #fde047;
+      box-shadow: 0 0 16px rgba(253, 224, 71, 0.95), 0 8px 14px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Fireworks Animation inside Win Modal */
+    @keyframes fireworkPop {
+      0% { transform: scale(0.2); opacity: 1; }
+      70% { opacity: 0.9; }
+      100% { transform: scale(2.2); opacity: 0; }
+    }
+    .fw-burst {
+      position: absolute;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: fireworkPop 1.2s ease-out infinite;
+    }
+    .fw-1 { top: -10px; left: 8px; background: radial-gradient(circle, rgba(253,224,71,0.9) 0%, rgba(245,158,11,0) 70%); }
+    .fw-2 { top: 10px; right: 6px; background: radial-gradient(circle, rgba(56,189,248,0.9) 0%, rgba(56,189,248,0) 70%); animation-delay: 0.4s; }
+    .fw-3 { bottom: 18px; left: 25%; background: radial-gradient(circle, rgba(244,114,182,0.85) 0%, rgba(244,114,182,0) 70%); animation-delay: 0.8s; }
+
+    /* Modal Backdrop */
+    .modal-overlay {
+      background: rgba(2, 14, 12, 0.84);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    /* Scrollbar Styling */
+    .custom-scroll::-webkit-scrollbar { width: 5px; }
+    .custom-scroll::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); border-radius: 99px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(45,212,191,0.5); border-radius: 99px; }
+  </style>
+</head>
+<body>
+
+  <div class="phone-shell">
+
+    <!-- Top Room Header -->
+    <div class="px-3 pt-2.5 pb-1.5 flex items-center justify-between text-[11px] bg-black/35 border-b border-white/10">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-7 h-7 rounded-full bg-gradient-to-br from-amber-400 to-emerald-500 flex items-center justify-center font-black text-slate-950 text-[10px] shrink-0">LF</div>
+        <div class="leading-tight min-w-0">
+          <div id="playerNameEl" class="font-bold text-amber-200 flex items-center gap-1 truncate">
+            Lucky Fruit <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+          </div>
+          <div id="playerIdEl" class="text-[9px] text-teal-200/85 font-mono truncate">ID: Connecting...</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-[10px] font-bold text-amber-300">
+          REAL WALLET
+        </div>
+        <button id="closeGameBtn" type="button" aria-label="Close game" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white font-black text-xs flex items-center justify-center active:scale-90 transition">✕</button>
+      </div>
+    </div>
+
+    <!-- Top App Controls Bar -->
+    <div class="px-2.5 py-2 flex items-center justify-between gap-1.5">
+      <!-- Real Wallet Coin Balance Pill -->
+      <div class="flex items-center gap-1 bg-slate-950/90 border border-amber-400/60 rounded-full pl-1 pr-1 py-1 shadow-lg min-w-0">
+        <span class="w-6 h-6 rounded-full bg-gradient-to-br from-yellow-200 via-amber-400 to-orange-500 flex items-center justify-center text-xs shadow-inner flex-shrink-0">🪙</span>
+        <span id="coinBalanceEl" class="text-xs font-black text-amber-200 tracking-tight px-1 truncate tabular-nums">0</span>
+        <button id="openWalletBtn" type="button" title="Open Wallet" class="w-6 h-6 rounded-full bg-gradient-to-b from-amber-300 to-amber-500 text-slate-950 font-black text-sm flex items-center justify-center shadow active:scale-90 transition flex-shrink-0">+</button>
+      </div>
+
+      <!-- Action Icon Buttons -->
+      <div class="flex items-center gap-1 flex-shrink-0">
+        <button id="recordsBtn" type="button" title="Game Records" class="w-7 h-7 rounded-full bg-emerald-950/90 border border-amber-400/60 text-amber-200 flex items-center justify-center text-xs hover:bg-emerald-900 active:scale-90 transition">🕒</button>
+        <button id="soundBtn" type="button" title="Toggle Sound" class="w-7 h-7 rounded-full bg-emerald-950/90 border border-amber-400/60 text-amber-200 flex items-center justify-center text-xs hover:bg-emerald-900 active:scale-90 transition">🔊</button>
+        <button id="rulesBtn" type="button" title="Rules" class="w-7 h-7 rounded-full bg-emerald-950/90 border border-amber-400/60 text-amber-200 font-extrabold flex items-center justify-center text-xs hover:bg-emerald-900 active:scale-90 transition">?</button>
+        <button id="prizeBtnTop" type="button" title="Prize Distribution" class="w-7 h-7 rounded-full bg-emerald-950/90 border border-amber-400/60 text-amber-200 flex items-center justify-center text-xs hover:bg-emerald-900 active:scale-90 transition">🎁</button>
+        <button id="jackpotBtnTop" type="button" title="Ranking Jackpot" class="h-7 px-1.5 rounded-full bg-gradient-to-b from-amber-400 to-orange-500 text-slate-950 font-black text-[9px] flex items-center gap-0.5 shadow active:scale-90 transition">
+          <span>🏆</span><span>TOP</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Arcade Machine Area -->
+    <div class="flex-1 px-2.5 flex flex-col justify-center min-h-0 overflow-y-auto no-scrollbar">
+      <div class="gold-frame">
+        <!-- Machine Header Banner -->
+        <div class="bg-gradient-to-r from-[#083834] via-[#0f5c56] to-[#083834] rounded-t-2xl px-3 py-1.5 flex items-center justify-between border-b-2 border-amber-400/50">
+          <button id="jackpotBtnBanner" type="button" class="flex items-center gap-1 bg-black/35 border border-amber-400/50 rounded-xl px-2 py-1 hover:bg-black/50 active:scale-95 transition">
+            <span class="text-base">🏆</span>
+            <span class="text-[10px] font-black text-amber-300 leading-none">PRIZE</span>
+          </button>
+          <h1 class="gold-title text-3xl font-extrabold tracking-wide leading-none py-0.5">Lucky Fruit</h1>
+          <div class="text-[10px] font-bold text-emerald-200 bg-emerald-950/80 border border-emerald-400/40 rounded-lg px-2 py-1">
+            x45 MAX
+          </div>
+        </div>
+
+        <!-- Inner Playfield with Left & Right Marquee Lights -->
+        <div class="bg-[#062e2b] rounded-b-2xl p-2 flex items-stretch gap-1.5 relative">
+          <!-- Left Marquee Bulbs -->
+          <div class="flex flex-col justify-between py-2">
+            <span class="marquee-bulb"></span><span class="marquee-bulb"></span><span class="marquee-bulb"></span>
+            <span class="marquee-bulb"></span><span class="marquee-bulb"></span><span class="marquee-bulb"></span>
+            <span class="marquee-bulb"></span><span class="marquee-bulb"></span><span class="marquee-bulb"></span>
+          </div>
+
+          <!-- 3x4 Arcade Fruit Grid -->
+          <div class="flex-1 grid grid-cols-4 gap-1.5">
+            <!-- Row 1: Orange, Lemon, Grapes, Cherry -->
+            <div data-id="orange" class="fruit-card h-[80px] flex flex-col items-center justify-between py-1.5 px-1">
+              <div class="bet-badge hidden absolute top-0 left-0 right-0 bg-amber-400 text-slate-950 text-[9px] font-black text-center rounded-t-[11px] py-0.5 leading-none">0</div>
+              <div class="text-3xl mt-1 drop-shadow-md">🍊</div>
+              <div class="text-[11px] font-extrabold text-amber-300">x5</div>
+            </div>
+            <div data-id="lemon" class="fruit-card h-[80px] flex flex-col items-center justify-between py-1.5 px-1">
+              <div class="bet-badge hidden absolute top-0 left-0 right-0 bg-amber-400 text-slate-950 text-[9px] font-black text-center rounded-t-[11px] py-0.5 leading-none">0</div>
+              <div class="text-3xl mt-1 drop-shadow-md">🍋</div>
+              <div class="text-[11px] font-extrabold text-amber-300">x5</div>
+            </div>
+            <div data-id="grapes" class="fruit-card h-[80px] flex flex-col items-center justify-between py-1.5 px-1">
+              <div class="bet-badge hidden absolute top-0 left-0 right-0 bg-amber-400 text-slate-950 text-[9px] font-black text-center rounded-t-[11px] py-0.5 leading-none">0</div>
+              <div class="text-3xl mt-1 drop-shadow-md">🍇</div>
+              <div class="text-[11px] font-extrabold text-amber-300">x5</div>
+            </div>
+            <div data-id="cherry" class="fruit-card h-[80px] flex flex-col items-center justify-between py-1.5 px-1">
+              <div class="bet-badge hidden absolute top-0 left-0 right-0 bg-amber-400 text-slate-950 text-[9px] font-black text-center rounded-t-[11px] py-0.5 leading-none">0</div>
+              <div class="text-3xl mt-1 drop-shadow-md">🍒</div>
+              <div class="text-[11px] font-extrabold text-amber-300">x5</div>
+            </div>
+
+            <!-- Row 2: Lucky | Digital 30s Countdown Timer | Super Lucky -->
+            <div data-id="lucky" class="fruit-card card-lucky h-[86px] flex flex-col items-center justify-center p-1 text-center">
+              <span class="text-sm font-black italic text-yellow-200 drop-shadow leading-tight">Lucky</span>
+              <span class="text-[8px] font-bold text-purple-100/90 mt-1">🍊🍋🍇🍒</span>
+              <span class="text-[8px] font-bold text-yellow-200/90 mt-0.5">INFO</span>
+            </div>
+
+            <div class="col-span-2 timer-box h-[86px] flex flex-col items-center justify-center relative px-2">
+              <div class="absolute top-1.5 left-2 right-2 flex justify-between pointer-events-none">
+                <span class="marquee-bulb" style="width:5px;height:5px;"></span>
+                <span class="marquee-bulb" style="width:5px;height:5px;"></span>
+                <span class="marquee-bulb" style="width:5px;height:5px;"></span>
+                <span class="marquee-bulb" style="width:5px;height:5px;"></span>
+              </div>
+              <span id="statusLabel" class="text-[9px] font-extrabold uppercase tracking-widest text-teal-300 mt-1">BETTING TIME</span>
+              <span id="timerDisplay" class="timer-digit text-4xl font-black leading-none my-0.5 tabular-nums">30</span>
+              <button id="fastSpinBtn" type="button" class="px-2.5 py-0.5 rounded-full bg-amber-400/20 hover:bg-amber-400/35 border border-amber-400/50 text-[9px] font-bold text-amber-200 transition active:scale-95">
+                Spin Now ⚡
+              </button>
+            </div>
+
+            <div data-id="super_lucky" class="fruit-card card-super-lucky h-[86px] flex flex-col items-center justify-center p-1 text-center">
+              <span class="text-[12px] font-black italic text-slate-950 drop-shadow-sm leading-tight">Super<br>Lucky</span>
+              <span class="text-[8px] font-bold text-slate-900 mt-1">🍓🥭🍉🍎</span>
+              <span class="text-[8px] font-extrabold text-slate-900/80 mt-0.5">INFO</span>
+            </div>
+
+            <!-- Row 3: Strawberry, Mango, Watermelon, Apple -->
+            <div data-id="strawberry" class="fruit-card h-[80px] flex flex-col items-center justify-between py-1.5 px-1">
+              <div class="bet-badge hidden absolute top-0 left-0 right-0 bg-amber-400 text-slate-950 text-[9px] font-black text-center rounded-t-[11px] py-0.5 leading-none">0</div>
+              <div class="text-3xl mt-1 drop-shadow-md">🍓</div>
+              <div class="text-[11px] font-extrabold text-amber-300">x45</div>
+            </div>
+            <div data-id="mango" class="fruit-card h-[80px] flex flex-col items-center justify-between py-1.5 px-1">
+              <div class="bet-badge hidden absolute top-0 left-0 right-0 bg-amber-400 text-slate-950 text-[9px] font-black text-center rounded-t-[11px] py-0.5 leading-none">0</div>
+              <div class="text-3xl mt-1 drop-shadow-md">🥭</div>
+              <div class="text-[11px] font-extrabold text-amber-300">x25</div>
+            </div>
+            <div data-id="watermelon" class="fruit-card h-[80px] flex flex-col items-center justify-between py-1.5 px-1">
+              <div class="bet-badge hidden absolute top-0 left-0 right-0 bg-amber-400 text-slate-950 text-[9px] font-black text-center rounded-t-[11px] py-0.5 leading-none">0</div>
+              <div class="text-3xl mt-1 drop-shadow-md">🍉</div>
+              <div class="text-[11px] font-extrabold text-amber-300">x15</div>
+            </div>
+            <div data-id="apple" class="fruit-card h-[80px] flex flex-col items-center justify-between py-1.5 px-1">
+              <div class="bet-badge hidden absolute top-0 left-0 right-0 bg-amber-400 text-slate-950 text-[9px] font-black text-center rounded-t-[11px] py-0.5 leading-none">0</div>
+              <div class="text-3xl mt-1 drop-shadow-md">🍎</div>
+              <div class="text-[11px] font-extrabold text-amber-300">x10</div>
+            </div>
+          </div>
+
+          <!-- Right Marquee Bulbs -->
+          <div class="flex flex-col justify-between py-2">
+            <span class="marquee-bulb"></span><span class="marquee-bulb"></span><span class="marquee-bulb"></span>
+            <span class="marquee-bulb"></span><span class="marquee-bulb"></span><span class="marquee-bulb"></span>
+            <span class="marquee-bulb"></span><span class="marquee-bulb"></span><span class="marquee-bulb"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TODAY'S WIN Ticker -->
+      <div class="mt-2.5 flex items-center justify-between bg-[#06322b] border border-teal-400/35 rounded-xl px-3 py-1.5 shadow-inner">
+        <span class="text-[11px] font-extrabold tracking-wider text-amber-300">TODAY'S WIN</span>
+        <span id="todaysWinEl" class="text-sm font-black font-mono text-yellow-200 bg-black/45 px-3 py-0.5 rounded-lg border border-amber-400/30 tabular-nums">0</span>
+      </div>
+
+      <!-- Instruction + Active Round Bet -->
+      <div class="flex items-center justify-between text-[10px] font-semibold text-teal-100/85 mt-2 mb-0.5 px-1">
+        <span>Select Chip (100 → 50M) → Tap Fruit</span>
+        <span id="roundBetEl" class="text-amber-300 font-bold tabular-nums">Bet: 0</span>
+      </div>
+
+      <!-- Horizontally Scrollable Bet Chip Tray (100 up to 50M for real wallet players) -->
+      <div id="chip-tray" class="flex items-center gap-2 overflow-x-auto px-1.5 py-2 no-scrollbar">
+        <button type="button" data-chip="100"      class="chip selected" style="--c1:#10b981;--c2:#065f46;">100</button>
+        <button type="button" data-chip="500"      class="chip"          style="--c1:#0ea5e9;--c2:#075985;">500</button>
+        <button type="button" data-chip="1000"     class="chip"          style="--c1:#22c55e;--c2:#14532d;">1K</button>
+        <button type="button" data-chip="5000"     class="chip"          style="--c1:#3b82f6;--c2:#1e3a8a;">5K</button>
+        <button type="button" data-chip="10000"    class="chip"          style="--c1:#f97316;--c2:#7c2d12;">10K</button>
+        <button type="button" data-chip="50000"    class="chip"          style="--c1:#ef4444;--c2:#7f1d1d;">50K</button>
+        <button type="button" data-chip="100000"   class="chip"          style="--c1:#a855f7;--c2:#581c87;">100K</button>
+        <button type="button" data-chip="500000"   class="chip"          style="--c1:#ec4899;--c2:#831843;">500K</button>
+        <button type="button" data-chip="1000000"  class="chip"          style="--c1:#f59e0b;--c2:#78350f;">1M</button>
+        <button type="button" data-chip="5000000"  class="chip"          style="--c1:#14b8a6;--c2:#134e4a;">5M</button>
+        <button type="button" data-chip="10000000" class="chip"          style="--c1:#06b6d4;--c2:#164e63;">10M</button>
+        <button type="button" data-chip="50000000" class="chip"          style="--c1:#eab308;--c2:#713f12;">50M</button>
+      </div>
+    </div>
+
+    <!-- Bottom Milestones & Result History -->
+    <div class="px-2.5 pb-2.5 pt-1.5 space-y-2 bg-black/25 border-t border-white/10">
+      <!-- Treasure Chest Milestone Bar (tracks player's total real wins today) -->
+      <div class="relative pt-1">
+        <div class="h-2.5 bg-slate-900 rounded-full overflow-hidden border border-teal-500/35">
+          <div id="milestoneBar" class="h-full bg-gradient-to-r from-amber-400 via-yellow-300 to-orange-400 transition-all duration-500" style="width: 4%;"></div>
+        </div>
+        <div class="flex justify-between text-[9px] font-bold text-amber-200/90 mt-1 px-0.5">
+          <span class="flex flex-col items-center"><span>🎁</span>5K</span>
+          <span class="flex flex-col items-center"><span>🧰</span>50K</span>
+          <span class="flex flex-col items-center"><span>💚</span>250K</span>
+          <span class="flex flex-col items-center"><span>💎</span>1M</span>
+          <span class="flex flex-col items-center"><span>👑</span>10M</span>
+        </div>
+      </div>
+
+      <!-- Result History Strip -->
+      <div class="flex items-center gap-2 bg-[#04211c] border border-teal-400/25 rounded-xl px-2.5 py-1.5">
+        <span class="text-[11px] font-extrabold text-teal-300 flex-shrink-0">Result:</span>
+        <div id="resultStrip" class="flex items-center gap-2 overflow-x-auto no-scrollbar flex-1 py-0.5"></div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden absolute top-20 left-1/2 -translate-x-1/2 z-[100] bg-slate-950/95 border border-amber-400/70 text-amber-200 text-xs font-bold px-4 py-2 rounded-full shadow-2xl pointer-events-none whitespace-nowrap"></div>
+
+    <!-- ===================== MODALS ===================== -->
+
+    <!-- 1. YOU WIN / Result Modal with Fireworks -->
+    <div id="winModal" class="hidden absolute inset-0 z-50 modal-overlay flex items-center justify-center p-4">
+      <div class="w-full max-w-[330px] rounded-3xl bg-gradient-to-b from-[#0f5c56] to-[#052923] border-2 border-amber-400 shadow-[0_0_45px_rgba(251,191,36,0.45)] p-5 text-center relative overflow-hidden">
+        <div class="fw-burst fw-1"></div>
+        <div class="fw-burst fw-2"></div>
+        <div class="fw-burst fw-3"></div>
+
+        <div id="winBannerTitle" class="relative z-10 text-3xl font-black italic text-transparent bg-clip-text bg-gradient-to-b from-yellow-100 via-amber-300 to-orange-500 drop-shadow">
+          YOU WIN!
+        </div>
+        <div class="relative z-10 my-3 flex items-center justify-center gap-4 bg-black/35 border border-amber-400/40 rounded-2xl py-3 px-4">
+          <div id="winFruitIcon" class="text-4xl drop-shadow-lg">🍋</div>
+          <div class="text-left">
+            <div id="winFruitName" class="text-xs font-bold text-teal-200 uppercase">Lemon</div>
+            <div class="flex items-center gap-1 text-2xl font-black text-amber-300 tabular-nums">
+              <span>🪙</span><span id="winAmountText">0</span>
+            </div>
+          </div>
+        </div>
+        <div id="winRoundSummary" class="relative z-10 bg-black/30 rounded-2xl p-3 border border-white/10 space-y-1.5 text-left text-xs mb-4 text-teal-50"></div>
+        <button type="button" data-close="winModal" class="relative z-10 w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-sm shadow-lg active:scale-95 transition">
+          Awesome! Next Round
+        </button>
+      </div>
+    </div>
+
+    <!-- 2. Game Records Modal -->
+    <div id="recordsModal" class="hidden absolute inset-0 z-50 modal-overlay flex items-center justify-center p-4">
+      <div class="w-full max-w-[350px] max-h-[82%] rounded-3xl bg-[#0c4a46] border-2 border-amber-400/70 flex flex-col overflow-hidden shadow-2xl">
+        <div class="flex items-center justify-between px-4 py-3 bg-black/30 border-b border-white/10">
+          <h2 class="text-base font-black text-amber-300">Game Records</h2>
+          <button type="button" data-close="recordsModal" class="w-7 h-7 rounded-full bg-white/10 text-white font-bold flex items-center justify-center text-xs">✕</button>
+        </div>
+        <div id="recordsList" class="p-3 space-y-2.5 overflow-y-auto custom-scroll flex-1 text-xs"></div>
+      </div>
+    </div>
+
+    <!-- 3. Rules Modal -->
+    <div id="rulesModal" class="hidden absolute inset-0 z-50 modal-overlay flex items-center justify-center p-4">
+      <div class="w-full max-w-[340px] rounded-3xl bg-[#0c4a46] border-2 border-amber-400/70 overflow-hidden shadow-2xl">
+        <div class="flex items-center justify-between px-4 py-3 bg-black/30 border-b border-white/10">
+          <h2 class="text-base font-black text-amber-300">Game Rules</h2>
+          <button type="button" data-close="rulesModal" class="w-7 h-7 rounded-full bg-white/10 text-white font-bold flex items-center justify-center text-xs">✕</button>
+        </div>
+        <div class="p-4 space-y-3 text-xs text-teal-50 leading-relaxed">
+          <p><strong>1.</strong> Bets use your <strong>real SKY CHAT Wallet Coins</strong>. Choose a chip (<strong>100 to 50M</strong>) and tap any fruit card.</p>
+          <p><strong>2.</strong> Each round lasts <strong>30 seconds</strong>. When the timer reaches 0 (or you tap <strong>Spin Now ⚡</strong>), the marquee spins and locks on a winning slot.</p>
+          <p><strong>3.</strong> Winning payouts are credited directly to your real wallet: Strawberry x45, Mango x25, Watermelon x15, Apple x10, others x5.</p>
+          <p><strong>4.</strong> If <strong>Lucky</strong> hits, 🍊 Orange, 🍋 Lemon, 🍇 Grapes, and 🍒 Cherry all win! If <strong>Super Lucky</strong> hits, 🍎 Apple, 🍉 Watermelon, 🥭 Mango, and 🍓 Strawberry all win!</p>
+        </div>
+        <div class="px-4 pb-4">
+          <button type="button" data-close="rulesModal" class="w-full py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs">Got It</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Ranking Jackpot Modal -->
+    <div id="jackpotModal" class="hidden absolute inset-0 z-50 modal-overlay flex items-center justify-center p-4">
+      <div class="w-full max-w-[350px] max-h-[85%] rounded-3xl bg-[#0c4a46] border-2 border-amber-400 flex flex-col overflow-hidden shadow-2xl">
+        <div class="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-amber-500/20 via-emerald-900 to-amber-500/20 border-b border-amber-400/40">
+          <h2 class="text-base font-black text-amber-300">My Lucky Fruit Stats</h2>
+          <div class="flex items-center gap-1.5">
+            <button id="openPrizeBtn" type="button" class="w-7 h-7 rounded-full bg-amber-400/25 border border-amber-400/60 text-amber-200 font-bold text-xs flex items-center justify-center" title="Prize Distribution">?</button>
+            <button type="button" data-close="jackpotModal" class="w-7 h-7 rounded-full bg-white/10 text-white font-bold flex items-center justify-center text-xs">✕</button>
+          </div>
+        </div>
+        <div class="p-3 text-center bg-black/25">
+          <div class="text-[10px] text-teal-200 mb-1">Today's Total Won Coins</div>
+          <div id="jackpotTodayWon" class="font-mono text-2xl font-black text-yellow-300 bg-slate-950/90 border border-amber-400/60 rounded-xl py-1.5 tracking-widest shadow-inner tabular-nums">
+            0
+          </div>
+          <div id="jackpotPlayerMeta" class="text-[10px] text-teal-200/85 mt-1.5">ID: — • Connected to Real Wallet</div>
+        </div>
+        <div id="jackpotStatsBody" class="px-3 pb-3 pt-2 space-y-2 overflow-y-auto custom-scroll flex-1 text-xs"></div>
+      </div>
+    </div>
+
+    <!-- 5. Prize Distribution Modal -->
+    <div id="prizeModal" class="hidden absolute inset-0 z-[60] modal-overlay flex items-center justify-center p-4">
+      <div class="w-full max-w-[330px] rounded-3xl bg-[#0c4a46] border-2 border-amber-400 overflow-hidden shadow-2xl">
+        <div class="flex items-center justify-between px-4 py-3 bg-black/30 border-b border-white/10">
+          <h2 class="text-base font-black text-amber-300">Fruit Multipliers</h2>
+          <button type="button" data-close="prizeModal" class="w-7 h-7 rounded-full bg-white/10 text-white font-bold flex items-center justify-center text-xs">✕</button>
+        </div>
+        <div class="p-4 text-xs space-y-2">
+          <div class="flex justify-between font-bold text-teal-200 border-b border-white/15 pb-1.5"><span>Fruit</span><span>Multiplier</span></div>
+          <div class="flex justify-between py-1"><span>🍓 Strawberry</span><span class="text-amber-300 font-black">x45</span></div>
+          <div class="flex justify-between py-1 bg-white/5 rounded px-1"><span>🥭 Mango</span><span class="text-amber-300 font-black">x25</span></div>
+          <div class="flex justify-between py-1"><span>🍉 Watermelon</span><span class="text-amber-300 font-black">x15</span></div>
+          <div class="flex justify-between py-1 bg-white/5 rounded px-1"><span>🍎 Apple</span><span class="text-amber-300 font-black">x10</span></div>
+          <div class="flex justify-between py-1"><span>🍊 🍋 🍇 🍒</span><span class="text-amber-300 font-black">x5</span></div>
+          <div class="flex justify-between py-1 bg-purple-500/20 rounded px-1"><span>✨ Lucky</span><span class="text-purple-200 font-black">All x5 fruits win</span></div>
+          <div class="flex justify-between py-1 bg-emerald-500/20 rounded px-1"><span>🌟 Super Lucky</span><span class="text-emerald-200 font-black">All x10–x45 win</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. Lucky / Super Lucky Info Note Modal -->
+    <div id="luckyInfoModal" class="hidden absolute inset-0 z-[70] modal-overlay flex items-center justify-center p-4">
+      <div class="w-full max-w-[320px] rounded-3xl bg-gradient-to-b from-[#0f5c56] to-[#052923] border-2 border-amber-400 overflow-hidden shadow-2xl text-center p-5">
+        <div id="luckyInfoIcon" class="text-4xl mb-1.5">✨</div>
+        <h2 id="luckyInfoTitle" class="text-lg font-black text-amber-300">Lucky Bonus</h2>
+        <p id="luckyInfoNote" class="text-xs text-teal-50 leading-relaxed mt-2"></p>
+        <div id="luckyInfoChips" class="mt-3 grid grid-cols-2 gap-2 text-[11px]"></div>
+        <button type="button" data-close="luckyInfoModal" class="mt-4 w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 font-black text-xs active:scale-95 transition">
+          Samajh Gaya
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      const FRUITS = {
+        orange:      { name: 'Orange',      icon: '🍊', mult: 5 },
+        lemon:       { name: 'Lemon',       icon: '🍋', mult: 5 },
+        grapes:      { name: 'Grapes',      icon: '🍇', mult: 5 },
+        cherry:      { name: 'Cherry',      icon: '🍒', mult: 5 },
+        lucky:       { name: 'Lucky',       icon: '✨', mult: 5,  group: ['orange','lemon','grapes','cherry'] },
+        super_lucky: { name: 'Super Lucky', icon: '🌟', mult: 10, group: ['strawberry','mango','watermelon','apple'] },
+        strawberry:  { name: 'Strawberry',  icon: '🍓', mult: 45 },
+        mango:       { name: 'Mango',       icon: '🥭', mult: 25 },
+        watermelon:  { name: 'Watermelon',  icon: '🍉', mult: 15 },
+        apple:       { name: 'Apple',       icon: '🍎', mult: 10 }
+      };
+      const SPIN_ORDER = ['orange', 'lemon', 'grapes', 'cherry', 'super_lucky', 'apple', 'watermelon', 'mango', 'strawberry', 'lucky'];
+      const SPIN_WEIGHTS = [
+        { id: 'orange', w: 17 },
+        { id: 'lemon', w: 17 },
+        { id: 'grapes', w: 17 },
+        { id: 'cherry', w: 17 },
+        { id: 'apple', w: 9 },
+        { id: 'watermelon', w: 6 },
+        { id: 'mango', w: 5 },
+        { id: 'strawberry', w: 3 },
+        { id: 'lucky', w: 6 },
+        { id: 'super_lucky', w: 3 }
+      ];
+
+      // DOM References
+      const coinBalanceEl = document.getElementById('coinBalanceEl');
+      const todaysWinEl = document.getElementById('todaysWinEl');
+      const roundBetEl = document.getElementById('roundBetEl');
+      const playerNameEl = document.getElementById('playerNameEl');
+      const playerIdEl = document.getElementById('playerIdEl');
+      const statusLabel = document.getElementById('statusLabel');
+      const timerDisplay = document.getElementById('timerDisplay');
+      const resultStrip = document.getElementById('resultStrip');
+      const recordsList = document.getElementById('recordsList');
+      const milestoneBar = document.getElementById('milestoneBar');
+      const toast = document.getElementById('toast');
+      const soundBtn = document.getElementById('soundBtn');
+
+      // Real Wallet Bridge (works from index.html Game Menu OR room.html)
+      function getBridgeHost() {
+        try {
+          if (window.parent && window.parent !== window && typeof window.parent.skyLuckyFruitData === 'function') {
+            return window.parent;
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      function readWalletData() {
+        const host = getBridgeHost();
+        if (host) {
+          try {
+            const d = host.skyLuckyFruitData();
+            if (d && typeof d === 'object') return d;
+          } catch (e) {}
+        }
+        try {
+          const raw = localStorage.getItem('skychat_guest');
+          if (raw) {
+            const u = JSON.parse(raw);
+            return { coins: Math.max(0, Number(u.coins) || 0), uid: String(u.uid || ''), name: String(u.name || 'SKY User') };
+          }
+        } catch (e) {}
+        return { coins: 0, uid: '', name: 'SKY User' };
+      }
+
+      function walletAction(payload) {
+        const host = getBridgeHost();
+        if (host && typeof host.skyLuckyFruitAction === 'function') {
+          try {
+            return host.skyLuckyFruitAction(payload);
+          } catch (e) {
+            return { ok: false, message: 'Wallet connection error' };
+          }
+        }
+        // Standalone fallback (no parent frame)
+        if (payload.type === 'spendCoins') {
+          const amt = Math.max(0, Math.floor(Number(payload.amount) || 0));
+          if (balance < amt) return { ok: false, coins: balance, message: 'Insufficient coins!' };
+          balance -= amt;
+          return { ok: true, coins: balance };
+        }
+        if (payload.type === 'addCoins') {
+          const amt = Math.max(0, Math.floor(Number(payload.amount) || 0));
+          balance += amt;
+          return { ok: true, coins: balance };
+        }
+        return { ok: false };
+      }
+
+      function openRealWallet() {
+        const host = getBridgeHost();
+        if (host && typeof host.skyOpenWallet === 'function') {
+          try { host.skyOpenWallet(); return; } catch (e) {}
+        }
+        try {
+          if (window.parent && window.parent.parent && typeof window.parent.parent.skyOpenWallet === 'function') {
+            window.parent.parent.skyOpenWallet();
+            return;
+          }
+        } catch (e) {}
+        showToast('Open Wallet from Me tab to recharge coins.');
+      }
+
+      function closeGameOverlay() {
+        stopAllTimers();
+        const host = getBridgeHost();
+        if (host && typeof host.skyCloseLuckyFruit === 'function') {
+          try { host.skyCloseLuckyFruit(); return; } catch (e) {}
+        }
+        if (window.history.length > 1) window.history.back();
+      }
+
+      // Utilities
+      function escHtml(s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      function formatCompact(num) {
+        const n = Number(num) || 0;
+        if (n >= 1000000000) return (n / 1000000000).toFixed(n % 1000000000 === 0 ? 0 : 1) + 'B';
+        if (n >= 1000000) return (n / 1000000).toFixed(n % 1000000 === 0 ? 0 : 1) + 'M';
+        if (n >= 1000) return (n / 1000).toFixed(n % 1000 === 0 ? 0 : 1) + 'K';
+        return String(n);
+      }
+
+      // State loaded from real wallet + per-UID saved history
+      const initData = readWalletData();
+      let balance = Math.max(0, Math.floor(Number(initData.coins) || 0));
+      let playerUid = String(initData.uid || 'guest').trim() || 'guest';
+      let playerName = String(initData.name || 'SKY User').trim() || 'SKY User';
+      const todayKey = new Date().toISOString().slice(0, 10);
+      const storageKey = 'skychat_lf_v1_' + playerUid.replace(/[^a-zA-Z0-9_-]/g, '');
+
+      let todaysWin = 0;
+      let totalPlayed = 0;
+      let roundId = 1001;
+      let resultHistory = [];
+      let gameRecords = [];
+
+      function loadLocalHistory() {
+        try {
+          const raw = localStorage.getItem(storageKey);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          if (saved && typeof saved === 'object') {
+            if (saved.date === todayKey) {
+              todaysWin = Math.max(0, Number(saved.todaysWin) || 0);
+              totalPlayed = Math.max(0, Number(saved.totalPlayed) || 0);
+            }
+            if (Number(saved.roundId) > 0) roundId = Number(saved.roundId);
+            if (Array.isArray(saved.resultHistory)) resultHistory = saved.resultHistory.filter(id => FRUITS[id]).slice(0, 12);
+            if (Array.isArray(saved.gameRecords)) gameRecords = saved.gameRecords.slice(0, 30);
+          }
+        } catch (e) {}
+      }
+
+      function saveLocalHistory() {
+        try {
+          localStorage.setItem(storageKey, JSON.stringify({
+            date: todayKey,
+            todaysWin,
+            totalPlayed,
+            roundId,
+            resultHistory: resultHistory.slice(0, 12),
+            gameRecords: gameRecords.slice(0, 30)
+          }));
+        } catch (e) {}
+      }
+
+      loadLocalHistory();
+
+      let selectedChip = 100;
+      let timeLeft = 30;
+      let isSpinning = false;
+      let isResultOpen = false;
+      let spinTimer = null;
+      let countdownTimer = null;
+      let resultDelayTimer = null;
+      let winAutoCloseTimer = null;
+      let currentHighlightIdx = 0;
+      let soundEnabled = true;
+      let bets = {};
+      let audioCtx = null;
+
+      function stopSpinTimer() {
+        if (spinTimer) { clearTimeout(spinTimer); spinTimer = null; }
+      }
+      function closeWinModal() {
+        if (winAutoCloseTimer) { clearTimeout(winAutoCloseTimer); winAutoCloseTimer = null; }
+        const wm = document.getElementById('winModal');
+        if (wm) wm.classList.add('hidden');
+        isResultOpen = false;
+      }
+      function stopAllTimers() {
+        stopSpinTimer();
+        if (resultDelayTimer) { clearTimeout(resultDelayTimer); resultDelayTimer = null; }
+        if (winAutoCloseTimer) { clearTimeout(winAutoCloseTimer); winAutoCloseTimer = null; }
+        if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+      }
+
+      // Web Audio Sound Engine
+      function ensureAudioCtx() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          try { audioCtx.resume(); } catch (e) {}
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, duration = 0.08, type = 'sine', volume = 0.1) {
+        if (!soundEnabled) return;
+        const ctx = ensureAudioCtx();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(volume, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.01);
+        } catch (e) {}
+      }
+
+      function playTickSound(high) {
+        playTone(high ? 860 : 540, 0.035, 'sine', 0.045);
+      }
+
+      function playWinSound(isSuper) {
+        if (!soundEnabled) return;
+        const ctx = ensureAudioCtx();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const melody = isSuper
+            ? [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98]
+            : [587.33, 739.99, 880.0, 1174.66];
+          melody.forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            const t = now + 0.06 + i * 0.075;
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.16, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.52);
+            osc.connect(gain).connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.55);
+          });
+          const coinCount = isSuper ? 12 : 7;
+          for (let i = 0; i < coinCount; i++) {
+            const coin = ctx.createOscillator();
+            const cGain = ctx.createGain();
+            const t = now + 0.14 + i * 0.05;
+            coin.type = 'sine';
+            const base = 1900 + Math.random() * 800;
+            coin.frequency.setValueAtTime(base, t);
+            coin.frequency.exponentialRampToValueAtTime(base * 1.45, t + 0.06);
+            cGain.gain.setValueAtTime(0.06, t);
+            cGain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+            coin.connect(cGain).connect(ctx.destination);
+            coin.start(t);
+            coin.stop(t + 0.13);
+          }
+        } catch (e) {}
+      }
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.remove('hidden');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toast.classList.add('hidden'), 1900);
+      }
+
+      function clearHighlight() {
+        document.querySelectorAll('.fruit-card').forEach(card => {
+          card.classList.remove('active-spin', 'highlighted', 'winner-glow');
+        });
+      }
+
+      function setHighlight(slotId) {
+        clearHighlight();
+        const el = document.querySelector(`.fruit-card[data-id="${slotId}"]`);
+        if (el) el.classList.add('active-spin');
+        return el;
+      }
+
+      function pickWeightedSlot() {
+        const total = SPIN_WEIGHTS.reduce((sum, item) => sum + item.w, 0);
+        let r = Math.random() * total;
+        for (const item of SPIN_WEIGHTS) {
+          r -= item.w;
+          if (r <= 0) return item.id;
+        }
+        return 'orange';
+      }
+
+      function totalCurrentBet() {
+        return Object.values(bets).reduce((sum, v) => sum + (Number(v) || 0), 0);
+      }
+
+      function updateHUD() {
+        playerNameEl.innerHTML = `${escHtml(playerName)} <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>`;
+        playerIdEl.textContent = `ID: ${playerUid || '—'} • Live Wallet`;
+        coinBalanceEl.textContent = balance.toLocaleString();
+        todaysWinEl.textContent = todaysWin.toLocaleString();
+        roundBetEl.textContent = `Bet: ${totalCurrentBet().toLocaleString()}`;
+        const pct = Math.min(100, Math.max(4, Math.round((todaysWin / 10000000) * 100)));
+        milestoneBar.style.width = pct + '%';
+
+        document.querySelectorAll('.fruit-card').forEach(card => {
+          const id = card.getAttribute('data-id');
+          const badge = card.querySelector('.bet-badge');
+          if (!badge) return;
+          const amt = bets[id] || 0;
+          if (amt > 0) {
+            badge.textContent = formatCompact(amt);
+            badge.classList.remove('hidden');
+          } else {
+            badge.classList.add('hidden');
+          }
+        });
+      }
+
+      function renderResultStrip() {
+        if (!resultHistory.length) {
+          resultStrip.innerHTML = '<span class="text-[10px] text-teal-200/60">Waiting for first spin...</span>';
+          return;
+        }
+        resultStrip.innerHTML = resultHistory.map((id, i) => `
+          <div class="relative flex flex-col items-center flex-shrink-0">
+            <span class="text-xl leading-none">${FRUITS[id].icon}</span>
+            ${i === 0 ? '<span class="mt-0.5 text-[7px] font-black bg-amber-400 text-slate-950 px-1 rounded">NEW</span>' : ''}
+          </div>
+        `).join('');
+      }
+
+      function renderRecords() {
+        if (!gameRecords.length) {
+          recordsList.innerHTML = '<div class="text-center text-teal-200/70 py-8">No rounds played yet. Place a bet and spin!</div>';
+          return;
+        }
+        recordsList.innerHTML = gameRecords.map(r => {
+          const betStr = Object.entries(r.bets || {})
+            .map(([k, v]) => `${FRUITS[k] ? FRUITS[k].icon : '•'} ${formatCompact(v)}`).join(' ') || 'No bet';
+          const winObj = FRUITS[r.winFruit] || FRUITS.orange;
+          return `
+            <div class="bg-[#0a4a40] border ${r.won > 0 ? 'border-amber-400/70' : 'border-white/10'} rounded-2xl p-3 space-y-1.5">
+              <div class="flex justify-between text-[11px] font-bold text-teal-200 border-b border-white/10 pb-1">
+                <span>Round: #${Number(r.round) || 0}</span>
+                <span>${escHtml(r.time || '')}</span>
+              </div>
+              <div class="text-[11px]"><span class="text-teal-300">Bet:</span> ${betStr}</div>
+              <div class="flex justify-between items-center text-[11px]">
+                <span><span class="text-teal-300">Win:</span> <span class="text-base">${winObj.icon}</span> ${escHtml(winObj.name)}</span>
+                <span class="font-black ${r.won > 0 ? 'text-amber-300' : 'text-slate-300'}">+${Number(r.won || 0).toLocaleString()}</span>
+              </div>
+              <div class="text-[10px] text-teal-200/80">Wallet: ${Number(r.before || 0).toLocaleString()} → ${Number(r.after || 0).toLocaleString()}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderJackpotStats() {
+        document.getElementById('jackpotTodayWon').textContent = todaysWin.toLocaleString();
+        document.getElementById('jackpotPlayerMeta').textContent = `${playerName} • ID: ${playerUid}`;
+        const bestWin = gameRecords.reduce((m, r) => Math.max(m, Number(r.won) || 0), 0);
+        const totalWins = gameRecords.filter(r => Number(r.won) > 0).length;
+        const body = document.getElementById('jackpotStatsBody');
+        body.innerHTML = `
+          <div class="flex items-center justify-between bg-amber-400/20 border border-amber-300/60 rounded-xl px-3 py-2.5">
+            <span class="font-bold text-white">Wallet Balance</span>
+            <span class="font-black text-amber-300 tabular-nums">🪙 ${balance.toLocaleString()}</span>
+          </div>
+          <div class="flex items-center justify-between bg-white/5 border border-white/10 rounded-xl px-3 py-2.5">
+            <span class="font-semibold text-teal-100">Rounds Played Today</span>
+            <span class="font-black text-white tabular-nums">${totalPlayed}</span>
+          </div>
+          <div class="flex items-center justify-between bg-white/5 border border-white/10 rounded-xl px-3 py-2.5">
+            <span class="font-semibold text-teal-100">Winning Rounds</span>
+            <span class="font-black text-emerald-300 tabular-nums">${totalWins}</span>
+          </div>
+          <div class="flex items-center justify-between bg-white/5 border border-white/10 rounded-xl px-3 py-2.5">
+            <span class="font-semibold text-teal-100">Highest Single Win</span>
+            <span class="font-black text-yellow-300 tabular-nums">🪙 ${bestWin.toLocaleString()}</span>
+          </div>
+        `;
+      }
+
+      // Spin Animation & Exact Yellow Border Lock (Single Source of Truth)
+      function startSpin() {
+        if (isSpinning || isResultOpen) return;
+        stopSpinTimer();
+        isSpinning = true;
+        statusLabel.textContent = 'DRAWING...';
+
+        const winId = pickWeightedSlot();
+        const winningIdx = SPIN_ORDER.indexOf(winId);
+        const fullLoops = 3;
+        const stepsToTarget = (winningIdx - currentHighlightIdx + SPIN_ORDER.length) % SPIN_ORDER.length;
+        const totalSteps = fullLoops * SPIN_ORDER.length + stepsToTarget;
+
+        let step = 0;
+        let delay = 65;
+
+        function tick() {
+          currentHighlightIdx = (currentHighlightIdx + 1) % SPIN_ORDER.length;
+          const activeSlotId = SPIN_ORDER[currentHighlightIdx];
+          setHighlight(activeSlotId);
+          playTickSound(false);
+          step++;
+
+          if (step >= totalSteps) {
+            stopSpinTimer();
+            isSpinning = false;
+            const winningEl = setHighlight(activeSlotId);
+            if (winningEl) winningEl.classList.add('winner-glow');
+            const winMeta = FRUITS[activeSlotId];
+            if (winMeta && Array.isArray(winMeta.group)) {
+              winMeta.group.forEach(gId => {
+                const gEl = document.querySelector(`.fruit-card[data-id="${gId}"]`);
+                if (gEl) gEl.classList.add('winner-glow');
+              });
+            }
+            resultDelayTimer = setTimeout(() => showResult(activeSlotId), 450);
+            return;
+          }
+
+          if (totalSteps - step <= 10) delay += 38;
+          else if (totalSteps - step <= 18) delay += 12;
+
+          spinTimer = setTimeout(tick, delay);
+        }
+
+        tick();
+      }
+
+      function showResult(winId) {
+        isResultOpen = true;
+        const betSnapshot = { ...bets };
+        const roundBetTotal = totalCurrentBet();
+        const beforeBal = balance;
+        const winObj = FRUITS[winId];
+        let totalWon = 0;
+        const winLines = [];
+
+        if (winObj.group) {
+          winObj.group.forEach(gId => {
+            const bAmt = Number(betSnapshot[gId]) || 0;
+            if (bAmt > 0) {
+              const f = FRUITS[gId];
+              const pay = bAmt * f.mult;
+              totalWon += pay;
+              winLines.push({ icon: f.icon, name: f.name, mult: f.mult, pay });
+            }
+          });
+        } else {
+          const directAmt = Number(betSnapshot[winId]) || 0;
+          if (directAmt > 0) {
+            const pay = directAmt * winObj.mult;
+            totalWon += pay;
+            winLines.push({ icon: winObj.icon, name: winObj.name, mult: winObj.mult, pay });
+          }
+        }
+
+        if (totalWon > 0) {
+          const credit = walletAction({
+            type: 'addCoins',
+            amount: totalWon,
+            label: `Lucky Fruit Win: ${winObj.icon} ${winObj.name}`,
+            category: 'Game'
+          });
+          if (credit && isFinite(Number(credit.coins))) {
+            balance = Math.max(0, Math.floor(Number(credit.coins)));
+          } else {
+            balance += totalWon;
+          }
+        } else {
+          // Re-sync live wallet balance cleanly
+          const fresh = readWalletData();
+          if (isFinite(Number(fresh.coins))) balance = Math.max(0, Math.floor(Number(fresh.coins)));
+        }
+
+        todaysWin += totalWon;
+        if (roundBetTotal > 0) totalPlayed += 1;
+        resultHistory.unshift(winId);
+        if (resultHistory.length > 12) resultHistory.pop();
+
+        const now = new Date();
+        gameRecords.unshift({
+          round: roundId++,
+          time: now.toTimeString().slice(0, 8),
+          bets: betSnapshot,
+          winFruit: winId,
+          won: totalWon,
+          before: beforeBal,
+          after: balance
+        });
+        if (gameRecords.length > 30) gameRecords.pop();
+        saveLocalHistory();
+
+        renderResultStrip();
+        renderRecords();
+
+        const bannerTitle = winId === 'super_lucky'
+          ? 'SUPER LUCKY!'
+          : (winId === 'lucky' ? 'LUCKY WIN!' : (totalWon > 0 ? 'YOU WIN!' : 'ROUND RESULT'));
+        document.getElementById('winBannerTitle').textContent = bannerTitle;
+        document.getElementById('winFruitIcon').textContent = winObj.icon;
+        document.getElementById('winFruitName').textContent = winId === 'lucky'
+          ? 'All 5X Fruits Win!'
+          : (winId === 'super_lucky' ? 'All 10X–45X Fruits Win!' : winObj.name);
+        document.getElementById('winAmountText').textContent = totalWon.toLocaleString();
+        const breakdownHtml = winLines.length
+          ? winLines.map(l => `<div class="flex justify-between text-[11px]"><span class="text-teal-100">${l.icon} ${escHtml(l.name)} x${l.mult}</span><span class="font-bold text-amber-300 tabular-nums">+${l.pay.toLocaleString()}</span></div>`).join('')
+          : '';
+        document.getElementById('winRoundSummary').innerHTML = `
+          ${breakdownHtml ? `<div class="space-y-1 pb-1.5 border-b border-white/10">${breakdownHtml}</div>` : ''}
+          <div class="flex justify-between"><span class="text-teal-200">Total Bet</span><span class="font-bold text-white tabular-nums">🪙 ${roundBetTotal.toLocaleString()}</span></div>
+          <div class="flex justify-between"><span class="text-teal-200">Win Payout</span><span class="font-black ${totalWon > 0 ? 'text-amber-300' : 'text-slate-300'} tabular-nums">+${totalWon.toLocaleString()}</span></div>
+          <div class="flex justify-between border-t border-white/10 pt-1.5"><span class="text-teal-200">Real Wallet</span><span class="font-black text-emerald-300 tabular-nums">🪙 ${balance.toLocaleString()}</span></div>
+        `;
+        document.getElementById('winModal').classList.remove('hidden');
+        if (winAutoCloseTimer) clearTimeout(winAutoCloseTimer);
+        winAutoCloseTimer = setTimeout(closeWinModal, 4000);
+
+        if (totalWon > 0 || winId === 'lucky' || winId === 'super_lucky') {
+          playWinSound(winId === 'lucky' || winId === 'super_lucky');
+        } else {
+          playTone(320, 0.18, 'sine', 0.1);
+        }
+
+        // Reset bets & timer for next round
+        bets = {};
+        timeLeft = 30;
+        timerDisplay.textContent = '30';
+        statusLabel.textContent = 'BETTING TIME';
+        updateHUD();
+      }
+
+      // Chip selection
+      document.querySelectorAll('#chip-tray .chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#chip-tray .chip').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          selectedChip = parseInt(btn.getAttribute('data-chip'), 10) || 100;
+          playTone(620, 0.06, 'triangle', 0.1);
+        });
+      });
+
+      function showLuckyInfoModal(slotId) {
+        const isSuper = slotId === 'super_lucky';
+        document.getElementById('luckyInfoIcon').textContent = isSuper ? '🌟' : '✨';
+        document.getElementById('luckyInfoTitle').textContent = isSuper ? 'Super Lucky' : 'Lucky';
+        document.getElementById('luckyInfoNote').textContent = isSuper
+          ? 'Super Lucky par direct bet nahi lagti. Jab Super Lucky aayega, to niche ke 10X, 15X, 25X aur 45X fruits par aapne jitni bhi bets lagayi hongi un sabka win amount milega!'
+          : 'Lucky par direct bet nahi lagti. Jab Lucky aayega, to upar ke saare 5X fruits par aapne jitni bhi bets lagayi hongi un sabka 5X win amount milega!';
+        const groupIds = isSuper
+          ? ['apple', 'watermelon', 'mango', 'strawberry']
+          : ['orange', 'lemon', 'grapes', 'cherry'];
+        document.getElementById('luckyInfoChips').innerHTML = groupIds.map(gId => {
+          const f = FRUITS[gId];
+          return `<div class="rounded-xl bg-black/30 border border-white/15 py-1.5 px-2 flex items-center justify-between">
+            <span>${f.icon} ${escHtml(f.name)}</span>
+            <span class="font-black text-amber-300">x${f.mult}</span>
+          </div>`;
+        }).join('');
+        document.getElementById('luckyInfoModal').classList.remove('hidden');
+        playTone(isSuper ? 740 : 620, 0.08, 'triangle', 0.1);
+      }
+
+      // Place real-wallet bet on fruit card (Lucky / Super Lucky show info note instead)
+      document.querySelectorAll('.fruit-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const id = card.getAttribute('data-id');
+          if (id === 'lucky' || id === 'super_lucky') {
+            ensureAudioCtx();
+            showLuckyInfoModal(id);
+            return;
+          }
+          if (isSpinning || isResultOpen) return;
+          ensureAudioCtx();
+          const fruit = FRUITS[id];
+          if (!fruit) return;
+
+          const spend = walletAction({
+            type: 'spendCoins',
+            amount: selectedChip,
+            label: `Lucky Fruit Bet: ${fruit.icon} ${fruit.name}`,
+            category: 'Game'
+          });
+          if (!spend || spend.ok === false) {
+            showToast((spend && spend.message) || 'Insufficient coins! Tap + to open Wallet.');
+            playTone(180, 0.15, 'sawtooth', 0.08);
+            return;
+          }
+          if (isFinite(Number(spend.coins))) {
+            balance = Math.max(0, Math.floor(Number(spend.coins)));
+          } else {
+            balance = Math.max(0, balance - selectedChip);
+          }
+          bets[id] = (bets[id] || 0) + selectedChip;
+          playTone(520 + Math.random() * 140, 0.07, 'sine', 0.12);
+          updateHUD();
+        });
+      });
+
+      // Controls
+      document.getElementById('fastSpinBtn').addEventListener('click', () => {
+        ensureAudioCtx();
+        if (!isSpinning && !isResultOpen) startSpin();
+      });
+      document.getElementById('openWalletBtn').addEventListener('click', openRealWallet);
+      document.getElementById('closeGameBtn').addEventListener('click', closeGameOverlay);
+      soundBtn.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
+        if (soundEnabled) { ensureAudioCtx(); playTickSound(true); }
+        showToast(soundEnabled ? 'Sound On' : 'Sound Off');
+      });
+
+      // Modals
+      document.getElementById('recordsBtn').addEventListener('click', () => {
+        renderRecords();
+        document.getElementById('recordsModal').classList.remove('hidden');
+      });
+      document.getElementById('rulesBtn').addEventListener('click', () => {
+        document.getElementById('rulesModal').classList.remove('hidden');
+      });
+      document.getElementById('prizeBtnTop').addEventListener('click', () => {
+        document.getElementById('prizeModal').classList.remove('hidden');
+      });
+      document.getElementById('jackpotBtnTop').addEventListener('click', () => {
+        renderJackpotStats();
+        document.getElementById('jackpotModal').classList.remove('hidden');
+      });
+      document.getElementById('jackpotBtnBanner').addEventListener('click', () => {
+        renderJackpotStats();
+        document.getElementById('jackpotModal').classList.remove('hidden');
+      });
+      document.getElementById('openPrizeBtn').addEventListener('click', () => {
+        document.getElementById('prizeModal').classList.remove('hidden');
+      });
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const modalId = btn.getAttribute('data-close');
+          if (modalId === 'winModal') {
+            closeWinModal();
+          } else {
+            document.getElementById(modalId).classList.add('hidden');
+          }
+        });
+      });
+
+      // Single Countdown Timer Loop
+      countdownTimer = setInterval(() => {
+        if (isSpinning || isResultOpen) return;
+        timeLeft -= 1;
+        timerDisplay.textContent = String(Math.max(0, timeLeft)).padStart(2, '0');
+        if (timeLeft > 0 && timeLeft <= 5) playTickSound(timeLeft === 1);
+        if (timeLeft <= 0) startSpin();
+      }, 1000);
+
+      // Expose lifecycle hooks for parent frames
+      window.skyLuckyFruitStop = stopAllTimers;
+      window.skyLuckyFruitSyncCoins = function (newCoins) {
+        if (isFinite(Number(newCoins))) {
+          balance = Math.max(0, Math.floor(Number(newCoins)));
+          updateHUD();
+        }
+      };
+
+      // Init
+      renderResultStrip();
+      renderRecords();
+      updateHUD();
+    })();
+  </script>
+</body>
+</html>
