@@ -6078,8 +6078,10 @@ function skyRoomDateParts(){
 /* ROCKET: LV.1-LV.5 ko 100% karne ke liye coins */
 const SKY_ROCKET_TARGETS=[3000000,6000000,12000000,20000000,30000000];
 let _skyRkt={id:'',level:1,coins:0},_skyRktRef=null;
-function skyRocketClean(v){v=v||{};return {level:Math.min(5,Math.max(1,Number(v.level)||1)),coins:Math.max(0,Number(v.coins)||0)};}
-function skyRocketView(){var t=SKY_ROCKET_TARGETS[_skyRkt.level-1];return {level:_skyRkt.level,coins:_skyRkt.coins,target:t,pct:Math.min(99,Math.floor(_skyRkt.coins*100/t)),targets:SKY_ROCKET_TARGETS.slice()};}
+function skyRocketClean(v){v=v||{};return {level:Math.min(5,Math.max(1,Number(v.level)||1)),coins:Math.max(0,Number(v.coins)||0),top:Object.assign({},v.top),last:Object.assign({},v.last)};}
+function skyRocketTop(m){return Object.values(m||{}).sort(function(a,b){return b.coins-a.coins;}).slice(0,3);}
+function skyRocketView(){var t=SKY_ROCKET_TARGETS[_skyRkt.level-1];return {level:_skyRkt.level,coins:_skyRkt.coins,target:t,pct:Math.min(99,Math.floor(_skyRkt.coins*100/t)),targets:SKY_ROCKET_TARGETS.slice(),
+  top:skyRocketTop(Object.keys(_skyRkt.top||{}).length?_skyRkt.top:_skyRkt.last)};}
 function skyRocketGet(){
   var id=String(activeRoomId||'');
   if(id!==_skyRkt.id){
@@ -6092,9 +6094,12 @@ function skyRocketGet(){
 function skyRocketAdd(amount,done){
   skyRocketGet();
   var id=_skyRkt.id,launched=0;
+  var key=String(userData.uid||'guest').replace(/[.#$\[\]\/]/g,'_');
+  var me={name:String(userData.name||'SKY User').slice(0,20),photo:skySafeImgUrl(userData.photo)||''};
   var step=function(v){
     var r=skyRocketClean(v);launched=0;r.coins+=amount;
-    if(r.coins>=SKY_ROCKET_TARGETS[r.level-1]){launched=r.level;r.level=r.level%5+1;r.coins=0;}
+    r.top[key]={name:me.name,photo:me.photo,coins:((r.top[key]&&r.top[key].coins)||0)+amount};
+    if(r.coins>=SKY_ROCKET_TARGETS[r.level-1]){launched=r.level;r.level=r.level%5+1;r.coins=0;r.last=r.top;r.top={};}
     return r;
   };
   var finish=function(r){if(_skyRkt.id===id)Object.assign(_skyRkt,r);done(skyRocketView(),launched);};
