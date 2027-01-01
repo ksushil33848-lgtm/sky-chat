@@ -4233,7 +4233,7 @@ let toastTimer = null;
   }
   function guestLogin(){currentUser={isGuest:true};try{const s=localStorage.getItem('skychat_guest');if(s)userData=JSON.parse(s)}catch(e){}if(!userData.createdAt)userData.createdAt=Date.now();if(!isPermanentNumericId(userData.uid)){let gId='';try{gId=localStorage.getItem('skychat_guest_uid')||'';}catch(e){}if(!isPermanentNumericId(gId)){gId=makeRandomSevenDigitId();try{localStorage.setItem('skychat_guest_uid',gId);}catch(e){}}userData.uid=gId;userData.skyId=gId;}else{userData.skyId=String(userData.uid);try{localStorage.setItem('skychat_guest_uid',userData.skyId);}catch(e){}}try{localStorage.setItem('skychat_guest',JSON.stringify(userData))}catch(e){}$('loginScreen').style.display='none';updateUI();if(typeof skyStartDiamondInboxListener==='function')skyStartDiamondInboxListener();if(typeof skyStartExpInboxListener==='function')skyStartExpInboxListener();}
   function logoutUser(){if(typeof skyStopDiamondInboxListener==='function')skyStopDiamondInboxListener();if(typeof skyStopExpInboxListener==='function')skyStopExpInboxListener();if(activeRoomId){try{closeRoom()}catch(e){}}['skySettingsFrame','skyWalletFrame','skyRoomFrame','skyEditFrame','skyProfileFrame','skyRankingFrame','skyLevelFrame','skyLuckyFruitFrame'].forEach(id=>{const f=$(id);if(f)f.remove();});if($('miniRoom'))$('miniRoom').style.display='none';if(currentUser&&!currentUser.isGuest&&auth)auth.signOut();currentUser=null;_skyAssignUidPromise=null;_skyAssignUidFor='';userData={name:"SKY User",uid:"100001",photo:"",coins:1000,level:1,checkinDay:0,lastCheckin:""};localStorage.removeItem('skychat_mode');$('loginScreen').style.display='flex';}
-if(auth){auth.onAuthStateChanged(u=>{if(u){currentUser=u;$('loginScreen').style.display='none';if(db){syncAuthUserProfile(u,false).then(()=>{updateUI();window._skyUserReady=true;}).catch(()=>updateUI());}else updateUI();}else if(localStorage.getItem('skychat_mode')==='guest'){guestLogin();}});}
+if(auth){auth.onAuthStateChanged(u=>{if(u){currentUser=u;$('loginScreen').style.display='none';if(db){syncAuthUserProfile(u,false).then(()=>{updateUI();window._skyUserReady=true;if(activeRoomId){seatOwner();if(typeof skyPushRoomState==='function')skyPushRoomState();}}).catch(()=>updateUI());}else updateUI();}else if(localStorage.getItem('skychat_mode')==='guest'){guestLogin();}});}
 /* SPLASH: 1.8 second dikhao, phir login ya home */
 (function(){
   const isReload=(performance.getEntriesByType('navigation')[0]||{}).type==='reload';
@@ -4282,7 +4282,8 @@ if(auth){auth.onAuthStateChanged(u=>{if(u){currentUser=u;$('loginScreen').style.
 
 function openMyRoom(){
   ensureSixDigitId();
-  openRoom((userData.name||'SKY')+"'s Room", userData.uid, userData.uid);
+  var me=typeof skyResolveMySeatIdentity==='function'?skyResolveMySeatIdentity():{name:userData.name||'SKY',uid:userData.uid};
+  openRoom((me.name||'SKY')+"'s Room", me.uid||userData.uid, me.uid||userData.uid);
 }
 
 function skyIsRoomOwner(){var me=String(userData.uid||'');return !!me&&!!activeRoomId&&(me===String(activeRoomOwner)||me===String(activeRoomId));}
@@ -4540,22 +4541,72 @@ function skyLeaveRoomSeats(rId,uid){
   }
 }
 
-// Room owner khud seat 1 par baithta hai
+function skyResolveMySeatIdentity(){
+  var pr=(userData&&userData.profile)||{};
+  var uid=String((userData&&userData.uid)||(currentUser&&currentUser.uid)||'').trim();
+  var nick=String(pr.nickname||'').trim();
+  var uName=String((userData&&userData.name)||'').trim();
+  var gName=String((currentUser&&currentUser.displayName)||'').trim();
+  var realName=(nick&&nick!=='SKY User')?nick
+    :(uName&&uName!=='SKY User')?uName
+    :(gName&&gName!=='SKY User')?gName
+    :(uName||(uid?'User '+uid.slice(-4):'User'));
+  var rawPhoto=pr.avatar||(userData&&userData.photo)||(currentUser&&currentUser.photoURL)||'';
+  var photo=typeof skySafeImgUrl==='function'?skySafeImgUrl(rawPhoto):String(rawPhoto||'');
+  return {uid:uid,name:realName,photo:photo};
+}
+
+// Room owner hamesha apni real ID & naam/photo ke sath seat 1 par baithta hai
 function seatOwner(){
-  if(String(userData.uid)!==activeRoomOwner)return;
-  for(const k in currentSeats){
-    if(k!=='owner'&&currentSeats[k]&&String(currentSeats[k].uid||currentSeats[k].id||'')===String(userData.uid)){
-      skyTrackSeatDisconnect(activeRoomId,k);
-      if(db)try{db.ref('rooms/'+activeRoomId+'/seats/'+k+'/hb').set(skyFbNow());}catch(e){}
-      return;
+  if(!activeRoomId)return;
+  var me=skyResolveMySeatIdentity();
+  if(!me.uid)return;
+  // Wait if signed-in Firebase user still has placeholder UID before DB profile finishes loading
+  if(currentUser&&!currentUser.isGuest&&me.uid==='100001')return;
+  var isOwner=(me.uid===String(activeRoomOwner||'')||me.uid===String(activeRoomId||''));
+  if(!isOwner)return;
+  var s1=currentSeats['seat1'];
+  var s1Uid=s1?String(s1.uid||s1.id||s1.userId||'').trim():'';
+  var s1Name=s1?String(s1.name||s1.displayName||'').trim():'';
+  var s1Photo=s1?String(s1.photo||'').trim():'';
+  var s1IsStale=!s1||!s1Uid||s1Uid==='100001'||s1Name==='SKY User'||(s1Uid===me.uid&&(s1Name!==me.name||s1Photo!==me.photo));
+  // If owner is already sitting properly on another seat (and seat1 is occupied by someone real), just refresh hb/disconnect
+  for(var k in currentSeats){
+    if(k==='owner'||k==='seat1')continue;
+    var sk=currentSeats[k];
+    if(sk&&String(sk.uid||sk.id||sk.userId||'').trim()===me.uid){
+      if(!s1IsStale){
+        if(String(sk.name||'')!==me.name||String(sk.photo||'')!==me.photo){
+          currentSeats[k]=Object.assign({},sk,{uid:me.uid,name:me.name,photo:me.photo,hb:skyServerNow()});
+          if(db)try{db.ref('rooms/'+activeRoomId+'/seats/'+k).set(Object.assign({},currentSeats[k],{hb:skyFbNow()}));}catch(e){}
+        }
+        skyTrackSeatDisconnect(activeRoomId,k);
+        return;
+      }
+      // Move owner cleanly to seat1 without duplicate seat
+      skyCancelSeatDisconnect(k);
+      delete currentSeats[k];
+      if(db)try{db.ref('rooms/'+activeRoomId+'/seats/'+k).remove();}catch(e){}
     }
   }
-  currentSeats['seat1']={uid:userData.uid,name:userData.name,photo:userData.photo||'',hb:skyServerNow()};
+  if(!s1IsStale&&s1Uid===me.uid){
+    skyTrackSeatDisconnect(activeRoomId,'seat1');
+    if(db)try{db.ref('rooms/'+activeRoomId+'/seats/seat1/hb').set(skyFbNow());}catch(e){}
+    return;
+  }
+  // Never overwrite a different real active user sitting on seat1 unless it's stale placeholder SKY User/100001
+  if(s1&&s1Uid&&s1Uid!==me.uid&&s1Uid!=='100001'&&s1Name!=='SKY User'){
+    var hb=Number(s1.hb);
+    var isGhost=isFinite(hb)&&hb>0&&(skyServerNow()-hb)>45000;
+    if(!isGhost)return;
+  }
+  currentSeats['seat1']={uid:me.uid,name:me.name,photo:me.photo||'',hb:skyServerNow()};
   if(db){
     var seatObj=Object.assign({},currentSeats['seat1'],{hb:skyFbNow()});
     db.ref('rooms/'+activeRoomId+'/seats/seat1').set(seatObj);
     skyTrackSeatDisconnect(activeRoomId,'seat1');
   }
+  if(typeof skyPushRoomState==='function')skyPushRoomState();
 }
 
 function closeRoom(){
@@ -6455,7 +6506,8 @@ function skyCloseWallet(){
 var _skyRoomMuted=false;
 function skyGetRoomData(){
   ensureSixDigitId();
-  var myUid=String(userData.uid||'100001');
+  var me=skyResolveMySeatIdentity();
+  var myUid=me.uid||String(userData.uid||'');
   var rId=String(activeRoomId||myUid);
   var owner=String(activeRoomOwner||rId);
   var savedDp='';
@@ -6465,9 +6517,9 @@ function skyGetRoomData(){
     roomName:($('vrTitle')&&$('vrTitle').innerText)||'ROOM',
     ownerUid:owner,
     userUid:myUid,
-    userName:userData.name||'SKY User',
-    userPhoto:userData.photo||'',
-    roomPhoto:savedDp||((userData.profile&&userData.profile.avatar)||userData.photo||''),
+    userName:me.name||'User',
+    userPhoto:me.photo||'',
+    roomPhoto:savedDp||me.photo||'',
     coins:Number(userData.coins||0),
     isOwner:(myUid===owner||myUid===rId),
     announcement:(window._skyRoomInfo&&window._skyRoomInfo.announcement)||'',
@@ -6479,10 +6531,14 @@ function skyGetRoomData(){
 function skyPushRoomState(){
   var f=$('skyRoomFrame');
   if(!f||!f.contentWindow||typeof f.contentWindow.skySyncFromParent!=='function')return;
+  var me=typeof skyResolveMySeatIdentity==='function'?skyResolveMySeatIdentity():{uid:String(userData.uid||''),name:userData.name||'User',photo:userData.photo||''};
   try{
     f.contentWindow.skySyncFromParent({
       roomId:String(activeRoomId||''),
       roomName:($('vrTitle')&&$('vrTitle').innerText)||'ROOM',
+      userUid:me.uid||String(userData.uid||''),
+      userName:me.name||'User',
+      userPhoto:me.photo||'',
       coins:Number(userData.coins||0),
       seats:currentSeats||{},
       announcement:(window._skyRoomInfo&&window._skyRoomInfo.announcement)||'',
@@ -7259,7 +7315,9 @@ function skySaveProfile(s){
     userData.profile=p;
     if(p.nickname.trim())userData.name=p.nickname.trim();
     if(p.avatar)userData.photo=p.avatar;
-    saveUserData(); updateUI(); skyMeRefresh(); return true;
+    saveUserData(); updateUI(); skyMeRefresh();
+    if(activeRoomId){seatOwner();if(typeof skyPushRoomState==='function')skyPushRoomState();}
+    return true;
   }catch(e){return false;}
 }
 function skyOpenEdit(){
