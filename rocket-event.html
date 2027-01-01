@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SKY CHAT — Room Rocket Event (LV.1–LV.5)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --r-primary: #f59e0b;
+      --r-secondary: #c026d3;
+      --r-accent: #fef08a;
+      --r-dark: #4a044e;
+      --r-glow: rgba(245, 158, 11, 0.55);
+      --r-flame: #e879f9;
+      --r-pad: #22d3ee;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(124, 58, 237, 0.18), transparent 40%),
+        radial-gradient(circle at 80% 90%, rgba(6, 182, 212, 0.14), transparent 40%),
+        #030207;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Mobile App Shell */
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 425px;
+      height: 100vh;
+      background:
+        radial-gradient(ellipse at 50% 34%, var(--r-glow) 0%, rgba(15, 10, 38, 0.92) 48%, #06040f 100%);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: background 0.45s ease;
+    }
+
+    @media (min-width: 640px) {
+      .app-shell {
+        height: min(870px, 95vh);
+        border-radius: 34px;
+        border: 1.5px solid rgba(34, 211, 238, 0.25);
+        box-shadow:
+          0 30px 90px rgba(0, 0, 0, 0.92),
+          0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+      }
+    }
+
+    /* Simulated Blurred Voice Room Background */
+    .room-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.28;
+      filter: blur(1.5px);
+    }
+
+    #fx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    #confetti-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 65;
+    }
+
+    /* Hide Scrollbars */
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+
+    /* Futuristic Chamfered Glass Panel */
+    .sci-panel {
+      position: relative;
+      background: linear-gradient(180deg, rgba(14, 28, 48, 0.88) 0%, rgba(9, 14, 28, 0.95) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      border-radius: 18px;
+      box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.55),
+        0 0 18px rgba(34, 211, 238, 0.08) inset;
+    }
+
+    .sci-panel-header {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 26px;
+      background: linear-gradient(90deg, #0e7490, #0891b2, #0e7490);
+      border: 1px solid rgba(103, 232, 249, 0.7);
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #fff;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 4px 14px rgba(6, 182, 212, 0.35);
+      margin-top: -15px;
+    }
+
+    /* Rocket Idle Hover & Launch Animations */
+    @keyframes rocketHover {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    .rocket-wrap {
+      animation: rocketHover 2.8s ease-in-out infinite;
+      transition: transform 0.6s ease;
+    }
+
+    @keyframes launchShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-2px, 1px) rotate(-0.6deg); }
+      40% { transform: translate(2px, -1px) rotate(0.6deg); }
+      60% { transform: translate(-2px, -1px) rotate(-0.4deg); }
+      80% { transform: translate(2px, 1px) rotate(0.4deg); }
+    }
+    .rocket-shake {
+      animation: launchShake 0.14s linear infinite !important;
+    }
+
+    .rocket-liftoff {
+      animation: none !important;
+      transition: transform 1.15s cubic-bezier(0.55, 0.055, 0.675, 0.19), opacity 1.15s ease !important;
+      transform: translateY(-540px) scale(0.75) !important;
+      opacity: 0;
+    }
+
+    /* Thruster Flame Flicker */
+    @keyframes flamePulse {
+      0%, 100% { transform: scaleY(0.88) scaleX(0.95); opacity: 0.88; }
+      50% { transform: scaleY(1.22) scaleX(1.06); opacity: 1; }
+    }
+    .thruster-flame {
+      transform-origin: center top;
+      animation: flamePulse 0.16s ease-in-out infinite;
+    }
+
+    /* Holographic Launch Pad Pulse */
+    @keyframes padPulse {
+      0%, 100% { transform: scale(1); opacity: 0.72; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+    .pad-ring {
+      transform-origin: center;
+      animation: padPulse 2s ease-in-out infinite;
+    }
+
+    /* Level Thumbnails */
+    .lv-thumb {
+      width: 60px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      background: rgba(10, 14, 28, 0.78);
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      padding: 4px 2px 3px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .lv-thumb.active {
+      border-color: var(--r-accent);
+      box-shadow: 0 0 14px var(--r-glow), 0 0 0 1px var(--r-primary) inset;
+      transform: scale(1.06);
+      background: rgba(20, 22, 48, 0.94);
+    }
+
+    /* Vertical Energy Battery Tube */
+    .battery-tube {
+      width: 28px;
+      height: 158px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.18) 0%, rgba(15, 23, 42, 0.75) 50%, rgba(255, 255, 255, 0.12) 100%);
+      border: 1.5px solid rgba(148, 163, 184, 0.5);
+      box-shadow: 0 0 16px rgba(0, 0, 0, 0.6) inset;
+      padding: 3px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+    .battery-fill {
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #fef08a 0%, #f59e0b 55%, #ea580c 100%);
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.85);
+      transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Reward Tabs */
+    .reward-tab {
+      position: relative;
+      transition: color 0.2s ease;
+    }
+    .reward-tab.active {
+      color: #ffffff;
+    }
+    .reward-tab.active::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 28px;
+      height: 2.5px;
+      border-radius: 999px;
+      background: #22d3ee;
+      box-shadow: 0 0 8px #22d3ee;
+    }
+
+    /* Reward Mystery Card */
+    .reward-card {
+      background: linear-gradient(180deg, rgba(16, 40, 62, 0.9) 0%, rgba(8, 22, 38, 0.95) 100%);
+      border: 1px solid rgba(34, 211, 238, 0.4);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.2s ease;
+    }
+    .reward-card:active { transform: scale(0.95); }
+    .reward-card:hover { border-color: #67e8f9; }
+
+    /* Modals */
+    .sc-modal-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      background: rgba(4, 3, 12, 0.78);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    .sc-modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .sc-modal-box {
+      transform: scale(0.88) translateY(12px);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sc-modal-backdrop.open .sc-modal-box {
+      transform: scale(1) translateY(0);
+    }
+
+    /* Toast */
+    .toast-pill {
+      position: absolute;
+      top: 64px;
+      left: 50%;
+      z-index: 80;
+      transform: translate(-50%, -12px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      white-space: nowrap;
+    }
+    .toast-pill.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <main id="app-shell" class="app-shell" aria-label="SKY CHAT Room Rocket Event">
+
+    <!-- Subtle Blurred Voice-Room Seats Backdrop -->
+    <div class="room-backdrop px-5 pt-20">
+      <div class="flex flex-col items-center mb-5">
+        <div class="w-12 h-12 rounded-full bg-purple-600/40 border border-purple-300/40"></div>
+        <span class="text-[9px] text-purple-200 mt-1">SKY HOST</span>
+      </div>
+      <div class="grid grid-cols-4 gap-y-6 gap-x-3">
+        <div class="flex flex-col items-center gap-1"><div class="w-10 h-10 rounded-full bg-white/10 border border-white/15"></div><span class="text-[8px] text-gray-400">No.1</span></div>
+        <div class="flex flex-col items-center gap-1"><div class="w-10 h-10 rounded-full bg-white/10 border border-white/15"></div><span class="text-[8px] text-gray-400">No.2</span></div>
+        <div class="flex flex-col items-center gap-1"><div class="w-10 h-10 rounded-full bg-white/10 border border-white/15"></div><span class="text-[8px] text-gray-400">No.3</span></div>
+        <div class="flex flex-col items-center gap-1"><div class="w-10 h-10 rounded-full bg-white/10 border border-white/15"></div><span class="text-[8px] text-gray-400">No.4</span></div>
+        <div class="flex flex-col items-center gap-1"><div class="w-10 h-10 rounded-full bg-white/10 border border-white/15"></div><span class="text-[8px] text-gray-400">No.5</span></div>
+        <div class="flex flex-col items-center gap-1"><div class="w-10 h-10 rounded-full bg-white/10 border border-white/15"></div><span class="text-[8px] text-gray-400">No.6</span></div>
+        <div class="flex flex-col items-center gap-1"><div class="w-10 h-10 rounded-full bg-white/10 border border-white/15"></div><span class="text-[8px] text-gray-400">No.7</span></div>
+        <div class="flex flex-col items-center gap-1"><div class="w-10 h-10 rounded-full bg-white/10 border border-white/15"></div><span class="text-[8px] text-gray-400">No.8</span></div>
+      </div>
+    </div>
+
+    <!-- Ambient Energy Sparks & Launch Confetti -->
+    <canvas id="fx-canvas"></canvas>
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- ==================== 1. TOP FLOATING JACKPOT BANNER ==================== -->
+    <header class="relative z-20 px-3 pt-3 shrink-0">
+      <div class="rounded-full px-3 py-1.5 bg-gradient-to-r from-[#2e1065]/90 via-[#4c1d95]/90 to-[#1e3a8a]/90 border border-yellow-400/55 shadow-[0_6px_22px_rgba(124,58,237,0.45)] backdrop-blur-md flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-6 h-6 rounded-full bg-gradient-to-br from-amber-300 to-rose-500 flex items-center justify-center text-xs shrink-0 shadow">🔥</span>
+          <p class="text-[11px] font-bold text-yellow-100 truncate">
+            Hidden jackpot unlocked in Rocket!
+          </p>
+        </div>
+        <button
+          type="button"
+          onclick="chargeEnergy(25)"
+          class="px-3 py-0.5 rounded-full bg-gradient-to-b from-yellow-200 to-amber-500 text-[#180f00] text-[11px] font-black shadow active:scale-90 transition shrink-0"
+        >
+          Go
+        </button>
+        <button type="button" onclick="parent.closeRocketEvent()" aria-label="Band karo" class="w-6 h-6 rounded-full bg-white/15 text-white text-xs font-black shrink-0">✕</button>
+      </div>
+    </header>
+
+    <!-- ==================== 2. SCROLLABLE MAIN CONTENT ==================== -->
+    <div class="relative z-10 flex-1 overflow-y-auto no-scrollbar pb-5">
+
+      <!-- TOP HORIZONTAL SCROLLABLE ROCKET LIST (LV.1 → LV.5) -->
+      <section class="relative z-20 px-3 pt-2.5">
+        <div id="lv-rail" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 px-1 snap-x snap-mandatory">
+          <!-- LV.1 to LV.5 injected by JS -->
+        </div>
+      </section>
+
+      <!-- Centerpiece Rocket Arena (With Left Rail & Right Battery Meter) -->
+      <section class="relative px-2 pt-2 pb-1 flex flex-col items-center">
+
+        <!-- LEFT VERTICAL RAIL: Help (?), Record > -->
+        <aside class="absolute left-2 top-3 z-20 flex flex-col items-start gap-2">
+          <button
+            type="button"
+            onclick="openModal('help')"
+            class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500/30 to-teal-900/80 border border-cyan-300/60 flex items-center justify-center text-cyan-200 text-sm font-black shadow-lg active:scale-90 transition"
+            aria-label="Help"
+          >
+            ?
+          </button>
+          <button
+            type="button"
+            onclick="openModal('record')"
+            class="px-2 py-1 rounded-r-full bg-gradient-to-r from-cyan-600/90 to-teal-500/90 border border-cyan-200/60 text-[10px] font-extrabold text-white shadow-lg active:scale-95 transition flex items-center gap-0.5"
+          >
+            Record <span class="text-xs leading-none">›</span>
+          </button>
+        </aside>
+
+        <!-- RIGHT VERTICAL ENERGY BATTERY METER -->
+        <aside class="absolute right-2.5 top-4 z-20 flex flex-col items-center">
+          <div class="battery-tube">
+            <div id="battery-fill" class="battery-fill" style="height: 0%;"></div>
+          </div>
+          <div id="energy-pct" class="-mt-2 px-2 py-0.5 rounded-full bg-[#0e7490] border border-cyan-300 text-[10px] font-black text-white shadow tabular-nums">
+            0%
+          </div>
+          <button
+            type="button"
+            onclick="chargeEnergy(25)"
+            class="mt-2 px-2 py-1 rounded-lg bg-gradient-to-b from-amber-300 via-yellow-400 to-amber-600 text-[#180f00] text-[9px] font-black leading-tight shadow-[0_3px_10px_rgba(245,158,11,0.45)] active:scale-90 transition text-center"
+          >
+            +25%<br />Charge
+          </button>
+        </aside>
+
+        <!-- CENTER 3D-STYLE ANIMATED SVG ROCKET & HOLOGRAPHIC PAD -->
+        <div class="relative w-[220px] h-[270px] flex flex-col items-center justify-end mt-2">
+          <!-- Rocket Container (Animates on hover, shake & lift-off) -->
+          <div id="rocket-wrap" class="rocket-wrap relative z-10 w-[166px] h-[214px] mb-[-28px]">
+            <svg id="rocket-svg" viewBox="0 0 180 230" class="w-full h-full drop-shadow-[0_12px_24px_rgba(0,0,0,0.65)]"></svg>
+          </div>
+
+          <!-- Sci-Fi Holographic Launch Pad -->
+          <div class="relative w-[210px] h-[64px] flex items-center justify-center">
+            <svg viewBox="0 0 220 70" class="w-full h-full">
+              <defs>
+                <radialGradient id="padGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95" />
+                  <stop offset="42%" stop-color="var(--r-pad)" stop-opacity="0.55" />
+                  <stop offset="100%" stop-color="var(--r-pad)" stop-opacity="0" />
+                </radialGradient>
+                <linearGradient id="padMetal" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#334155" />
+                  <stop offset="100%" stop-color="#0f172a" />
+                </linearGradient>
+              </defs>
+              <!-- Outer metal ring -->
+              <ellipse cx="110" cy="42" rx="98" ry="24" fill="url(#padMetal)" stroke="#67e8f9" stroke-width="2" />
+              <ellipse cx="110" cy="37" rx="84" ry="19" fill="#0f172a" stroke="#22d3ee" stroke-width="1.5" />
+              <!-- Pulsing Holographic Core -->
+              <ellipse cx="110" cy="37" rx="68" ry="15" fill="url(#padGlow)" class="pad-ring" />
+              <ellipse cx="110" cy="37" rx="40" ry="8" fill="none" stroke="#fef08a" stroke-width="1.5" opacity="0.85" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- LIVE RESET COUNTDOWN -->
+        <div class="mt-2 flex items-center gap-1.5 text-xs font-semibold text-cyan-100/90">
+          <span>Reset countdown</span>
+          <span id="cd-h" class="px-1.5 py-0.5 rounded bg-black/55 border border-cyan-400/40 font-mono font-extrabold text-white tabular-nums">17</span>
+          <span class="text-cyan-300 font-black">:</span>
+          <span id="cd-m" class="px-1.5 py-0.5 rounded bg-black/55 border border-cyan-400/40 font-mono font-extrabold text-white tabular-nums">13</span>
+          <span class="text-cyan-300 font-black">:</span>
+          <span id="cd-s" class="px-1.5 py-0.5 rounded bg-black/55 border border-cyan-400/40 font-mono font-extrabold text-white tabular-nums">48</span>
+        </div>
+      </section>
+
+      <!-- ==================== 3. REWARD GLASS PANEL ==================== -->
+      <section class="px-3 mt-5">
+        <div class="sci-panel px-3.5 pt-0 pb-3.5">
+          <div class="flex justify-center">
+            <div class="sci-panel-header">Reward</div>
+          </div>
+
+          <!-- 4 Clickable Tabs -->
+          <div class="mt-3 flex items-center justify-between px-1 border-b border-white/10 pb-2">
+            <button type="button" data-rtab="TOP1"    onclick="switchRewardTab('TOP1')"    class="reward-tab text-xs font-extrabold text-gray-400">TOP1</button>
+            <button type="button" data-rtab="TOP2"    onclick="switchRewardTab('TOP2')"    class="reward-tab text-xs font-extrabold text-gray-400">TOP2</button>
+            <button type="button" data-rtab="TOP3"    onclick="switchRewardTab('TOP3')"    class="reward-tab text-xs font-extrabold text-gray-400">TOP3</button>
+            <button type="button" data-rtab="IN ROOM" onclick="switchRewardTab('IN ROOM')" class="reward-tab active text-xs font-extrabold text-gray-400">IN ROOM</button>
+          </div>
+
+          <!-- Dynamic Mystery Reward Cards (Updates per Rocket LV.1–LV.5) -->
+          <div id="reward-cards-grid" class="mt-3 grid grid-cols-2 gap-2.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 4. TOP 3 CONTRIBUTORS RANKING PANEL ==================== -->
+      <section class="px-3 mt-6">
+        <div class="sci-panel px-3 pt-0 pb-4">
+          <div class="flex justify-center">
+            <div class="sci-panel-header">Ranking</div>
+          </div>
+          <div id="ranking-grid" class="mt-4 grid grid-cols-3 items-end gap-2">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== 5. LAUNCH JACKPOT CELEBRATION MODAL ==================== -->
+    <div id="launch-modal" class="sc-modal-backdrop" role="dialog" aria-modal="true">
+      <div class="sc-modal-box sci-panel w-full max-w-[330px] p-5 text-center border-yellow-400/70">
+        <div class="text-5xl mb-2 drop-shadow-[0_0_18px_rgba(250,204,21,0.8)]">🚀</div>
+        <h2 class="text-xl font-black bg-gradient-to-r from-yellow-200 via-amber-400 to-fuchsia-400 bg-clip-text text-transparent">
+          Rocket Launched! Jackpot!
+        </h2>
+        <p id="launch-modal-sub" class="text-xs text-cyan-100 mt-1.5">
+          LV.5 Royal Imperial Rocket reached 100% energy!
+        </p>
+        <div class="mt-4 grid grid-cols-3 gap-2">
+          <div class="rounded-xl bg-black/40 border border-yellow-400/40 p-2">
+            <div class="text-lg">🪙</div>
+            <div id="launch-coin" class="text-xs font-black text-yellow-300 mt-0.5">+5,000</div>
+          </div>
+          <div class="rounded-xl bg-black/40 border border-cyan-400/40 p-2">
+            <div class="text-lg">🖼️</div>
+            <div class="text-xs font-black text-cyan-200 mt-0.5">Frame 7d</div>
+          </div>
+          <div class="rounded-xl bg-black/40 border border-purple-400/40 p-2">
+            <div class="text-lg">🌌</div>
+            <div class="text-xs font-black text-purple-200 mt-0.5">Theme 3d</div>
+          </div>
+        </div>
+        <button
+          type="button"
+          onclick="resetAfterLaunch()"
+          class="mt-4 w-full py-2.5 rounded-full bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 text-[#180f00] text-xs font-black uppercase tracking-wider shadow-lg active:scale-95 transition"
+        >
+          Collect &amp; Launch Again
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== 6. HELP & RECORD MODAL ==================== -->
+    <div id="info-modal" class="sc-modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target.id==='info-modal') closeInfoModal()">
+      <div class="sc-modal-box sci-panel w-full max-w-[330px] p-4 border-cyan-400/50">
+        <div class="flex items-center justify-between pb-2.5 border-b border-white/10">
+          <h3 id="info-modal-title" class="text-base font-extrabold text-cyan-300">Help</h3>
+          <button type="button" onclick="closeInfoModal()" class="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center text-xs text-white">✕</button>
+        </div>
+        <div id="info-modal-body" class="pt-3 text-xs text-gray-200 leading-relaxed space-y-2.5 max-h-[290px] overflow-y-auto no-scrollbar"></div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast-pill px-4 py-1.5 rounded-full bg-[#0f172a]/95 border border-cyan-300/60 text-xs font-bold text-cyan-100 shadow-2xl"></div>
+  </main>
+
+  <script>
+    /* ============================================================
+     * ROCKET LEVEL THEMES (LV.1 TO LV.5)
+     * ============================================================ */
+    const LEVELS = {
+      1: { name: 'Emerald Cyber Green',   primary: '#10b981', secondary: '#059669', accent: '#a7f3d0', dark: '#064e3b', flame: '#34d399', pad: '#10b981', glow: 'rgba(16, 185, 129, 0.34)', jackpot: 200000 },
+      2: { name: 'Electric Neon Purple',  primary: '#a855f7', secondary: '#6d28d9', accent: '#f5d0fe', dark: '#3b0764', flame: '#c084fc', pad: '#a855f7', glow: 'rgba(168, 85, 247, 0.38)', jackpot: 400000 },
+      3: { name: 'Molten Copper Blaze',   primary: '#f97316', secondary: '#dc2626', accent: '#fed7aa', dark: '#7c2d12', flame: '#fb923c', pad: '#f97316', glow: 'rgba(249, 115, 22, 0.36)', jackpot: 700000 },
+      4: { name: 'Sapphire Blue & Gold',  primary: '#2563eb', secondary: '#f59e0b', accent: '#bfdbfe', dark: '#1e3a8a', flame: '#60a5fa', pad: '#3b82f6', glow: 'rgba(37, 99, 235, 0.38)', jackpot: 1200000 },
+      5: { name: 'Royal Imperial Gold',   primary: '#f59e0b', secondary: '#c026d3', accent: '#fef08a', dark: '#4a044e', flame: '#e879f9', pad: '#22d3ee', glow: 'rgba(192, 38, 211, 0.38)', jackpot: 1500000 }
+    };
+
+    /* Level-wise exact rewards with UNIQUE frames for every rocket */
+    const LEVEL_REWARDS = {
+      1: {
+        'TOP1': [
+          { label: 'Gift 1M', qty: '8% Chance', icon: '🎁', bar: 'from-pink-500 to-rose-500' },
+          { label: 'Coin',    qty: '200,000',   icon: '🪙', bar: 'from-amber-400 to-yellow-500' },
+          { label: 'EXP',     qty: '10,000',    icon: '⚡', bar: 'from-cyan-400 to-blue-500' },
+          { label: 'Frame',   qty: 'Emerald Nova', icon: '🟢', bar: 'from-emerald-400 to-teal-500' }
+        ],
+        'TOP2': [
+          { label: 'Coin',    qty: '100,000',   icon: '🪙', bar: 'from-amber-400 to-yellow-500' },
+          { label: 'EXP',     qty: '10,000',    icon: '⚡', bar: 'from-cyan-400 to-blue-500' },
+          { label: 'Frame',   qty: 'Emerald Wing', icon: '🟢', bar: 'from-emerald-400 to-teal-500' }
+        ],
+        'TOP3': [
+          { label: 'Coin',    qty: '50,000',    icon: '🪙', bar: 'from-amber-400 to-yellow-500' },
+          { label: 'EXP',     qty: '10,000',    icon: '⚡', bar: 'from-cyan-400 to-blue-500' }
+        ],
+        'IN ROOM': [
+          { label: 'Coin',    qty: '200',       icon: '🪙', bar: 'from-emerald-400 to-cyan-500' },
+          { label: 'Frame',   qty: 'Emerald Mist', icon: '🌿', bar: 'from-teal-400 to-emerald-500' }
+        ]
+      },
+      2: {
+        'TOP1': [
+          { label: 'Gift 1M', qty: '20% Chance', icon: '🎁', bar: 'from-pink-500 to-rose-500' },
+          { label: 'Coin',    qty: '400,000',    icon: '🪙', bar: 'from-amber-400 to-yellow-500' },
+          { label: 'EXP',     qty: '20,000',     icon: '⚡', bar: 'from-cyan-400 to-blue-500' },
+          { label: 'Frame',   qty: 'Neon Void',  icon: '🟣', bar: 'from-purple-400 to-fuchsia-500' }
+        ],
+        'TOP2': [
+          { label: 'Coin',    qty: '200,000',    icon: '🪙', bar: 'from-amber-400 to-yellow-500' },
+          { label: 'EXP',     qty: '20,000',     icon: '⚡', bar: 'from-cyan-400 to-blue-500' },
+          { label: 'Frame',   qty: 'Amethyst Pulse', icon: '🟣', bar: 'from-purple-400 to-fuchsia-500' }
+        ],
+        'TOP3': [
+          { label: 'Coin',    qty: '100,000',    icon: '🪙', bar: 'from-amber-400 to-yellow-500' },
+          { label: 'EXP',     qty: '20,000',     icon: '⚡', bar: 'from-cyan-400 to-blue-500' }
+        ],
+        'IN ROOM': [
+          { label: 'Coin',    qty: '400',        icon: '🪙', bar: 'from-purple-400 to-fuchsia-500' },
+          { label: 'Frame',   qty: 'Violet Spark', icon: '💜', bar: 'from-fuchsia-400 to-purple-500' }
+        ]
+      },
+      3: {
+        'TOP1': [
+          { label: 'Gift 1M', qty: '40% Chance', icon: '🎁', bar: 'from-pink-500 to-rose-500' },
+          { label: 'Coin',    qty: '700,000',    icon: '🪙', bar: 'from-amber-400 to-yellow-500' },
+          { label: 'EXP',     qty: '40,000',     icon: '⚡', bar: 'from-cyan-400 to-blue-500' },
+          { label: 'Frame',   qty: 'Copper Blaze', icon: '🟠', bar: 'from-orange-400 to-red-500' }
+        ],
+        'TOP2': [
+          { label: 'Coin',    qty: '400,000',    icon: '🪙', bar: 'from-amber-400 to-yellow-500' },
+          { label: 'EXP',     qty: '40,000',     icon: '⚡', bar: 'from-cyan-400 to-blue-500' },
+          { label: 'Frame',   qty: 'Solar Flare', icon: '🟠', bar: 'from-orange-400 to-red-500' }
+        ],
+        'TOP3': [
+          { label: 'Coin',    qty: '250,000',    icon: '🪙', bar: 'from-amber-400 to-yellow-500' },
+          { label: 'EXP',     qty: '40,000',     icon: '⚡', bar: 'from-cyan-400 to-blue-500' }
+        ],
+        'IN ROOM': [
+          { label: 'Coin',    qty: '700',        icon: '🪙', bar: 'from-orange-400 to-red-500' },
+          { label: 'Frame',   qty: 'Amber Drift', icon: '🔥', bar: 'from-amber-400 to-orange-500' }
+        ]
+      },
+      4: {
+        'TOP1': [
+          { label: 'Gift 1M', qty: '80% Chance', icon: '🎁', bar: 'from-pink-500 to-rose-500' },
+          { label: 'Coin',    qty: '1,200,000',  icon: '🪙', bar: 'from-amber-400 to-yellow-500' },
+          { label: 'EXP',     qty: '50,000',     icon: '⚡', bar: 'from-cyan-400 to-blue-500' },
+          { label: 'Frame',   qty: 'Sapphire Crest', icon: '🔵', bar: 'from-blue-400 to-indigo-500' }
+        ],
+        'TOP2': [
+          { label: 'Coin',    qty: '700,000',    icon: '🪙', bar: 'from-amber-400 to-yellow-500' },
+          { label: 'EXP',     qty: '50,000',     icon: '⚡', bar: 'from-cyan-400 to-blue-500' },
+          { label: 'Frame',   qty: 'Cobalt Crown', icon: '🔵', bar: 'from-blue-400 to-indigo-500' }
+        ],
+        'TOP3': [
+          { label: 'Coin',    qty: '500,000',    icon: '🪙', bar: 'from-amber-400 to-yellow-500' },
+          { label: 'EXP',     qty: '50,000',     icon: '⚡', bar: 'from-cyan-400 to-blue-500' }
+        ],
+        'IN ROOM': [
+          { label: 'Coin',    qty: '1,200',      icon: '🪙', bar: 'from-blue-400 to-cyan-500' },
+          { label: 'Frame',   qty: 'Azure Halo', icon: '💎', bar: 'from-sky-400 to-blue-500' }
+        ]
+      },
+      5: {
+        'TOP1': [
+          { label: 'Gift 1M', qty: '99% Chance', icon: '🎁', bar: 'from-pink-500 to-rose-500' },
+          { label: 'Coin',    qty: '1,500,000',  icon: '🪙', bar: 'from-amber-400 to-yellow-500' },
+          { label: 'EXP',     qty: '100,000',    icon: '⚡', bar: 'from-cyan-400 to-blue-500' },
+          { label: 'Frame',   qty: 'Imperial Sovereign', icon: '👑', bar: 'from-amber-300 via-yellow-400 to-fuchsia-500' }
+        ],
+        'TOP2': [
+          { label: 'Coin',    qty: '1,000,000',  icon: '🪙', bar: 'from-amber-400 to-yellow-500' },
+          { label: 'EXP',     qty: '100,000',    icon: '⚡', bar: 'from-cyan-400 to-blue-500' },
+          { label: 'Frame',   qty: 'Royal Astral', icon: '👑', bar: 'from-amber-300 via-yellow-400 to-fuchsia-500' }
+        ],
+        'TOP3': [
+          { label: 'Coin',    qty: '700,000',    icon: '🪙', bar: 'from-amber-400 to-yellow-500' },
+          { label: 'EXP',     qty: '100,000',    icon: '⚡', bar: 'from-cyan-400 to-blue-500' }
+        ],
+        'IN ROOM': [
+          { label: 'Coin',    qty: '1,500',      icon: '🪙', bar: 'from-amber-400 to-fuchsia-500' },
+          { label: 'Frame',   qty: 'Starlight Aura', icon: '✨', bar: 'from-yellow-300 to-amber-500' }
+        ]
+      }
+    };
+
+    const REWARDS = {
+      'TOP1':    { coin: 5000, frame: 365, theme: 180 },
+      'TOP2':    { coin: 2500, frame: 180, theme: 90 },
+      'TOP3':    { coin: 1200, frame: 90,  theme: 45 },
+      'IN ROOM': { coin: 200,  frame: 35,  theme: 35 }
+    };
+
+    const RANK_DATA = [
+      { rank: 1, name: 'Aarav 🔥',   coins: '130,115,200', color: '#facc15', border: '#fef08a', initial: 'A' },
+      { rank: 2, name: 'uk queen',   coins: '3,760,000',   color: '#94a3b8', border: '#e2e8f0', initial: 'Q' },
+      { rank: 3, name: 'QUEEN 👑',   coins: '600,000',     color: '#d97706', border: '#fed7aa', initial: 'K' }
+    ];
+
+    const RECORDS = [
+      { lv: 5, user: 'Aarav 🔥', reward: '10,000 Coins + Royal Frame', time: '2m ago' },
+      { lv: 4, user: 'uk queen', reward: '5,000 Coins + Sapphire Ride', time: '14m ago' },
+      { lv: 3, user: 'Deep',     reward: '2,500 Coins + Blaze Badge', time: '32m ago' },
+      { lv: 2, user: 'Zoya',     reward: '1,200 Coins', time: '1h ago' }
+    ];
+
+    let state = {
+      level: 5,
+      energy: 0,
+      rewardTab: 'IN ROOM',
+      launching: false,
+      secondsLeft: 17 * 3600 + 13 * 60 + 48
+    };
+
+    /* ============================================================
+     * DETAILED 3D-STYLE SVG ROCKET GENERATOR
+     * ============================================================ */
+    function rocketSVGMarkup(lvCfg, compact = false) {
+      const uid = `${lvCfg.primary.replace('#', '')}-${compact ? 's' : 'l'}`;
+      return `
+        <svg viewBox="0 0 180 230" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="body-${uid}" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="${lvCfg.dark}" />
+              <stop offset="24%" stop-color="${lvCfg.primary}" />
+              <stop offset="50%" stop-color="${lvCfg.accent}" />
+              <stop offset="76%" stop-color="${lvCfg.primary}" />
+              <stop offset="100%" stop-color="${lvCfg.dark}" />
+            </linearGradient>
+            <linearGradient id="sec-${uid}" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="${lvCfg.dark}" />
+              <stop offset="50%" stop-color="${lvCfg.secondary}" />
+              <stop offset="100%" stop-color="${lvCfg.dark}" />
+            </linearGradient>
+            <radialGradient id="cockpit-${uid}" cx="40%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="35%" stop-color="#67e8f9" />
+              <stop offset="100%" stop-color="#0e7490" />
+            </radialGradient>
+            <linearGradient id="flame-${uid}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="30%" stop-color="${lvCfg.accent}" />
+              <stop offset="100%" stop-color="${lvCfg.flame}" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+
+          <!-- Plasma Thruster Flames (Twin Core + Side Boosters) -->
+          <g class="${compact ? '' : 'thruster-flame'}">
+            <ellipse cx="90" cy="200" rx="18" ry="30" fill="url(#flame-${uid})" />
+            <ellipse cx="70" cy="188" rx="7" ry="18" fill="url(#flame-${uid})" opacity="0.85" />
+            <ellipse cx="110" cy="188" rx="7" ry="18" fill="url(#flame-${uid})" opacity="0.85" />
+          </g>
+
+          <!-- Swept Futuristic Delta Wings -->
+          <path d="M58 106 L16 168 L34 176 L58 148 Z" fill="url(#sec-${uid})" stroke="${lvCfg.accent}" stroke-width="1.4" stroke-linejoin="round" />
+          <path d="M122 106 L164 168 L146 176 L122 148 Z" fill="url(#sec-${uid})" stroke="${lvCfg.accent}" stroke-width="1.4" stroke-linejoin="round" />
+
+          <!-- Wingtip Laser Cannons / Stabilizers -->
+          <rect x="14" y="138" width="6" height="34" rx="3" fill="${lvCfg.primary}" stroke="${lvCfg.accent}" stroke-width="1" />
+          <rect x="160" y="138" width="6" height="34" rx="3" fill="${lvCfg.primary}" stroke="${lvCfg.accent}" stroke-width="1" />
+
+          <!-- Aerodynamic Central Hull -->
+          <path d="M90 10 C118 44, 128 96, 122 162 L90 170 L58 162 C52 96, 62 44, 90 10 Z" fill="url(#body-${uid})" stroke="${lvCfg.accent}" stroke-width="1.8" />
+
+          <!-- Armor Spine & Side Energy Strips -->
+          <path d="M74 44 Q90 36 106 44 L109 156 L90 164 L71 156 Z" fill="url(#sec-${uid})" opacity="0.88" />
+          <line x1="65" y1="86" x2="65" y2="146" stroke="${lvCfg.accent}" stroke-width="2" stroke-linecap="round" opacity="0.85" />
+          <line x1="115" y1="86" x2="115" y2="146" stroke="${lvCfg.accent}" stroke-width="2" stroke-linecap="round" opacity="0.85" />
+
+          <!-- Glowing Glass Cockpit Window -->
+          <ellipse cx="90" cy="80" rx="14" ry="20" fill="url(#cockpit-${uid})" stroke="#fef08a" stroke-width="2.2" />
+          <path d="M82 68 Q87 64 93 67" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.9" />
+
+          <!-- Energy Core Reactor Ring -->
+          <circle cx="90" cy="126" r="11" fill="#0f172a" stroke="${lvCfg.accent}" stroke-width="2.2" />
+          <circle cx="90" cy="126" r="5.5" fill="${lvCfg.flame}" />
+
+          <!-- Engine Exhaust Nozzles -->
+          <rect x="73" y="162" width="34" height="12" rx="4" fill="#1e293b" stroke="${lvCfg.accent}" stroke-width="1.2" />
+          <rect x="57" y="160" width="14" height="10" rx="3" fill="#0f172a" stroke="${lvCfg.accent}" stroke-width="1" />
+          <rect x="109" y="160" width="14" height="10" rx="3" fill="#0f172a" stroke="${lvCfg.accent}" stroke-width="1" />
+        </svg>`;
+    }
+
+    /* ============================================================
+     * RENDER UI SECTIONS
+     * ============================================================ */
+    function renderLevelRail() {
+      const rail = document.getElementById('lv-rail');
+      rail.innerHTML = [1, 2, 3, 4, 5].map(lv => `
+        <button type="button" onclick="selectLevel(${lv})" class="lv-thumb snap-center ${state.level === lv ? 'active' : ''}">
+          <div class="w-9 h-9 mx-auto">${rocketSVGMarkup(LEVELS[lv], true)}</div>
+          <div class="text-[9px] font-black text-center mt-0.5 text-yellow-200 tracking-tight">LV.${lv}</div>
+        </button>
+      `).join('');
+    }
+
+    function applyLevelTheme(lv) {
+      const cfg = LEVELS[lv];
+      const root = document.documentElement;
+      root.style.setProperty('--r-primary', cfg.primary);
+      root.style.setProperty('--r-secondary', cfg.secondary);
+      root.style.setProperty('--r-accent', cfg.accent);
+      root.style.setProperty('--r-dark', cfg.dark);
+      root.style.setProperty('--r-glow', cfg.glow);
+      root.style.setProperty('--r-flame', cfg.flame);
+      root.style.setProperty('--r-pad', cfg.pad);
+      document.getElementById('rocket-svg').innerHTML = rocketSVGMarkup(cfg, false);
+    }
+
+    function selectLevel(lv) {
+      if (state.launching) return;
+      state.level = lv;
+      applyLevelTheme(lv);
+      renderLevelRail();
+      renderRewards();
+      showToast(`LV.${lv} — ${LEVELS[lv].name}`);
+    }
+
+    function renderRewards() {
+      const items = LEVEL_REWARDS[state.level][state.rewardTab] || [];
+      const grid = document.getElementById('reward-cards-grid');
+      grid.className = items.length === 3 ? 'mt-3 grid grid-cols-3 gap-2' : 'mt-3 grid grid-cols-2 gap-2.5';
+      grid.innerHTML = items.map(it => `
+        <button type="button" onclick="showToast('LV.${state.level} ${state.rewardTab}: ${it.label} (${it.qty})')" class="reward-card flex flex-col">
+          <div class="py-1 text-[10px] font-extrabold text-white bg-gradient-to-r ${it.bar}">
+            ${it.label}
+          </div>
+          <div class="py-3 flex items-center justify-center">
+            <div class="w-10 h-10 rounded-full bg-cyan-400/15 border border-cyan-300/45 flex items-center justify-center text-lg shadow-[0_0_12px_rgba(34,211,238,0.3)]">
+              ${it.icon}
+            </div>
+          </div>
+          <div class="py-1 px-1 bg-black/50 border-t border-white/10 text-[10px] font-extrabold text-cyan-100 tabular-nums truncate w-full text-center">
+            ${it.qty}
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function switchRewardTab(tab) {
+      state.rewardTab = tab;
+      document.querySelectorAll('.reward-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.rtab === tab);
+      });
+      renderRewards();
+    }
+
+    function renderRanking() {
+      const [r1, r2, r3] = RANK_DATA;
+      const ordered = [r2, r1, r3];
+      document.getElementById('ranking-grid').innerHTML = ordered.map(u => {
+        const isFirst = u.rank === 1;
+        return `
+          <div class="flex flex-col items-center text-center ${isFirst ? '-mt-3' : ''}">
+            <div class="relative ${isFirst ? 'w-16 h-16' : 'w-13 h-13'} rounded-full p-[3px] flex items-center justify-center" style="width:${isFirst ? 66 : 54}px;height:${isFirst ? 66 : 54}px;background:linear-gradient(135deg,${u.border},${u.color});box-shadow:0 0 18px ${u.color}66">
+              <div class="w-full h-full rounded-full bg-[#13182e] border-2 border-[#0a0f1f] flex items-center justify-center font-black text-white ${isFirst ? 'text-xl' : 'text-base'}">
+                ${u.initial}
+              </div>
+              <span class="absolute -bottom-2 px-1.5 py-0.5 rounded-full text-[9px] font-black text-[#180f00] border border-white/70" style="background:${u.border}">
+                ${u.rank}
+              </span>
+            </div>
+            <div class="mt-3 text-[11px] font-bold text-white truncate w-full">${u.name}</div>
+            <div class="mt-0.5 text-[10px] font-extrabold text-yellow-300 tabular-nums">🪙 ${u.coins}</div>
+          </div>`;
+      }).join('');
+    }
+
+    /* ============================================================
+     * ENERGY CHARGING & ROCKET LAUNCH SEQUENCE
+     * ============================================================ */
+    function chargeEnergy(amount) {
+      if (state.launching) return;
+      state.energy = Math.min(100, state.energy + amount);
+      document.getElementById('battery-fill').style.height = `${state.energy}%`;
+      document.getElementById('energy-pct').textContent = `${state.energy}%`;
+
+      if (state.energy >= 100) {
+        triggerRocketLaunch();
+      } else {
+        showToast(`Energy charged to ${state.energy}%!`);
+      }
+    }
+
+    function triggerRocketLaunch() {
+      state.launching = true;
+      const wrap = document.getElementById('rocket-wrap');
+      wrap.classList.add('rocket-shake');
+      showToast('🚀 100% Energy! Ignition started...');
+
+      setTimeout(() => {
+        wrap.classList.remove('rocket-shake');
+        wrap.classList.add('rocket-liftoff');
+        launchConfetti();
+      }, 950);
+
+      setTimeout(() => {
+        const lvCfg = LEVELS[state.level];
+        document.getElementById('launch-modal-sub').textContent = `LV.${state.level} ${lvCfg.name} reached 100% energy!`;
+        document.getElementById('launch-coin').textContent = `+${lvCfg.jackpot.toLocaleString()}`;
+        document.getElementById('launch-modal').classList.add('open');
+      }, 1850);
+    }
+
+    function resetAfterLaunch() {
+      document.getElementById('launch-modal').classList.remove('open');
+      const wrap = document.getElementById('rocket-wrap');
+      wrap.classList.remove('rocket-liftoff');
+      state.energy = 0;
+      state.launching = false;
+      document.getElementById('battery-fill').style.height = '0%';
+      document.getElementById('energy-pct').textContent = '0%';
+      stopConfetti();
+      showToast('Ready for the next SKY CHAT launch!');
+    }
+
+    /* ============================================================
+     * LIVE RESET COUNTDOWN TIMER
+     * ============================================================ */
+    function startCountdown() {
+      const update = () => {
+        const h = String(Math.floor(state.secondsLeft / 3600)).padStart(2, '0');
+        const m = String(Math.floor((state.secondsLeft % 3600) / 60)).padStart(2, '0');
+        const s = String(state.secondsLeft % 60).padStart(2, '0');
+        document.getElementById('cd-h').textContent = h;
+        document.getElementById('cd-m').textContent = m;
+        document.getElementById('cd-s').textContent = s;
+        if (state.secondsLeft > 0) state.secondsLeft--;
+      };
+      update();
+      setInterval(update, 1000);
+    }
+
+    /* ============================================================
+     * MODALS & TOAST
+     * ============================================================ */
+    function openModal(type) {
+      const title = document.getElementById('info-modal-title');
+      const body = document.getElementById('info-modal-body');
+
+      if (type === 'help') {
+        title.textContent = 'Rocket Event Rules';
+        body.innerHTML = `
+          <p><strong>1. Charge the Rocket:</strong> Send gifts inside a SKY CHAT room (or tap <strong>+25% Charge</strong> to test) to fill the energy battery to 100%.</p>
+          <p><strong>2. Rocket Levels (LV.1–LV.5):</strong> Higher levels unlock bigger hidden jackpots, rare frames, and exclusive room themes.</p>
+          <p><strong>3. Rewards:</strong> Top 3 contributors and lucky users <strong>IN ROOM</strong> receive rewards automatically when the rocket launches.</p>
+        `;
+      } else {
+        title.textContent = 'Launch Record';
+        body.innerHTML = RECORDS.map(r => `
+          <div class="p-2.5 rounded-xl bg-white/5 border border-cyan-400/25 flex items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-white">LV.${r.lv} • ${r.user}</div>
+              <div class="text-[11px] text-cyan-200">${r.reward}</div>
+            </div>
+            <span class="text-[10px] text-gray-400 shrink-0">${r.time}</span>
+          </div>
+        `).join('');
+      }
+      document.getElementById('info-modal').classList.add('open');
+    }
+
+    function closeInfoModal() {
+      document.getElementById('info-modal').classList.remove('open');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    /* ============================================================
+     * AMBIENT SPARKS & CELEBRATION CONFETTI CANVASES
+     * ============================================================ */
+    const fxCanvas = document.getElementById('fx-canvas');
+    const fxCtx = fxCanvas.getContext('2d');
+    const cCanvas = document.getElementById('confetti-canvas');
+    const cCtx = cCanvas.getContext('2d');
+    let sparks = [];
+    let confetti = [];
+    let confettiRaf = null;
+
+    function resizeCanvases() {
+      const shell = document.getElementById('app-shell');
+      fxCanvas.width = cCanvas.width = shell.clientWidth;
+      fxCanvas.height = cCanvas.height = shell.clientHeight;
+    }
+
+    function initSparks() {
+      sparks = Array.from({ length: 24 }, () => ({
+        x: fxCanvas.width * (0.2 + Math.random() * 0.6),
+        y: fxCanvas.height * (0.1 + Math.random() * 0.45),
+        r: Math.random() * 1.8 + 0.6,
+        vy: Math.random() * 0.7 + 0.25,
+        alpha: Math.random() * 0.65 + 0.2
+      }));
+      const loop = () => {
+        fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+        sparks.forEach(s => {
+          s.y -= s.vy;
+          if (s.y < 30) {
+            s.y = fxCanvas.height * 0.48;
+            s.x = fxCanvas.width * (0.2 + Math.random() * 0.6);
+          }
+          fxCtx.beginPath();
+          fxCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          fxCtx.fillStyle = `rgba(254, 240, 138, ${s.alpha})`;
+          fxCtx.fill();
+        });
+        requestAnimationFrame(loop);
+      };
+      loop();
+    }
+
+    function launchConfetti() {
+      const colors = ['#fef08a', '#22d3ee', '#e879f9', '#f59e0b', '#34d399', '#ffffff'];
+      confetti = Array.from({ length: 90 }, () => ({
+        x: cCanvas.width / 2 + (Math.random() - 0.5) * 90,
+        y: cCanvas.height * 0.34,
+        vx: (Math.random() - 0.5) * 12,
+        vy: (Math.random() - 0.85) * 13,
+        s: Math.random() * 6 + 4,
+        c: colors[Math.floor(Math.random() * colors.length)],
+        r: Math.random() * 360,
+        vr: (Math.random() - 0.5) * 12,
+        a: 1
+      }));
+      const loop = () => {
+        cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+        confetti.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.28;
+          p.r += p.vr;
+          p.a -= 0.008;
+          cCtx.save();
+          cCtx.globalAlpha = Math.max(0, p.a);
+          cCtx.translate(p.x, p.y);
+          cCtx.rotate((p.r * Math.PI) / 180);
+          cCtx.fillStyle = p.c;
+          cCtx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.6);
+          cCtx.restore();
+        });
+        confetti = confetti.filter(p => p.a > 0 && p.y < cCanvas.height + 20);
+        if (confetti.length) confettiRaf = requestAnimationFrame(loop);
+      };
+      loop();
+    }
+
+    function stopConfetti() {
+      cancelAnimationFrame(confettiRaf);
+      cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+      confetti = [];
+    }
+
+    window.addEventListener('resize', resizeCanvases);
+    window.onload = function () {
+      resizeCanvases();
+      initSparks();
+      applyLevelTheme(state.level);
+      renderLevelRail();
+      renderRewards();
+      renderRanking();
+      startCountdown();
+    };
+  </script>
+</body>
+</html>

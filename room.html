@@ -380,7 +380,7 @@
       <!-- Right Floating Widgets -->
       <div class="self-end flex flex-col items-center gap-3.5 shrink-0 pb-2 -mr-1">
         <!-- Rocket Progress Widget -->
-        <button onclick="openModal('rocketModal')" class="flex flex-col items-center active:scale-95 transition">
+        <button onclick="openRocketEvent()" class="flex flex-col items-center active:scale-95 transition">
           <div class="relative w-[64px] h-[64px] rounded-2xl bg-gradient-to-br from-[#1d4ed8] via-[#4f46e5] to-[#00bbf9] border border-white/40 flex items-center justify-center shadow-[0_8px_24px_rgba(0,187,249,0.5),inset_0_2px_6px_rgba(255,255,255,0.45)] overflow-hidden">
             <div class="absolute inset-0 bg-gradient-to-tr from-transparent via-white/10 to-white/30 pointer-events-none"></div>
             <svg class="w-11 h-11 rocket-3d drop-shadow-[0_6px_8px_rgba(0,0,0,0.45)]" viewBox="0 0 64 64" fill="none" aria-hidden="true">
@@ -2176,6 +2176,21 @@
       } else {
         syncRoomStatusToParent();
       }
+    }
+
+    // Nayi Rocket Event screen (rocket-event.html)
+    function openRocketEvent() {
+      closeRocketEvent();
+      const frame = document.createElement('iframe');
+      frame.id = 'skyRocketEventFrame';
+      frame.title = 'Rocket Event';
+      frame.src = 'rocket-event.html?v=1';
+      frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:900;background:#030207;';
+      document.body.appendChild(frame);
+    }
+    function closeRocketEvent() {
+      const frame = document.getElementById('skyRocketEventFrame');
+      if (frame) frame.remove();
     }
 
     function boostRocket() {
