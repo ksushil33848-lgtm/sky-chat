@@ -3333,7 +3333,7 @@ body:has(#message-screen.active-page)>nav{display:none}
           <!-- 3 Leaderboard Pill Cards -->
           <div class="grid grid-cols-3 gap-2.5 mb-5">
             <!-- Wealth -->
-            <button onclick="selectNav(null,'event');showRank('wealth')"
+            <button onclick="skyOpenRanking('wealth')"
                     class="rounded-2xl p-2.5 text-left border border-blue-400/30 active:scale-95 transition"
                     style="background: linear-gradient(145deg, #1d4ed8 0%, #0f172a 100%);">
               <div class="flex items-center justify-between mb-2">
@@ -3350,7 +3350,7 @@ body:has(#message-screen.active-page)>nav{display:none}
             </button>
 
             <!-- Charm -->
-            <button onclick="selectNav(null,'event');showRank('charm')"
+            <button onclick="skyOpenRanking('charm')"
                     class="rounded-2xl p-2.5 text-left border border-emerald-400/25 active:scale-95 transition"
                     style="background: linear-gradient(145deg, #6b21a8 0%, #065f46 100%);">
               <div class="flex items-center justify-between mb-2">
@@ -3367,7 +3367,7 @@ body:has(#message-screen.active-page)>nav{display:none}
             </button>
 
             <!-- Couple -->
-            <button onclick="selectNav(null,'event');showRank('couple')"
+            <button onclick="skyOpenRanking('couple')"
                     class="rounded-2xl p-2.5 text-left border border-fuchsia-400/25 active:scale-95 transition"
                     style="background: linear-gradient(145deg, #be185d 0%, #581c87 100%);">
               <div class="flex items-center justify-between mb-2">
@@ -4230,7 +4230,7 @@ let toastTimer = null;
     }).catch(e=>alert("Google Login Error: "+e.message));
   }
   function guestLogin(){currentUser={isGuest:true};try{const s=localStorage.getItem('skychat_guest');if(s)userData=JSON.parse(s)}catch(e){}if(!userData.createdAt)userData.createdAt=Date.now();if(!isPermanentNumericId(userData.uid)){let gId='';try{gId=localStorage.getItem('skychat_guest_uid')||'';}catch(e){}if(!isPermanentNumericId(gId)){gId=makeRandomSevenDigitId();try{localStorage.setItem('skychat_guest_uid',gId);}catch(e){}}userData.uid=gId;userData.skyId=gId;}else{userData.skyId=String(userData.uid);try{localStorage.setItem('skychat_guest_uid',userData.skyId);}catch(e){}}try{localStorage.setItem('skychat_guest',JSON.stringify(userData))}catch(e){}$('loginScreen').style.display='none';updateUI();if(typeof skyStartDiamondInboxListener==='function')skyStartDiamondInboxListener();}
-  function logoutUser(){if(typeof skyStopDiamondInboxListener==='function')skyStopDiamondInboxListener();if(activeRoomId){try{closeRoom()}catch(e){}}['skySettingsFrame','skyWalletFrame','skyRoomFrame','skyEditFrame','skyProfileFrame'].forEach(id=>{const f=$(id);if(f)f.remove();});if($('miniRoom'))$('miniRoom').style.display='none';if(currentUser&&!currentUser.isGuest&&auth)auth.signOut();currentUser=null;_skyAssignUidPromise=null;_skyAssignUidFor='';userData={name:"SKY User",uid:"100001",photo:"",coins:1000,level:1,checkinDay:0,lastCheckin:""};localStorage.removeItem('skychat_mode');$('loginScreen').style.display='flex';}
+  function logoutUser(){if(typeof skyStopDiamondInboxListener==='function')skyStopDiamondInboxListener();if(activeRoomId){try{closeRoom()}catch(e){}}['skySettingsFrame','skyWalletFrame','skyRoomFrame','skyEditFrame','skyProfileFrame','skyRankingFrame'].forEach(id=>{const f=$(id);if(f)f.remove();});if($('miniRoom'))$('miniRoom').style.display='none';if(currentUser&&!currentUser.isGuest&&auth)auth.signOut();currentUser=null;_skyAssignUidPromise=null;_skyAssignUidFor='';userData={name:"SKY User",uid:"100001",photo:"",coins:1000,level:1,checkinDay:0,lastCheckin:""};localStorage.removeItem('skychat_mode');$('loginScreen').style.display='flex';}
 if(auth){auth.onAuthStateChanged(u=>{if(u){currentUser=u;$('loginScreen').style.display='none';if(db){syncAuthUserProfile(u,false).then(()=>updateUI()).catch(()=>updateUI());}else updateUI();}else if(localStorage.getItem('skychat_mode')==='guest'){guestLogin();}});}
 /* SPLASH: 1.8 second dikhao, phir login ya home */
 (function(){
@@ -5326,8 +5326,9 @@ window.selectNav = function(el, page) {
 window.openSidebar = function() {
   if (typeof openCheckin === 'function') openCheckin();
 };
-window.openRanking = function() {
-  if (typeof switchTab === 'function') switchTab('pageEvent', 1);
+window.openRanking = function(cat) {
+  if (typeof skyOpenRanking === 'function') skyOpenRanking(cat || 'wealth');
+  else if (typeof switchTab === 'function') switchTab('pageEvent', 1);
 };
 window.openVideoMusic = function() {
   if (typeof openMyRoom === 'function') openMyRoom();
@@ -6217,6 +6218,11 @@ function skyRoomAction(p){
           var gKey=gName.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')||'rose';
           db.ref('userSocial/'+rUid+'/giftWall/'+gKey).transaction(function(c){return (Number(c)||0)+gCombo;});
         }catch(e){}
+        try{
+          if(typeof skyRecordRankingGift==='function'){
+            skyRecordRankingGift(myUid, userData.name||'SKY User', userData.photo||'', userData.level||1, userData.country||'IN', userData.familyName||'', rUid, String(r.name||'Host'), activeRoomId, ($('vrTitle')&&$('vrTitle').innerText)||'Voice Room', amt);
+          }
+        }catch(e){}
       }
     });
     return {ok:true};
@@ -6882,6 +6888,94 @@ function skyOpenProfile(targetUid, targetName, mode){
 function skyCloseProfile(){
   var f=$('skyProfileFrame'); if(f)f.remove();
   skyMeRefresh();
+}
+function skyRankBuckets(){
+  var d=new Date();
+  var y=d.getUTCFullYear();
+  var m=String(d.getUTCMonth()+1).padStart(2,'0');
+  var day=String(d.getUTCDate()).padStart(2,'0');
+  var hr=String(d.getUTCHours()).padStart(2,'0');
+  var jan1=new Date(Date.UTC(y,0,1));
+  var wk=String(Math.ceil((((d-jan1)/86400000)+jan1.getUTCDay()+1)/7)).padStart(2,'0');
+  return {
+    Hour:'h_'+y+m+day+hr,
+    Day:'d_'+y+m+day,
+    Week:'w_'+y+wk,
+    Month:'m_'+y+m
+  };
+}
+function skyBumpRankEntry(cat, periodKey, id, delta, meta){
+  if(!db||!id||delta<=0)return;
+  var safeId=String(id).replace(/[.#$\[\]\/]/g,'_');
+  db.ref('rankings/'+cat+'/'+periodKey+'/'+safeId).transaction(function(curr){
+    var cur=curr&&typeof curr==='object'?curr:{};
+    var out=Object.assign({},cur,meta||{});
+    out.uid=String(id);
+    out.score=(Number(cur.score)||0)+delta;
+    out.updatedAt=Date.now();
+    return out;
+  });
+}
+function skyRecordRankingGift(senderUid, senderName, senderPhoto, senderLv, senderCountry, senderFam, recUid, recName, roomId, roomName, amount){
+  var amt=Math.max(0,Math.floor(Number(amount)||0));
+  if(!db||amt<=0)return;
+  var b=skyRankBuckets();
+  var sMeta={name:String(senderName||'SKY User'),photo:senderPhoto||'',level:Math.max(1,Number(senderLv)||1),country:senderCountry||'IN',familyName:senderFam||''};
+  var rMeta={name:String(recName||'Host')};
+  ['Day','Week','Month'].forEach(function(p){
+    skyBumpRankEntry('wealth',b[p],senderUid,amt,sMeta);
+    skyBumpRankEntry('charm',b[p],recUid,amt,rMeta);
+  });
+  if(roomId){
+    var rmMeta={name:String(roomName||'Voice Room')};
+    ['Hour','Day','Week','Month'].forEach(function(p){
+      skyBumpRankEntry('room',b[p],roomId,amt,rmMeta);
+    });
+  }
+}
+function skyOpenRanking(cat){
+  ensureSixDigitId();
+  var old=$('skyRankingFrame'); if(old)old.remove();
+  var f=document.createElement('iframe');
+  var c=encodeURIComponent(String(cat||'wealth'));
+  f.id='skyRankingFrame'; f.title='Luxury Ranking'; f.src='ranking.html?cat='+c+'&v='+Date.now();
+  f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:100004;background:#050408';
+  document.body.appendChild(f);
+}
+function skyCloseRanking(){
+  var f=$('skyRankingFrame'); if(f)f.remove();
+}
+function skyGetRankingData(cat, time){
+  ensureSixDigitId();
+  var pr=userData.profile||{};
+  var me={
+    uid:String(userData.uid||'100001'),
+    name:userData.name||'SKY User',
+    photo:pr.avatar||userData.photo||'',
+    level:Number(userData.level||1),
+    country:pr.country||userData.country||'IN'
+  };
+  if(!db)return Promise.resolve({me:me,rows:[]});
+  var b=skyRankBuckets();
+  var bucket=b[time]||b.Day;
+  var safeCat=String(cat||'wealth').toLowerCase();
+  return db.ref('rankings/'+safeCat+'/'+bucket).orderByChild('score').limitToLast(50).once('value').then(function(s){
+    var val=s&&s.exists()?(s.val()||{}):{};
+    var rows=Object.keys(val).map(function(k){
+      var it=val[k]||{};
+      return {
+        uid:String(it.uid||k),
+        name:String(it.name||'SKY User'),
+        photo:it.photo||'',
+        level:Number(it.level||1),
+        svipLevel:Number(it.svipLevel||0),
+        country:it.country||'IN',
+        familyName:it.familyName||'',
+        score:Number(it.score||0)
+      };
+    }).sort(function(a,b){return b.score-a.score;});
+    return {me:me,rows:rows};
+  }).catch(function(){return {me:me,rows:[]};});
 }
 function saveProfileName(){
   userData.name=$('editNameInput').value.trim()||'Guest User';

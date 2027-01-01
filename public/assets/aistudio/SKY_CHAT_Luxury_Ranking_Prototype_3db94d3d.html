@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SKY CHAT — Luxury Ranking Prototype</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-top: #5e3206;
+      --bg-mid: #3a1d04;
+      --bg-bottom: #1c0e02;
+      --podium-top: #f59e0b;
+      --podium-side: #78350f;
+      --accent: #facc15;
+      --accent-soft: rgba(250, 204, 21, 0.22);
+      --bar-bg: rgba(94, 50, 6, 0.82);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #050408;
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Responsive Mobile Shell */
+    .ranking-shell {
+      position: relative;
+      width: 100%;
+      max-width: 425px;
+      height: 100vh;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 42%, var(--bg-bottom) 100%);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: background 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (min-width: 640px) {
+      .ranking-shell {
+        height: min(870px, 95vh);
+        border-radius: 34px;
+        border: 1.5px solid rgba(255, 255, 255, 0.14);
+        box-shadow: 0 30px 90px rgba(0, 0, 0, 0.9);
+      }
+    }
+
+    /* Dynamic Category Themes */
+    .theme-wealth {
+      --bg-top: #5e3206;
+      --bg-mid: #3a1e04;
+      --bg-bottom: #1c0e02;
+      --podium-top: #f5b942;
+      --podium-side: #783b07;
+      --accent: #facc15;
+      --accent-soft: rgba(250, 204, 21, 0.25);
+      --bar-bg: rgba(88, 48, 8, 0.86);
+    }
+    .theme-room {
+      --bg-top: #411273;
+      --bg-mid: #280a4a;
+      --bg-bottom: #130724;
+      --podium-top: #a855f7;
+      --podium-side: #3b0764;
+      --accent: #d8b4fe;
+      --accent-soft: rgba(168, 85, 247, 0.28);
+      --bar-bg: rgba(65, 18, 115, 0.86);
+    }
+    .theme-charm {
+      --bg-top: #630f4c;
+      --bg-mid: #3d0830;
+      --bg-bottom: #21051d;
+      --podium-top: #e879f9;
+      --podium-side: #701a75;
+      --accent: #f9a8d4;
+      --accent-soft: rgba(232, 121, 249, 0.28);
+      --bar-bg: rgba(99, 15, 76, 0.86);
+    }
+    .theme-couple {
+      --bg-top: #6b153c;
+      --bg-mid: #400a24;
+      --bg-bottom: #240615;
+      --podium-top: #fb7185;
+      --podium-side: #881337;
+      --accent: #fecdd3;
+      --accent-soft: rgba(251, 113, 133, 0.3);
+      --bar-bg: rgba(107, 21, 60, 0.86);
+    }
+    .theme-family {
+      --bg-top: #0e3866;
+      --bg-mid: #082342;
+      --bg-bottom: #041326;
+      --podium-top: #38bdf8;
+      --podium-side: #0c4a6e;
+      --accent: #7dd3fc;
+      --accent-soft: rgba(56, 189, 248, 0.28);
+      --bar-bg: rgba(14, 56, 102, 0.86);
+    }
+
+    /* Background Dot-Matrix Equalizer Lights */
+    .stage-dots {
+      position: absolute;
+      top: 105px;
+      left: 0;
+      right: 0;
+      height: 220px;
+      background-image: radial-gradient(var(--accent-soft) 1.6px, transparent 1.6px);
+      background-size: 11px 11px;
+      mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.9) 35%, rgba(0, 0, 0, 0.7) 65%, transparent 100%);
+      -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.9) 35%, rgba(0, 0, 0, 0.7) 65%, transparent 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .stage-glow {
+      position: absolute;
+      top: 60px;
+      left: 50%;
+      width: 340px;
+      height: 260px;
+      transform: translateX(-50%);
+      background: radial-gradient(ellipse at 50% 45%, var(--accent-soft) 0%, transparent 72%);
+      filter: blur(24px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #dust-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.75;
+    }
+
+    /* Hide Scrollbars Cleanly */
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+
+    /* Animated Category Tab Underline */
+    .cat-tab {
+      position: relative;
+      transition: color 0.2s ease, opacity 0.2s ease;
+    }
+    .cat-tab.active::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 24px;
+      height: 3px;
+      border-radius: 999px;
+      background: #ffffff;
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+    }
+
+    /* Segmented Filter Pills */
+    .filter-pill {
+      transition: all 0.2s ease;
+    }
+    .filter-pill.active {
+      background: #ffffff;
+      color: #111827;
+      font-weight: 800;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+    }
+
+    /* 3D Cylindrical Podium Pedestals */
+    .pedestal {
+      position: relative;
+      border-radius: 14px 14px 0 0;
+      background: linear-gradient(180deg, var(--podium-top) 0%, var(--podium-side) 68%, transparent 100%);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.55) inset, 0 -20px 30px rgba(0, 0, 0, 0.2) inset;
+    }
+    .pedestal-rim {
+      position: absolute;
+      top: -6px;
+      left: 0;
+      right: 0;
+      height: 12px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(255, 255, 255, 0.55) 0%, var(--podium-top) 75%);
+      opacity: 0.9;
+    }
+
+    /* Smooth List & Podium Fade Transition */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-switch {
+      animation: fadeSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Floating Right Quick Actions */
+    .fab-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      background: rgba(18, 16, 28, 0.62);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.2s ease;
+    }
+    .fab-btn:active { transform: scale(0.9); }
+
+    /* Sticky Bottom My Rank Bar */
+    .my-rank-bar {
+      background: var(--bar-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.45);
+      transition: background 0.4s ease;
+    }
+
+    /* Modal Styles */
+    .sc-modal-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      background: rgba(4, 3, 10, 0.72);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .sc-modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .sc-modal-card {
+      transform: scale(0.9) translateY(10px);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sc-modal-backdrop.open .sc-modal-card {
+      transform: scale(1) translateY(0);
+    }
+
+    /* Toast Notification */
+    .toast-pill {
+      position: absolute;
+      top: 112px;
+      left: 50%;
+      z-index: 80;
+      transform: translate(-50%, -12px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      white-space: nowrap;
+    }
+    .toast-pill.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+
+    /* Compact Badges */
+    .badge-lv {
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      line-height: 1.3;
+    }
+    .badge-svip {
+      font-size: 8.5px;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: linear-gradient(90deg, #9333ea, #f59e0b);
+      color: #fff;
+      border: 0.5px solid rgba(255, 255, 255, 0.5);
+      line-height: 1.3;
+    }
+    .badge-fam {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 0.8px solid rgba(250, 204, 21, 0.55);
+      color: #fef08a;
+      max-width: 78px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      line-height: 1.3;
+    }
+  </style>
+</head>
+<body>
+
+  <main id="app-shell" class="ranking-shell theme-wealth" aria-label="SKY CHAT Ranking Prototype">
+    <!-- Atmospheric Stage Lighting -->
+    <div class="stage-glow"></div>
+    <div class="stage-dots"></div>
+    <canvas id="dust-canvas"></canvas>
+
+    <!-- ==================== 1. TOP HEADER & CATEGORY TABS ==================== -->
+    <header class="relative z-20 px-3 pt-3 pb-2 flex items-center gap-2 shrink-0">
+      <button
+        type="button"
+        onclick="showToast('Returning to SKY CHAT Home...')"
+        class="w-8 h-8 rounded-full flex items-center justify-center text-white/90 hover:bg-white/10 active:scale-90 transition shrink-0"
+        aria-label="Back"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+      </button>
+
+      <!-- Horizontally Scrollable Category Tabs -->
+      <nav id="category-tabs" class="flex-1 flex items-center gap-4 overflow-x-auto no-scrollbar px-1 py-1">
+        <button type="button" data-cat="wealth" onclick="switchCategory('wealth')" class="cat-tab active shrink-0 text-[16px] font-extrabold text-white pb-1">Wealth</button>
+        <button type="button" data-cat="room"   onclick="switchCategory('room')"   class="cat-tab shrink-0 text-[15px] font-semibold text-white/65 pb-1">Room</button>
+        <button type="button" data-cat="charm"  onclick="switchCategory('charm')"  class="cat-tab shrink-0 text-[15px] font-semibold text-white/65 pb-1">Charm</button>
+        <button type="button" data-cat="couple" onclick="switchCategory('couple')" class="cat-tab shrink-0 text-[15px] font-semibold text-white/65 pb-1">Couple</button>
+        <button type="button" data-cat="family" onclick="switchCategory('family')" class="cat-tab shrink-0 text-[15px] font-semibold text-white/65 pb-1">Family</button>
+      </nav>
+
+      <!-- Help / Rules Button -->
+      <button
+        type="button"
+        onclick="openModal('rules')"
+        class="w-7 h-7 rounded-full border border-white/65 flex items-center justify-center text-white text-xs font-extrabold hover:bg-white/15 active:scale-90 transition shrink-0"
+        aria-label="Rules"
+      >
+        ?
+      </button>
+    </header>
+
+    <!-- ==================== 2. TIME PERIOD SEGMENTED FILTER ==================== -->
+    <div class="relative z-20 px-4 pb-2 shrink-0">
+      <div id="time-filter-bar" class="flex items-center p-1 rounded-full bg-black/35 border border-white/10">
+        <!-- Populated dynamically (adds 'Hour' when Room tab is active) -->
+      </div>
+    </div>
+
+    <!-- ==================== 3. SCROLLABLE PODIUM + LIST ==================== -->
+    <div id="scroll-container" class="relative z-10 flex-1 overflow-y-auto no-scrollbar pb-24">
+      <!-- Top 3 Podium -->
+      <section id="podium-section" class="px-2 pt-3 pb-2"></section>
+
+      <!-- Rankings List (Rank 4 to 15) -->
+      <section id="list-section" class="px-3 pt-1 space-y-2.5"></section>
+    </div>
+
+    <!-- ==================== 4. FLOATING RIGHT QUICK ACTION BUTTONS ==================== -->
+    <div class="absolute right-2.5 bottom-24 z-20 flex flex-col gap-2.5">
+      <button type="button" onclick="openModal('history')" class="fab-btn" title="Last Cycle History" aria-label="History">
+        <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </button>
+      <button type="button" onclick="locateMe()" class="fab-btn" title="Locate My Rank" aria-label="Locate Me">
+        <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+      </button>
+      <button type="button" onclick="openModal('rewards')" class="fab-btn" title="Ranking Rewards" aria-label="Rewards">
+        <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20 12v8a2 2 0 01-2 2H6a2 2 0 01-2-2v-8m16 0H4m16 0V8a2 2 0 00-2-2H6a2 2 0 00-2 2v4m8-6V4m0 0c-1.5-2-4-1.5-4 0s2.5 2 4 2m0-2c1.5-2 4-1.5 4 0s-2.5 2-4 2m0 0v16" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- ==================== 5. STICKY BOTTOM 'MY RANK' BAR ==================== -->
+    <footer class="my-rank-bar absolute bottom-0 left-0 right-0 z-30 px-4 py-3 rounded-t-3xl flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <span id="my-rank-num" class="text-sm font-black text-white/90 w-7 text-center shrink-0">--</span>
+        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-fuchsia-600 border-2 border-white/70 flex items-center justify-center text-base font-extrabold text-white shrink-0 shadow">
+          S
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="text-sm">🇦🇪</span>
+            <span class="text-sm font-bold text-white truncate">Sushil Kumar</span>
+          </div>
+          <div class="mt-0.5">
+            <span class="badge-lv bg-gradient-to-r from-emerald-500 to-teal-500">▲ LV.4</span>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span class="w-5 h-5 rounded-full bg-gradient-to-br from-yellow-200 via-amber-400 to-yellow-600 text-[10px] font-black text-[#451a03] flex items-center justify-center shadow">N</span>
+        <span id="my-rank-score" class="text-sm font-extrabold text-yellow-200 tabular-nums">0</span>
+      </div>
+    </footer>
+
+    <!-- ==================== 6. MODAL (RULES / HISTORY / REWARDS) ==================== -->
+    <div id="sc-modal" class="sc-modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target.id==='sc-modal') closeModal()">
+      <div class="sc-modal-card w-full max-w-[330px] rounded-2xl bg-[#161326]/95 border border-white/20 backdrop-blur-xl p-4 shadow-2xl">
+        <div class="flex items-center justify-between pb-2.5 border-b border-white/10">
+          <h3 id="modal-title" class="text-base font-extrabold text-yellow-300">Rules</h3>
+          <button type="button" onclick="closeModal()" class="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center text-xs text-white active:scale-90 transition">✕</button>
+        </div>
+        <div id="modal-body" class="pt-3 text-xs text-gray-200 leading-relaxed space-y-2.5 max-h-[300px] overflow-y-auto no-scrollbar"></div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast-pill px-4 py-2 rounded-full bg-black/85 border border-white/25 text-xs font-semibold text-white shadow-2xl backdrop-blur-md"></div>
+  </main>
+
+  <script>
+    /* ============================================================
+     * STATE & MOCK DATA
+     * ============================================================ */
+    let activeCat = 'wealth';
+    let activeTime = 'Day';
+
+    const TIME_MULTIPLIER = { Hour: 0.14, Day: 1, Week: 5.4, Month: 16.8 };
+
+    const BASE_DATA = {
+      wealth: [
+        { name: 'rawdy', flag: '🇮🇳', lv: 50, svip: 'SVIP3', fam: 'asd family', score: 370.2, c1: '#f59e0b', c2: '#b45309' },
+        { name: 'Cute Boy', flag: '🇮🇳', lv: 48, svip: '', fam: 'khan ki fa', score: 283.8, c1: '#06b6d4', c2: '#0e7490' },
+        { name: 'Aishani', flag: '🇮🇳', lv: 73, svip: 'SVIP2', fam: 'Ä£Z...', score: 213.3, c1: '#a855f7', c2: '#6b21a8' },
+        { name: 'Jaane 😈', flag: '🇮🇳', lv: 44, svip: '', fam: 'asd family', score: 138.9, c1: '#3b82f6', c2: '#1e3a8a' },
+        { name: 'Mr Digital raja', flag: '🇮🇳', lv: 41, svip: 'SVIP2', fam: '', score: 108.2, c1: '#10b981', c2: '#065f46' },
+        { name: 'A s', flag: '🇮🇳', lv: 54, svip: 'SVIP4', fam: 'asd f...', score: 76.8, c1: '#eab308', c2: '#854d0e' },
+        { name: 'SNEHA', flag: '🇮🇳', lv: 41, svip: '', fam: 'dhadkan', score: 62.4, c1: '#ec4899', c2: '#9d174d' },
+        { name: 'Mr. Raja', flag: '🇮🇳', lv: 52, svip: 'SVIP2', fam: 'HAPPY LIFE', score: 54.1, c1: '#6366f1', c2: '#312e81' },
+        { name: 'DEVIL', flag: '🇮🇳', lv: 60, svip: 'SVIP3', fam: 'asd family', score: 48.0, c1: '#ef4444', c2: '#7f1d1d' },
+        { name: 'Enigma', flag: '🇦🇺', lv: 45, svip: '', fam: 'King khan', score: 41.5, c1: '#f97316', c2: '#9a3412' },
+        { name: 'Sunakshi Rajput', flag: '🇮🇳', lv: 23, svip: 'SVIP1', fam: '', score: 36.8, c1: '#14b8a6', c2: '#115e59' },
+        { name: 'Aleksandr', flag: '🇦🇿', lv: 52, svip: 'SVIP1', fam: 'SHAR...', score: 32.7, c1: '#64748b', c2: '#334155' },
+        { name: 'Alexa', flag: '🇮🇳', lv: 24, svip: 'SVIP1', fam: 'ZG F...', score: 28.3, c1: '#d946ef', c2: '#86198f' },
+        { name: 'prince sandhu', flag: '🇮🇳', lv: 27, svip: '', fam: 'Hydra', score: 24.9, c1: '#0ea5e9', c2: '#075985' },
+        { name: 'ZOMI', flag: '🇵🇰', lv: 37, svip: '', fam: 'asd family', score: 21.0, c1: '#fb7185', c2: '#9f1239' }
+      ],
+      room: [
+        { name: "Jaane's Room", flag: '🇮🇳', lv: 62, svip: '', fam: 'asd family', score: 162.4, c1: '#9333ea', c2: '#581c87' },
+        { name: 'Mr Digital raja...', flag: '🇮🇳', lv: 55, svip: '', fam: '', score: 46.4, c1: '#3b82f6', c2: '#1e40af' },
+        { name: "Enigma's Room", flag: '🇦🇺', lv: 58, svip: '', fam: 'King khan', score: 19.0, c1: '#ec4899', c2: '#831843' },
+        { name: 'System', flag: '🇮🇳', lv: 49, svip: '', fam: 'MYSTERY', score: 14.3, c1: '#06b6d4', c2: '#155e75' },
+        { name: 'janu ji', flag: '🇮🇳', lv: 38, svip: '', fam: 'VIERS', score: 11.2, c1: '#f59e0b', c2: '#92400e' },
+        { name: 'welcome everyone', flag: '🇮🇳', lv: 44, svip: '', fam: 'ZIDDIBRAND', score: 9.4, c1: '#a855f7', c2: '#581c87' },
+        { name: 'RAAT KA SHIKARI', flag: '🇹🇷', lv: 42, svip: '', fam: 'MAFIYA', score: 7.8, c1: '#64748b', c2: '#1e293b' },
+        { name: 'PANDA GANG', flag: '🇮🇳', lv: 40, svip: '', fam: 'PANDA', score: 6.3, c1: '#10b981', c2: '#065f46' },
+        { name: 'Music Club', flag: '🇦🇺', lv: 51, svip: '', fam: 'HAPPY LIFE', score: 5.7, c1: '#6366f1', c2: '#3730a3' },
+        { name: 'mood off......', flag: '🇮🇳', lv: 35, svip: '', fam: 'KINGEMPIRE', score: 4.9, c1: '#ef4444', c2: '#7f1d1d' },
+        { name: 'KHAN KI JAAN', flag: '🇮🇳', lv: 46, svip: '', fam: 'khan ki fa', score: 4.2, c1: '#f472b6', c2: '#9d174d' },
+        { name: 'LOVE QUEEN', flag: '🇮🇳', lv: 39, svip: '', fam: 'LOVE', score: 3.8, c1: '#e879f9', c2: '#86198f' },
+        { name: 'AHMAD KHAN', flag: '🇮🇳', lv: 41, svip: '', fam: 'khan ki fa', score: 3.4, c1: '#14b8a6', c2: '#115e59' },
+        { name: 'KhaMOSH', flag: '🇮🇳', lv: 33, svip: '', fam: 'MR-MRS', score: 2.9, c1: '#fb7185', c2: '#881337' },
+        { name: 'Big Boos', flag: '🇮🇳', lv: 36, svip: '', fam: 'Big Boos', score: 2.5, c1: '#eab308', c2: '#854d0e' }
+      ],
+      charm: [
+        { name: 'rawdy', flag: '🇮🇳', lv: 50, svip: 'SVIP3', fam: 'asd family', score: 214.1, c1: '#e879f9', c2: '#701a75' },
+        { name: 'Jaane 😈', flag: '🇮🇳', lv: 44, svip: '', fam: 'asd family', score: 146.5, c1: '#ec4899', c2: '#831843' },
+        { name: 'Siraj Ahmad', flag: '🇸🇦', lv: 69, svip: 'SVIP2', fam: 'asd family', score: 69.9, c1: '#f43f5e', c2: '#881337' },
+        { name: 'Aishani', flag: '🇮🇳', lv: 73, svip: 'SVIP2', fam: 'Ä£Z...', score: 68.6, c1: '#a855f7', c2: '#581c87' },
+        { name: 'LEO', flag: '🇮🇳', lv: 67, svip: 'SVIP3', fam: 'Ä£Z...', score: 68.3, c1: '#d946ef', c2: '#701a75' },
+        { name: 'SAHIL', flag: '🇮🇳', lv: 41, svip: '', fam: 'dhadkan', score: 53.2, c1: '#fb7185', c2: '#9f1239' },
+        { name: 'A s', flag: '🇮🇳', lv: 54, svip: 'SVIP4', fam: 'asd fe...', score: 42.9, c1: '#f59e0b', c2: '#92400e' },
+        { name: 'NOT INTEREST', flag: '🇮🇳', lv: 48, svip: '', fam: 'Hydra', score: 38.4, c1: '#6366f1', c2: '#312e81' },
+        { name: 'Nisha', flag: '🇦🇺', lv: 76, svip: 'SVIP4', fam: 'HAPPY LIFE', score: 33.1, c1: '#f472b6', c2: '#9d174d' },
+        { name: 'Priya', flag: '🇮🇳', lv: 39, svip: 'SVIP1', fam: 'LOVE', score: 29.5, c1: '#c084fc', c2: '#6b21a8' },
+        { name: 'Zoya', flag: '🇵🇰', lv: 45, svip: 'SVIP2', fam: 'KINGEMPIRE', score: 25.8, c1: '#ec4899', c2: '#831843' },
+        { name: 'Aakas', flag: '🇮🇳', lv: 71, svip: 'SVIP4', fam: '3 e...', score: 22.4, c1: '#14b8a6', c2: '#115e59' },
+        { name: 'BABA G', flag: '🇮🇳', lv: 63, svip: 'SVIP3', fam: 'Roc...', score: 19.6, c1: '#eab308', c2: '#854d0e' },
+        { name: 'Ritik', flag: '🇮🇳', lv: 53, svip: 'SVIP2', fam: 'UP71', score: 16.2, c1: '#3b82f6', c2: '#1e3a8a' },
+        { name: 'Aahan', flag: '🇮🇳', lv: 40, svip: '', fam: 'MAFIYA', score: 14.1, c1: '#10b981', c2: '#065f46' }
+      ],
+      couple: [
+        { name: 'King & Queen', flag: '🇮🇳', lv: 65, svip: 'CP9', fam: 'KINGEMPIRE', score: 412.6, c1: '#fb7185', c2: '#3b82f6', p1: 'K', p2: 'Q' },
+        { name: 'Raja & Rani', flag: '🇮🇳', lv: 58, svip: 'CP8', fam: 'HAPPY LIFE', score: 298.4, c1: '#f472b6', c2: '#8b5cf6', p1: 'R', p2: 'R' },
+        { name: 'Aadi & Nisha', flag: '🇦🇺', lv: 60, svip: 'CP7', fam: 'LOVE', score: 245.9, c1: '#f59e0b', c2: '#ec4899', p1: 'A', p2: 'N' },
+        { name: 'Ritik & Priya', flag: '🇮🇳', lv: 53, svip: 'CP6', fam: 'UP71', score: 184.2, c1: '#38bdf8', c2: '#fb7185', p1: 'R', p2: 'P' },
+        { name: 'Sahil & Zoya', flag: '🇵🇰', lv: 49, svip: 'CP5', fam: 'dhadkan', score: 142.0, c1: '#a855f7', c2: '#f43f5e', p1: 'S', p2: 'Z' },
+        { name: 'Leo & Alexa', flag: '🇮🇳', lv: 47, svip: 'CP5', fam: 'Ä£Z...', score: 118.5, c1: '#10b981', c2: '#ec4899', p1: 'L', p2: 'A' },
+        { name: 'Boss & Angel', flag: '🇮🇳', lv: 45, svip: 'CP4', fam: 'ROYAL', score: 94.3, c1: '#6366f1', c2: '#f472b6', p1: 'B', p2: 'A' },
+        { name: 'Dev & Ananya', flag: '🇮🇳', lv: 42, svip: 'CP4', fam: 'SKY', score: 78.9, c1: '#eab308', c2: '#fb7185', p1: 'D', p2: 'A' },
+        { name: 'Kabir & Meera', flag: '🇮🇳', lv: 39, svip: 'CP3', fam: 'STAR', score: 63.4, c1: '#06b6d4', c2: '#f472b6', p1: 'K', p2: 'M' },
+        { name: 'Arjun & Sneha', flag: '🇮🇳', lv: 36, svip: 'CP3', fam: 'MAFIYA', score: 52.1, c1: '#f97316', c2: '#e879f9', p1: 'A', p2: 'S' },
+        { name: 'Ayan & Sana', flag: '🇮🇳', lv: 34, svip: 'CP2', fam: 'Hydra', score: 41.7, c1: '#8b5cf6', c2: '#fda4af', p1: 'A', p2: 'S' },
+        { name: 'Sam & Diya', flag: '🇮🇳', lv: 31, svip: 'CP2', fam: 'VIP', score: 34.0, c1: '#3b82f6', c2: '#ec4899', p1: 'S', p2: 'D' }
+      ],
+      family: [
+        { name: 'SKY KINGS', flag: '🇮🇳', lv: 12, svip: 'TOP1', fam: '88 Members', score: 982.5, c1: '#0ea5e9', c2: '#0369a1' },
+        { name: 'KINGEMPIRE', flag: '🇮🇳', lv: 11, svip: 'TOP2', fam: '74 Members', score: 814.2, c1: '#38bdf8', c2: '#1e3a8a' },
+        { name: 'HAPPY LIFE', flag: '🇦🇺', lv: 10, svip: 'TOP3', fam: '69 Members', score: 645.8, c1: '#2dd4bf', c2: '#115e59' },
+        { name: 'asd family', flag: '🇮🇳', lv: 9, svip: '', fam: '62 Members', score: 512.4, c1: '#6366f1', c2: '#312e81' },
+        { name: 'khan ki family', flag: '🇮🇳', lv: 9, svip: '', fam: '55 Members', score: 420.1, c1: '#f59e0b', c2: '#92400e' },
+        { name: 'UP71 ROYAL', flag: '🇮🇳', lv: 8, svip: '', fam: '51 Members', score: 338.9, c1: '#8b5cf6', c2: '#4c1d95' },
+        { name: 'dhadkan', flag: '🇮🇳', lv: 8, svip: '', fam: '48 Members', score: 274.6, c1: '#ec4899', c2: '#831843' },
+        { name: 'PANDA GANG', flag: '🇮🇳', lv: 7, svip: '', fam: '44 Members', score: 218.0, c1: '#10b981', c2: '#065f46' },
+        { name: 'ZIDDIBRAND', flag: '🇮🇳', lv: 7, svip: '', fam: '39 Members', score: 175.3, c1: '#f97316', c2: '#9a3412' },
+        { name: 'Hydra', flag: '🇮🇳', lv: 6, svip: '', fam: '36 Members', score: 142.8, c1: '#64748b', c2: '#1e293b' },
+        { name: 'MAFIYA', flag: '🇹🇷', lv: 6, svip: '', fam: '32 Members', score: 112.5, c1: '#ef4444', c2: '#7f1d1d' },
+        { name: 'MR-MRS', flag: '🇮🇳', lv: 5, svip: '', fam: '28 Members', score: 89.4, c1: '#eab308', c2: '#854d0e' }
+      ]
+    };
+
+    /* ============================================================
+     * HELPER RENDERERS (Avatars, Winged SVG Frames, Scores)
+     * ============================================================ */
+    function formatScore(val) {
+      if (val >= 1000) return `${(val / 1000).toFixed(2)}B`;
+      return `${val.toFixed(1)}M`;
+    }
+
+    function avatarHTML(item, size = 44, isRankTop = false) {
+      if (activeCat === 'couple') {
+        const s = isRankTop ? 36 : 28;
+        return `
+          <div class="relative flex items-center justify-center shrink-0">
+            <div class="rounded-full flex items-center justify-center font-black text-white border-2 border-white/90 shadow" style="width:${s}px;height:${s}px;background:${item.c1};font-size:${isRankTop ? 13 : 11}px;">${item.p1}</div>
+            <div class="-ml-2.5 rounded-full flex items-center justify-center font-black text-white border-2 border-white/90 shadow" style="width:${s}px;height:${s}px;background:${item.c2};font-size:${isRankTop ? 13 : 11}px;">${item.p2}</div>
+            <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 text-[10px] drop-shadow">💖</span>
+          </div>`;
+      }
+      if (activeCat === 'family') {
+        const s = isRankTop ? 48 : size;
+        return `
+          <div class="flex items-center justify-center shrink-0" style="width:${s}px;height:${s}px;">
+            <svg viewBox="0 0 48 48" class="w-full h-full drop-shadow">
+              <defs>
+                <linearGradient id="fam-${item.lv}" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="${item.c1}"/>
+                  <stop offset="100%" stop-color="${item.c2}"/>
+                </linearGradient>
+              </defs>
+              <path d="M24 3L6 10v13c0 11 7.6 19.8 18 22 10.4-2.2 18-11 18-22V10L24 3z" fill="url(#fam-${item.lv})" stroke="#fef08a" stroke-width="2.2"/>
+              <text x="24" y="29" text-anchor="middle" font-size="16" font-weight="900" fill="#fff">${item.name[0]}</text>
+            </svg>
+          </div>`;
+      }
+      const radius = activeCat === 'room' ? 'rounded-2xl' : 'rounded-full';
+      return `
+        <div class="${radius} flex items-center justify-center font-black text-white border-2 border-white/75 shrink-0 shadow-md" style="width:${size}px;height:${size}px;background:linear-gradient(135deg,${item.c1},${item.c2});font-size:${Math.round(size * 0.42)}px;">
+          ${item.name[0].toUpperCase()}
+        </div>`;
+    }
+
+    function wingedFrameSVG(rank) {
+      const colors = rank === 1
+        ? ['#fef08a', '#f59e0b', '#be123c']
+        : rank === 2
+          ? ['#f1f5f9', '#94a3b8', '#475569']
+          : ['#fed7aa', '#d97706', '#9a3412'];
+      const [cLight, cMid, cAccent] = colors;
+      return `
+        <svg viewBox="0 0 120 100" class="w-full h-full pointer-events-none">
+          <!-- Left Wing -->
+          <path d="M26 52 C10 42, 6 24, 14 14 C16 26, 22 32, 30 38 C18 38, 12 44, 14 54 C20 50, 26 52, 30 56 Z" fill="${cLight}" stroke="${cMid}" stroke-width="1"/>
+          <!-- Right Wing -->
+          <path d="M94 52 C110 42, 114 24, 106 14 C104 26, 98 32, 90 38 C102 38, 108 44, 106 54 C100 50, 94 52, 90 56 Z" fill="${cLight}" stroke="${cMid}" stroke-width="1"/>
+          <!-- Crown -->
+          <path d="M46 18 L50 6 L60 13 L70 6 L74 18 Z" fill="${cLight}" stroke="${cMid}" stroke-width="1.2"/>
+          <!-- Outer Ring -->
+          <circle cx="60" cy="52" r="30" fill="none" stroke="${cLight}" stroke-width="3.5"/>
+          <circle cx="60" cy="52" r="27" fill="none" stroke="${cMid}" stroke-width="1.5"/>
+          ${rank === 1 ? `<rect x="40" y="75" width="40" height="14" rx="7" fill="${cAccent}" stroke="${cLight}" stroke-width="1.2"/><text x="60" y="85" text-anchor="middle" font-size="8.5" font-weight="900" fill="#fef08a">Top 1</text>` : ''}
+        </svg>`;
+    }
+
+    function renderTimeFilters() {
+      const filters = activeCat === 'room' ? ['Hour', 'Day', 'Week', 'Month'] : ['Day', 'Week', 'Month'];
+      if (!filters.includes(activeTime)) activeTime = 'Day';
+      document.getElementById('time-filter-bar').innerHTML = filters.map(t => `
+        <button
+          type="button"
+          onclick="switchTime('${t}')"
+          class="filter-pill flex-1 py-1.5 rounded-full text-xs font-semibold ${t === activeTime ? 'active' : 'text-white/75'}"
+        >${t}</button>
+      `).join('');
+    }
+
+    function renderAll() {
+      const mult = TIME_MULTIPLIER[activeTime] || 1;
+      const list = BASE_DATA[activeCat].map(item => ({
+        ...item,
+        displayScore: formatScore(item.score * mult)
+      }));
+
+      const [r1, r2, r3] = list;
+      const podium = document.getElementById('podium-section');
+      podium.classList.remove('animate-switch');
+      void podium.offsetWidth;
+      podium.classList.add('animate-switch');
+
+      podium.innerHTML = `
+        <div class="grid grid-cols-3 items-end gap-1.5 pt-2">
+          <!-- RANK 2 (Left) -->
+          <div onclick="openProfile('${r2.name.replace(/'/g, "\\'")}')" class="flex flex-col items-center cursor-pointer active:scale-95 transition">
+            <div class="relative w-24 h-20 flex items-center justify-center mb-[-14px] z-10">
+              <div class="relative mt-1">${avatarHTML(r2, 48, true)}</div>
+              <div class="absolute inset-0">${wingedFrameSVG(2)}</div>
+            </div>
+            <div class="pedestal w-full pt-5 pb-2.5 px-1.5 flex flex-col items-center text-center min-h-[116px]">
+              <div class="pedestal-rim"></div>
+              <div class="text-[11px] font-bold text-white truncate w-full">${r2.flag} ${r2.name}</div>
+              <div class="mt-1 flex items-center justify-center gap-1 flex-wrap">
+                <span class="badge-lv bg-pink-500">LV.${r2.lv}</span>
+                ${r2.fam ? `<span class="badge-fam">${r2.fam}</span>` : ''}
+              </div>
+              <div class="mt-auto pt-1.5 flex items-center gap-1 text-[11px] font-extrabold text-yellow-200">
+                <span class="w-3.5 h-3.5 rounded-full bg-yellow-400 text-[#451a03] text-[8px] font-black flex items-center justify-center">N</span>
+                ${r2.displayScore}
+              </div>
+            </div>
+          </div>
+
+          <!-- RANK 1 (Center Elevated) -->
+          <div onclick="openProfile('${r1.name.replace(/'/g, "\\'")}')" class="flex flex-col items-center cursor-pointer active:scale-95 transition">
+            <div class="relative w-28 h-24 flex items-center justify-center mb-[-16px] z-10">
+              <div class="relative mt-1">${avatarHTML(r1, 56, true)}</div>
+              <div class="absolute inset-0">${wingedFrameSVG(1)}</div>
+            </div>
+            <div class="pedestal w-full pt-6 pb-3 px-1.5 flex flex-col items-center text-center min-h-[140px]">
+              <div class="pedestal-rim"></div>
+              <div class="text-xs font-extrabold text-white truncate w-full">${r1.flag} ${r1.name}</div>
+              <div class="mt-1 flex items-center justify-center gap-1 flex-wrap">
+                <span class="badge-lv bg-gradient-to-r from-orange-500 to-amber-500">LV.${r1.lv}</span>
+                ${r1.svip ? `<span class="badge-svip">${r1.svip}</span>` : ''}
+              </div>
+              ${r1.fam ? `<span class="badge-fam mt-1">${r1.fam}</span>` : ''}
+              <div class="mt-auto pt-1.5 flex items-center gap-1 text-xs font-black text-yellow-200">
+                <span class="w-4 h-4 rounded-full bg-yellow-400 text-[#451a03] text-[9px] font-black flex items-center justify-center">N</span>
+                ${r1.displayScore}
+              </div>
+            </div>
+          </div>
+
+          <!-- RANK 3 (Right) -->
+          <div onclick="openProfile('${r3.name.replace(/'/g, "\\'")}')" class="flex flex-col items-center cursor-pointer active:scale-95 transition">
+            <div class="relative w-24 h-20 flex items-center justify-center mb-[-14px] z-10">
+              <div class="relative mt-1">${avatarHTML(r3, 48, true)}</div>
+              <div class="absolute inset-0">${wingedFrameSVG(3)}</div>
+            </div>
+            <div class="pedestal w-full pt-5 pb-2.5 px-1.5 flex flex-col items-center text-center min-h-[104px]">
+              <div class="pedestal-rim"></div>
+              <div class="text-[11px] font-bold text-white truncate w-full">${r3.flag} ${r3.name}</div>
+              <div class="mt-1 flex items-center justify-center gap-1 flex-wrap">
+                <span class="badge-lv bg-amber-600">LV.${r3.lv}</span>
+                ${r3.fam ? `<span class="badge-fam">${r3.fam}</span>` : ''}
+              </div>
+              <div class="mt-auto pt-1.5 flex items-center gap-1 text-[11px] font-extrabold text-yellow-200">
+                <span class="w-3.5 h-3.5 rounded-full bg-yellow-400 text-[#451a03] text-[8px] font-black flex items-center justify-center">N</span>
+                ${r3.displayScore}
+              </div>
+            </div>
+          </div>
+        </div>`;
+
+      // Render Ranks 4..N
+      const listEl = document.getElementById('list-section');
+      listEl.classList.remove('animate-switch');
+      void listEl.offsetWidth;
+      listEl.classList.add('animate-switch');
+
+      listEl.innerHTML = list.slice(3).map((item, idx) => `
+        <button
+          type="button"
+          onclick="openProfile('${item.name.replace(/'/g, "\\'")}')"
+          class="w-full px-3 py-2.5 rounded-2xl bg-black/22 hover:bg-white/10 border border-white/10 flex items-center justify-between gap-2.5 text-left active:scale-[0.985] transition"
+        >
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-6 text-center text-sm font-extrabold text-white/85 shrink-0">${idx + 4}</span>
+            ${avatarHTML(item, 42, false)}
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs shrink-0">${item.flag}</span>
+                <span class="text-[13px] font-bold text-white truncate">${item.name}</span>
+              </div>
+              <div class="mt-1 flex items-center gap-1 flex-wrap">
+                <span class="badge-lv bg-gradient-to-r from-purple-500 to-pink-500">LV.${item.lv}</span>
+                ${item.svip ? `<span class="badge-svip">${item.svip}</span>` : ''}
+                ${item.fam ? `<span class="badge-fam">${item.fam}</span>` : ''}
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <span class="w-4 h-4 rounded-full bg-gradient-to-br from-yellow-200 to-amber-500 text-[#451a03] text-[9px] font-black flex items-center justify-center shadow">N</span>
+            <span class="text-xs font-extrabold text-yellow-200 tabular-nums">${item.displayScore}</span>
+          </div>
+        </button>
+      `).join('');
+
+      // Update Sticky Bottom My Rank Bar
+      const myRankEl = document.getElementById('my-rank-num');
+      const myScoreEl = document.getElementById('my-rank-score');
+      if (activeTime === 'Week') {
+        myRankEl.textContent = '50+';
+        myScoreEl.textContent = '31,050';
+      } else {
+        myRankEl.textContent = '--';
+        myScoreEl.textContent = '0';
+      }
+    }
+
+    /* ============================================================
+     * INTERACTIONS
+     * ============================================================ */
+    function switchCategory(cat) {
+      activeCat = cat;
+      const shell = document.getElementById('app-shell');
+      shell.className = `ranking-shell theme-${cat}`;
+
+      document.querySelectorAll('.cat-tab').forEach(btn => {
+        const isActive = btn.dataset.cat === cat;
+        btn.classList.toggle('active', isActive);
+        btn.classList.toggle('font-extrabold', isActive);
+        btn.classList.toggle('text-white', isActive);
+        btn.classList.toggle('text-white/65', !isActive);
+      });
+
+      renderTimeFilters();
+      renderAll();
+      document.getElementById('scroll-container').scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchTime(time) {
+      activeTime = time;
+      renderTimeFilters();
+      renderAll();
+    }
+
+    function openProfile(name) {
+      showToast(`Opening profile for ${name}`);
+    }
+
+    function locateMe() {
+      const rank = activeTime === 'Week' ? '50+ (31,050 coins)' : 'Unranked (0 coins)';
+      showToast(`Your rank on ${activeCat.toUpperCase()} (${activeTime}): ${rank}`);
+    }
+
+    function openModal(type) {
+      const title = document.getElementById('modal-title');
+      const body = document.getElementById('modal-body');
+
+      if (type === 'rules') {
+        title.textContent = 'Ranking Rules';
+        body.innerHTML = `
+          <p><strong>• Wealth:</strong> Ranked by total coins spent on virtual gifts across SKY CHAT rooms.</p>
+          <p><strong>• Room:</strong> Ranked by total gift value received inside a voice room.</p>
+          <p><strong>• Charm:</strong> Ranked by total charm points received by a host or user.</p>
+          <p><strong>• Couple:</strong> Ranked by combined intimacy & gifting score between linked partners.</p>
+          <p><strong>• Family:</strong> Ranked by collective member contributions in the selected cycle.</p>
+        `;
+      } else if (type === 'history') {
+        title.textContent = 'Last Cycle Champions';
+        body.innerHTML = `
+          <div class="p-2.5 rounded-xl bg-white/5 border border-white/10 flex justify-between items-center">
+            <span>🥇 <strong>rawdy</strong> (Wealth)</span>
+            <span class="text-yellow-300 font-bold">390.4M</span>
+          </div>
+          <div class="p-2.5 rounded-xl bg-white/5 border border-white/10 flex justify-between items-center">
+            <span>🥇 <strong>Jaane's Room</strong> (Room)</span>
+            <span class="text-purple-300 font-bold">188.1M</span>
+          </div>
+          <div class="p-2.5 rounded-xl bg-white/5 border border-white/10 flex justify-between items-center">
+            <span>🥇 <strong>King & Queen</strong> (Couple)</span>
+            <span class="text-pink-300 font-bold">420.0M</span>
+          </div>
+        `;
+      } else if (type === 'rewards') {
+        title.textContent = 'Top 1–3 Cycle Rewards';
+        body.innerHTML = `
+          <div class="p-2.5 rounded-xl bg-amber-500/15 border border-yellow-400/35">
+            <div class="font-bold text-yellow-300">👑 Rank 1 Champion</div>
+            <div class="text-[11px] text-gray-200 mt-0.5">Golden Winged Frame (7d) • Entrance Car • 500,000 Coins</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-400/15 border border-slate-300/30">
+            <div class="font-bold text-slate-200">🥈 Rank 2 Runner-Up</div>
+            <div class="text-[11px] text-gray-200 mt-0.5">Silver Winged Frame (5d) • 250,000 Coins</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-orange-500/15 border border-orange-400/30">
+            <div class="font-bold text-orange-300">🥉 Rank 3 Winner</div>
+            <div class="text-[11px] text-gray-200 mt-0.5">Bronze Winged Frame (3d) • 100,000 Coins</div>
+          </div>
+        `;
+      }
+      document.getElementById('sc-modal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('sc-modal').classList.remove('open');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    /* ============================================================
+     * 60FPS FLOATING GOLDEN DUST PARTICLES
+     * ============================================================ */
+    const canvas = document.getElementById('dust-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      const shell = document.getElementById('app-shell');
+      canvas.width = shell.clientWidth;
+      canvas.height = shell.clientHeight;
+    }
+
+    function initDust() {
+      particles = Array.from({ length: 26 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.7 + 0.5,
+        vy: Math.random() * 0.35 + 0.12,
+        vx: (Math.random() - 0.5) * 0.2,
+        alpha: Math.random() * 0.55 + 0.2
+      }));
+      animateDust();
+    }
+
+    function animateDust() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => {
+        p.y -= p.vy;
+        p.x += p.vx;
+        if (p.y < -6) {
+          p.y = canvas.height + 6;
+          p.x = Math.random() * canvas.width;
+        }
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(254, 240, 138, ${p.alpha})`;
+        ctx.fill();
+      });
+      requestAnimationFrame(animateDust);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    window.onload = function () {
+      resizeCanvas();
+      initDust();
+      renderTimeFilters();
+      renderAll();
+    };
+  </script>
+</body>
+</html>
