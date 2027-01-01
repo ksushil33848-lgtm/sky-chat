@@ -10,7 +10,7 @@
 
   function safe(k){return String(k||'').replace(/[.#$\[\]\/]/g,'_');}
   function myId(){return safe(userData&&userData.uid);}
-  function signedIn(){return !!(db&&currentUser&&!currentUser.isGuest&&/^\d{7}$/.test(String(userData.uid||'')));}
+  function signedIn(){return !!(db&&currentUser&&!currentUser.isGuest&&/^\d{6,7}$/.test(String(userData.uid||'')));}
   // saare din India time (UTC+5:30) ke hisaab se
   function today(){return Math.floor((skyServerNow()+IST)/DAY);}
   function monday(d){return d-((d+3)%7);}
@@ -122,7 +122,7 @@
       if(!n)return {ok:false,message:'Last week koi level pura nahi hua'};
       if(ids.length>L[n-1][4])return {ok:false,message:'Max '+L[n-1][4]+' partner'};
       return Promise.all(ids.map(function(id){return val('uidIndex/'+id);})).then(function(found){
-        var bad=ids.filter(function(id,i){return !/^\d{7}$/.test(id)||!found[i];});
+        var bad=ids.filter(function(id,i){return !/^\d{6,7}$/.test(id)||!found[i];});
         if(bad.length)return {ok:false,message:'Ye ID nahi mili: '+bad.join(', ')};
         var obj={};ids.forEach(function(id){obj[id]=true;});
         return db.ref(ROOT+'Partners/'+dayKey(last)+'/'+me).set(obj).then(function(){return {ok:true,message:'Partners save ho gaye'};});
