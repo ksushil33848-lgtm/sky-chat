@@ -333,7 +333,7 @@
         </div>
         <button
           type="button"
-          onclick="chargeEnergy(25)"
+          onclick="openGifts()"
           class="px-3 py-0.5 rounded-full bg-gradient-to-b from-yellow-200 to-amber-500 text-[#180f00] text-[11px] font-black shadow active:scale-90 transition shrink-0"
         >
           Go
@@ -384,10 +384,10 @@
           </div>
           <button
             type="button"
-            onclick="chargeEnergy(25)"
+            onclick="openGifts()"
             class="mt-2 px-2 py-1 rounded-lg bg-gradient-to-b from-amber-300 via-yellow-400 to-amber-600 text-[#180f00] text-[9px] font-black leading-tight shadow-[0_3px_10px_rgba(245,158,11,0.45)] active:scale-90 transition text-center"
           >
-            +25%<br />Charge
+            Send<br />Gift
           </button>
         </aside>
 
@@ -421,6 +421,8 @@
             </svg>
           </div>
         </div>
+
+        <div id="live-coins" class="mt-2 text-xs font-extrabold text-yellow-300 tabular-nums"></div>
 
         <!-- LIVE RESET COUNTDOWN -->
         <div class="mt-2 flex items-center gap-1.5 text-xs font-semibold text-cyan-100/90">
@@ -896,7 +898,7 @@
       if (type === 'help') {
         title.textContent = 'Rocket Event Rules';
         body.innerHTML = `
-          <p><strong>1. Charge the Rocket:</strong> Send gifts inside a SKY CHAT room (or tap <strong>+25% Charge</strong> to test) to fill the energy battery to 100%.</p>
+          <p><strong>1. Charge the Rocket:</strong> Send gifts inside a SKY CHAT room : LV.1 = 3M, LV.2 = 6M, LV.3 = 12M, LV.4 = 20M, LV.5 = 30M coins.</p>
           <p><strong>2. Rocket Levels (LV.1–LV.5):</strong> Higher levels unlock bigger hidden jackpots, rare frames, and exclusive room themes.</p>
           <p><strong>3. Rewards:</strong> Top 3 contributors and lucky users <strong>IN ROOM</strong> receive rewards automatically when the rocket launches.</p>
         `;
@@ -1021,7 +1023,27 @@
       renderRewards();
       renderRanking();
       startCountdown();
+      liveRocket(true);
+      setInterval(liveRocket, 1000);
     };
+
+    /* Room ka asli rocket data */
+    function openGifts() {
+      const room = window.parent;
+      room.openModal('giftModal');
+      room.closeRocketEvent();
+    }
+    function liveRocket(first) {
+      let s;
+      try { s = window.parent.parent.skyRocketGet(); } catch (e) { return; }
+      if (first === true) selectLevel(s.level);
+      const target = s.targets[state.level - 1];
+      const coins = state.level === s.level ? s.coins : 0;
+      const pct = state.level === s.level ? s.pct : 0;
+      document.getElementById('battery-fill').style.height = pct + '%';
+      document.getElementById('energy-pct').textContent = pct + '%';
+      document.getElementById('live-coins').textContent = '🪙 ' + coins.toLocaleString() + ' / ' + target.toLocaleString();
+    }
   </script>
 </body>
 </html>
