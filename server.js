@@ -20,6 +20,38 @@ const BLOCKED_FILES = new Set([
 
 app.disable('x-powered-by');
 
+// Room photo relay: photo turant room ke users ko bheji jati hai, kahin save nahi hoti
+const photoRooms = new Map();
+
+app.get('/api/photo/:room', (req, res) => {
+  const { room } = req.params;
+  res.writeHead(200, {
+    'Content-Type': 'text/event-stream',
+    'Cache-Control': 'no-cache',
+    'X-Accel-Buffering': 'no',
+  });
+  res.write(': connected\n\n');
+  if (!photoRooms.has(room)) photoRooms.set(room, new Set());
+  photoRooms.get(room).add(res);
+  const ping = setInterval(() => res.write(': ping\n\n'), 25000);
+  req.on('close', () => {
+    clearInterval(ping);
+    const clients = photoRooms.get(room);
+    if (!clients) return;
+    clients.delete(res);
+    if (!clients.size) photoRooms.delete(room);
+  });
+});
+
+app.post('/api/photo/:room', express.json({ limit: '200kb' }), (req, res) => {
+  const img = String(req.body?.img || '');
+  if (!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(img)) return res.sendStatus(400);
+  const name = String(req.body?.name || 'User').replace(/[<>"'&\\\r\n]/g, '').slice(0, 40) || 'User';
+  const event = `data: ${JSON.stringify({ name, img })}\n\n`;
+  for (const client of photoRooms.get(req.params.room) || []) client.write(event);
+  res.sendStatus(204);
+});
+
 app.use((req, res, next) => {
   const reqPath = req.path;
   if (
