@@ -215,6 +215,30 @@
       100% { opacity: 0; transform: scale(1.18) translateY(-18px); }
     }
 
+    /* Full-Screen Video Gift Overlay */
+    .video-gift-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 950;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #1b0b2e 0%, #05020a 100%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .video-gift-overlay.show {
+      display: flex;
+      opacity: 1;
+    }
+    .video-gift-overlay video {
+      width: 100%;
+      height: 100%;
+      max-width: 480px;
+      object-fit: cover;
+      display: block;
+    }
+
     /* Emoji Popover */
     .emoji-popover {
       position: absolute;
@@ -280,6 +304,16 @@
     <div id="giftBurst" class="gift-burst">
       <div id="giftBurstIcon" class="text-7xl drop-shadow-[0_0_28px_rgba(0,187,249,0.75)]">🎁</div>
       <div id="giftBurstText" class="px-4 py-1.5 rounded-full bg-gradient-to-r from-[#7b2cbf] via-[#ec4899] to-[#00bbf9] text-white text-xs font-extrabold shadow-xl"></div>
+    </div>
+
+    <!-- Full-Screen Luxury Video Gift Overlay -->
+    <div id="videoGiftOverlay" class="video-gift-overlay">
+      <video id="videoGiftPlayer" playsinline webkit-playsinline preload="auto"></video>
+      <div class="absolute top-6 left-4 right-14 z-10 flex items-center pointer-events-none">
+        <div id="videoGiftBanner" class="px-3.5 py-1.5 rounded-full bg-black/55 backdrop-blur-md border border-amber-400/70 text-amber-200 text-xs font-extrabold shadow-[0_0_20px_rgba(251,191,36,0.45)] truncate max-w-full"></div>
+      </div>
+      <button id="videoGiftCloseBtn" type="button" onclick="stopVideoGift()" aria-label="Skip gift animation" class="absolute top-6 right-4 z-20 w-8 h-8 rounded-full bg-black/55 backdrop-blur-md border border-white/25 text-white text-xs font-black flex items-center justify-center active:scale-90 transition">✕</button>
+      <button id="videoGiftUnmuteBtn" type="button" onclick="unmuteVideoGift()" class="hidden absolute bottom-8 left-1/2 -translate-x-1/2 z-20 px-4 py-2 rounded-full bg-gradient-to-r from-amber-400 to-yellow-500 text-[#1b1102] text-xs font-black shadow-[0_0_20px_rgba(251,191,36,0.7)] active:scale-95 transition">🔊 Sound On</button>
     </div>
 
     <!-- ===================== 1. TOP ROOM HEADER ===================== -->
@@ -668,6 +702,15 @@
             </div>
             <div class="text-[10px] font-bold text-white mt-2 leading-tight">Recharge</div>
             <div class="text-[9px] text-amber-300">Wallet</div>
+          </button>
+
+          <!-- New Year 2027 (Full-Screen Video Gift) -->
+          <button onclick="selectGift('New Year 2027', 5000000, '🎆', this)" class="gift-opt relative flex flex-col items-center p-2 rounded-2xl border border-amber-400/50 bg-gradient-to-b from-purple-900/55 via-red-950/45 to-amber-900/35 text-center active:scale-95 transition shadow-[0_0_12px_rgba(251,191,36,0.22)]">
+            <span class="absolute top-1 left-1 px-1 py-[1px] rounded bg-gradient-to-r from-amber-400 to-yellow-300 text-[#1a1103] text-[6.5px] font-black leading-none">VIDEO</span>
+            <span class="absolute top-1 right-1 px-1 py-[1px] rounded bg-red-500 text-white text-[6.5px] font-black leading-none">2027</span>
+            <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-red-600/80 via-purple-700/70 to-amber-500/75 border border-amber-300/60 flex items-center justify-center text-2xl shadow-inner">🎁</div>
+            <div class="text-[10px] font-bold text-amber-200 mt-1 truncate w-full">New Year 2027</div>
+            <div class="text-[9px] font-extrabold text-amber-300">5000000</div>
           </button>
 
           <!-- SKY Rocket -->
@@ -1434,14 +1477,23 @@
         if (data.message && typeof data.message === 'object') {
           const m = data.message;
           const mType = m.type === 'gift' || m.g ? 'gift' : (m.type === 'system' ? 'system' : 'msg');
+          const mText = String(m.t || m.text || '');
           chatMessages.push({
             type: mType,
             user: String(m.n || m.name || 'User'),
-            text: escapeHtml(m.t || m.text || ''),
+            text: escapeHtml(mText),
             img: m.img || ''
           });
           if (chatMessages.length > 100) chatMessages.shift();
           renderChat();
+          if (mType === 'gift' && typeof VIDEO_GIFTS === 'object') {
+            const vGiftName = Object.keys(VIDEO_GIFTS).find(name => mText.includes('sent ' + name + ' x'));
+            const msgAge = m.time ? Math.abs(Date.now() - Number(m.time)) : 0;
+            const isRecentEcho = lastLocalVideoGift.name === vGiftName && (Date.now() - lastLocalVideoGift.at) < 5000;
+            if (vGiftName && msgAge < 15000 && !isRecentEcho) {
+              playVideoGift(vGiftName, mText);
+            }
+          }
         }
         if (typeof data.micMuted === 'boolean') {
           myMicOn = !data.micMuted;
@@ -1537,6 +1589,77 @@
       void layer.offsetWidth;
       layer.classList.add('show');
       setTimeout(() => layer.classList.remove('show'), 1650);
+    }
+
+    // Full-Screen Luxury Video Gifts Registry
+    const VIDEO_GIFTS = {
+      'New Year 2027': {
+        src: 'public/assets/aistudio/gemini_generated_video_cc11ac6c_f8307d09.mp4',
+        icon: '🎆'
+      }
+    };
+    let videoGiftTimer = null;
+    let lastLocalVideoGift = { name: '', at: 0 };
+
+    function stopVideoGift() {
+      if (videoGiftTimer) { clearTimeout(videoGiftTimer); videoGiftTimer = null; }
+      const overlay = document.getElementById('videoGiftOverlay');
+      const player = document.getElementById('videoGiftPlayer');
+      const unmuteBtn = document.getElementById('videoGiftUnmuteBtn');
+      if (unmuteBtn) unmuteBtn.classList.add('hidden');
+      if (player) {
+        try { player.pause(); player.currentTime = 0; } catch (e) {}
+      }
+      if (overlay) overlay.classList.remove('show');
+    }
+
+    function unmuteVideoGift() {
+      const player = document.getElementById('videoGiftPlayer');
+      const unmuteBtn = document.getElementById('videoGiftUnmuteBtn');
+      if (player) {
+        player.muted = false;
+        player.volume = 1;
+        const p = player.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      }
+      if (unmuteBtn) unmuteBtn.classList.add('hidden');
+    }
+
+    function playVideoGift(giftName, bannerText) {
+      if (!effectsOn) return;
+      const cfg = VIDEO_GIFTS[giftName];
+      const overlay = document.getElementById('videoGiftOverlay');
+      const player = document.getElementById('videoGiftPlayer');
+      const banner = document.getElementById('videoGiftBanner');
+      const unmuteBtn = document.getElementById('videoGiftUnmuteBtn');
+      if (!cfg || !overlay || !player) return;
+
+      if (videoGiftTimer) { clearTimeout(videoGiftTimer); videoGiftTimer = null; }
+      if (unmuteBtn) unmuteBtn.classList.add('hidden');
+      if (banner) banner.textContent = bannerText || `${cfg.icon} ${giftName}`;
+
+      if (player.getAttribute('data-src') !== cfg.src) {
+        player.src = cfg.src;
+        player.setAttribute('data-src', cfg.src);
+      }
+      player.currentTime = 0;
+      player.muted = false;
+      player.volume = 1;
+      player.onended = stopVideoGift;
+      player.onerror = stopVideoGift;
+
+      overlay.classList.add('show');
+      const playPromise = player.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          // Remote listeners without direct tap gesture fall back to muted autoplay + Sound On button
+          player.muted = true;
+          if (unmuteBtn) unmuteBtn.classList.remove('hidden');
+          const p2 = player.play();
+          if (p2 && typeof p2.catch === 'function') p2.catch(() => stopVideoGift());
+        });
+      }
+      videoGiftTimer = setTimeout(stopVideoGift, 20000);
     }
 
     // Mic UI & Toggle
@@ -2266,7 +2389,12 @@
       if (!res || !res.broadcasted) {
         addChat('gift', CURRENT_USER, giftMsg);
       }
-      showGiftBurst(selectedGift.icon || '🎁', `${selectedGift.name} x${selectedCombo}`);
+      if (VIDEO_GIFTS[selectedGift.name]) {
+        lastLocalVideoGift = { name: selectedGift.name, at: Date.now() };
+        playVideoGift(selectedGift.name, giftMsg);
+      } else {
+        showGiftBurst(selectedGift.icon || '🎁', `${selectedGift.name} x${selectedCombo}`);
+      }
       closeModal('giftModal');
       showToast(`Sent ${selectedGift.name} x${selectedCombo} to ${target}!`);
     }
