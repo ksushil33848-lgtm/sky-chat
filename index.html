@@ -3685,13 +3685,13 @@ let toastTimer = null;
             <svg class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
           </div>
 
-          <div onclick="showToast('Official Event: 0 unread')" class="glass-card rounded-2xl p-3.5 flex items-center gap-3 cursor-pointer">
+          <div id="skyOfficialRow" onclick="skyOpenOfficial()" class="glass-card rounded-2xl p-3.5 flex items-center gap-3 cursor-pointer">
             <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#3a86ff] to-[#00bbf9] flex items-center justify-center text-white shrink-0">
               <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 013 3h-15a3 3 0 013-3m9 0v-3.375c0-.621-.503-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.007 0H9.497"/></svg>
             </div>
             <div class="flex-1">
-              <p class="text-sm font-bold text-white">Official Event</p>
-              <p class="text-[11px] text-slate-400">0 unread</p>
+              <p class="text-sm font-bold text-white">Official Notification</p>
+              <p data-unread class="text-[11px] text-slate-400">0 unread</p>
             </div>
             <svg class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
           </div>
@@ -7989,6 +7989,7 @@ var skyAdd=addCoins; addCoins=function(a){skyAdd(a);skyMeRefresh();};
     if($('skySocialBox'))return skyCloseSocialList();
     if($('skyFamilyFrame'))return skyCloseCreateFamily();
     if($('skySupportFrame'))return skyCloseRoomSupport();
+    if($('skyOfficialBox'))return skyCloseOfficial();
     if($('skyLevelFrame'))return skyCloseLevel();
     if($('skyRankingFrame'))return skyCloseRanking();
     if($('skyEditFrame'))return skyCloseEdit();
@@ -8040,5 +8041,6 @@ var skyAdd=addCoins; addCoins=function(a){skyAdd(a);skyMeRefresh();};
 })();
 </script>
 <script src="room-support.js?v=4"></script>
+<script src="coin-notify.js?v=1"></script>
 </body>
 </html>
