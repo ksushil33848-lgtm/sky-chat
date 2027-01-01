@@ -13,35 +13,43 @@
       margin: 0;
       padding: 0;
       font-family: 'Inter', sans-serif;
-      background: radial-gradient(circle at 50% 10%, #0f5c56 0%, #062a26 55%, #02110f 100%);
+      background: transparent;
       color: #f8fafc;
       overflow: hidden;
     }
     body {
       display: flex;
-      align-items: center;
+      align-items: flex-end;
       justify-content: center;
+      padding: 0;
+    }
+    body.standalone {
+      background: radial-gradient(circle at 50% 10%, #0f5c56 0%, #062a26 55%, #02110f 100%);
+      align-items: center;
+      padding: 16px 0;
     }
 
-    /* 9:16 Phone Shell */
+    /* Compact Bottom-Docked Game Sheet */
     .phone-shell {
       width: 100%;
       max-width: 430px;
-      height: 100dvh;
-      max-height: 920px;
+      height: auto;
+      max-height: 100dvh;
       background: linear-gradient(180deg, #0c4a46 0%, #0f5c56 48%, #083330 100%);
       position: relative;
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      box-shadow: 0 25px 70px rgba(0,0,0,0.85), 0 0 0 2px rgba(251,191,36,0.45);
+      border-radius: 24px 24px 0 0;
+      border: 2px solid #d97706;
+      border-bottom: 0;
+      box-shadow: 0 -10px 35px rgba(0,0,0,0.65), 0 0 0 1px rgba(251,191,36,0.35);
     }
-    @media (min-width: 640px) {
-      .phone-shell {
-        height: 840px;
-        border-radius: 36px;
-        border: 3px solid #d97706;
-      }
+    body.standalone .phone-shell {
+      max-height: calc(100dvh - 32px);
+      border-radius: 28px;
+      border-bottom: 2px solid #d97706;
+      box-shadow: 0 25px 70px rgba(0,0,0,0.85), 0 0 0 2px rgba(251,191,36,0.45);
     }
 
     /* Brushed Metallic Gold Machine Frame */
@@ -60,9 +68,13 @@
       filter: drop-shadow(0 3px 0 #78350f) drop-shadow(0 4px 10px rgba(251,191,36,0.65));
     }
 
-    /* Marquee Bulbs */
+    /* Marquee Bulbs (Alternating Yellow & Red) */
     @keyframes bulbBlink {
       0%, 100% { opacity: 1; transform: scale(1.1); box-shadow: 0 0 8px #fde047, 0 0 14px #f59e0b; }
+      50% { opacity: 0.35; transform: scale(0.85); box-shadow: none; }
+    }
+    @keyframes bulbBlinkRed {
+      0%, 100% { opacity: 1; transform: scale(1.1); box-shadow: 0 0 8px #ff4d4f, 0 0 14px #dc2626; }
       50% { opacity: 0.35; transform: scale(0.85); box-shadow: none; }
     }
     .marquee-bulb {
@@ -73,6 +85,8 @@
       animation: bulbBlink 1s infinite;
     }
     .marquee-bulb:nth-child(even) {
+      background: #ff4d4f;
+      animation: bulbBlinkRed 1s infinite;
       animation-delay: 0.5s;
     }
 
@@ -189,7 +203,7 @@
   <div class="phone-shell">
 
     <!-- Top Room Header -->
-    <div class="px-3 pt-2.5 pb-1.5 flex items-center justify-between text-[11px] bg-black/35 border-b border-white/10">
+    <div class="px-3 py-1.5 flex items-center justify-between text-[11px] bg-black/35 border-b border-white/10">
       <div class="flex items-center gap-2 min-w-0">
         <div class="w-7 h-7 rounded-full bg-gradient-to-br from-amber-400 to-emerald-500 flex items-center justify-center font-black text-slate-950 text-[10px] shrink-0">LF</div>
         <div class="leading-tight min-w-0">
@@ -208,7 +222,7 @@
     </div>
 
     <!-- Top App Controls Bar -->
-    <div class="px-2.5 py-2 flex items-center justify-between gap-1.5">
+    <div class="px-2.5 py-1.5 flex items-center justify-between gap-1.5">
       <!-- Real Wallet Coin Balance Pill -->
       <div class="flex items-center gap-1 bg-slate-950/90 border border-amber-400/60 rounded-full pl-1 pr-1 py-1 shadow-lg min-w-0">
         <span class="w-6 h-6 rounded-full bg-gradient-to-br from-yellow-200 via-amber-400 to-orange-500 flex items-center justify-center text-xs shadow-inner flex-shrink-0">🪙</span>
@@ -229,7 +243,7 @@
     </div>
 
     <!-- Main Arcade Machine Area -->
-    <div class="flex-1 px-2.5 flex flex-col justify-center min-h-0 overflow-y-auto no-scrollbar">
+    <div class="px-2.5 min-h-0 overflow-y-auto no-scrollbar">
       <div class="gold-frame">
         <!-- Machine Header Banner -->
         <div class="bg-gradient-to-r from-[#083834] via-[#0f5c56] to-[#083834] rounded-t-2xl px-3 py-1.5 flex items-center justify-between border-b-2 border-amber-400/50">
@@ -292,9 +306,9 @@
               </div>
               <span id="statusLabel" class="text-[9px] font-extrabold uppercase tracking-widest text-teal-300 mt-1">BETTING TIME</span>
               <span id="timerDisplay" class="timer-digit text-4xl font-black leading-none my-0.5 tabular-nums">30</span>
-              <button id="fastSpinBtn" type="button" class="px-2.5 py-0.5 rounded-full bg-amber-400/20 hover:bg-amber-400/35 border border-amber-400/50 text-[9px] font-bold text-amber-200 transition active:scale-95">
-                Spin Now ⚡
-              </button>
+              <span class="px-2.5 py-0.5 rounded-full bg-teal-400/15 border border-teal-300/35 text-[8px] font-bold tracking-wider text-teal-100 uppercase">
+                30s Auto Loop
+              </span>
             </div>
 
             <div data-id="super_lucky" class="fruit-card card-super-lucky h-[86px] flex flex-col items-center justify-center p-1 text-center">
@@ -336,19 +350,19 @@
       </div>
 
       <!-- TODAY'S WIN Ticker -->
-      <div class="mt-2.5 flex items-center justify-between bg-[#06322b] border border-teal-400/35 rounded-xl px-3 py-1.5 shadow-inner">
+      <div class="mt-2 flex items-center justify-between bg-[#06322b] border border-teal-400/35 rounded-xl px-3 py-1.5 shadow-inner">
         <span class="text-[11px] font-extrabold tracking-wider text-amber-300">TODAY'S WIN</span>
         <span id="todaysWinEl" class="text-sm font-black font-mono text-yellow-200 bg-black/45 px-3 py-0.5 rounded-lg border border-amber-400/30 tabular-nums">0</span>
       </div>
 
       <!-- Instruction + Active Round Bet -->
-      <div class="flex items-center justify-between text-[10px] font-semibold text-teal-100/85 mt-2 mb-0.5 px-1">
+      <div class="flex items-center justify-between text-[10px] font-semibold text-teal-100/85 mt-1.5 mb-0.5 px-1">
         <span>Select Chip (100 → 50M) → Tap Fruit</span>
         <span id="roundBetEl" class="text-amber-300 font-bold tabular-nums">Bet: 0</span>
       </div>
 
       <!-- Horizontally Scrollable Bet Chip Tray (100 up to 50M for real wallet players) -->
-      <div id="chip-tray" class="flex items-center gap-2 overflow-x-auto px-1.5 py-2 no-scrollbar">
+      <div id="chip-tray" class="flex items-center gap-2 overflow-x-auto px-1.5 py-1.5 no-scrollbar">
         <button type="button" data-chip="100"      class="chip selected" style="--c1:#10b981;--c2:#065f46;">100</button>
         <button type="button" data-chip="500"      class="chip"          style="--c1:#0ea5e9;--c2:#075985;">500</button>
         <button type="button" data-chip="1000"     class="chip"          style="--c1:#22c55e;--c2:#14532d;">1K</button>
@@ -364,23 +378,8 @@
       </div>
     </div>
 
-    <!-- Bottom Milestones & Result History -->
-    <div class="px-2.5 pb-2.5 pt-1.5 space-y-2 bg-black/25 border-t border-white/10">
-      <!-- Treasure Chest Milestone Bar (tracks player's total real wins today) -->
-      <div class="relative pt-1">
-        <div class="h-2.5 bg-slate-900 rounded-full overflow-hidden border border-teal-500/35">
-          <div id="milestoneBar" class="h-full bg-gradient-to-r from-amber-400 via-yellow-300 to-orange-400 transition-all duration-500" style="width: 4%;"></div>
-        </div>
-        <div class="flex justify-between text-[9px] font-bold text-amber-200/90 mt-1 px-0.5">
-          <span class="flex flex-col items-center"><span>🎁</span>5K</span>
-          <span class="flex flex-col items-center"><span>🧰</span>50K</span>
-          <span class="flex flex-col items-center"><span>💚</span>250K</span>
-          <span class="flex flex-col items-center"><span>💎</span>1M</span>
-          <span class="flex flex-col items-center"><span>👑</span>10M</span>
-        </div>
-      </div>
-
-      <!-- Result History Strip -->
+    <!-- Result History Strip (joined directly under game & chips) -->
+    <div class="px-2.5 pb-2 pt-1 bg-black/25 border-t border-white/10">
       <div class="flex items-center gap-2 bg-[#04211c] border border-teal-400/25 rounded-xl px-2.5 py-1.5">
         <span class="text-[11px] font-extrabold text-teal-300 flex-shrink-0">Result:</span>
         <div id="resultStrip" class="flex items-center gap-2 overflow-x-auto no-scrollbar flex-1 py-0.5"></div>
@@ -438,9 +437,9 @@
         </div>
         <div class="p-4 space-y-3 text-xs text-teal-50 leading-relaxed">
           <p><strong>1.</strong> Bets use your <strong>real SKY CHAT Wallet Coins</strong>. Choose a chip (<strong>100 to 50M</strong>) and tap any fruit card.</p>
-          <p><strong>2.</strong> Each round lasts <strong>30 seconds</strong>. When the timer reaches 0 (or you tap <strong>Spin Now ⚡</strong>), the marquee spins and locks on a winning slot.</p>
+          <p><strong>2.</strong> Each round runs automatically in a strict <strong>30-second loop</strong>: 30s betting → spin → <strong>3s win list</strong> → next 30s round (only 1 result per round).</p>
           <p><strong>3.</strong> Winning payouts are credited directly to your real wallet: Strawberry x45, Mango x25, Watermelon x15, Apple x10, others x5.</p>
-          <p><strong>4.</strong> If <strong>Lucky</strong> hits, 🍊 Orange, 🍋 Lemon, 🍇 Grapes, and 🍒 Cherry all win! If <strong>Super Lucky</strong> hits, 🍎 Apple, 🍉 Watermelon, 🥭 Mango, and 🍓 Strawberry all win!</p>
+          <p><strong>4.</strong> You cannot bet directly on <strong>Lucky</strong> or <strong>Super Lucky</strong>. If <strong>Lucky</strong> hits, all top 5X bets win! If <strong>Super Lucky</strong> hits, all bottom 10X–45X bets win!</p>
         </div>
         <div class="px-4 pb-4">
           <button type="button" data-close="rulesModal" class="w-full py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs">Got It</button>
@@ -542,9 +541,11 @@
       const timerDisplay = document.getElementById('timerDisplay');
       const resultStrip = document.getElementById('resultStrip');
       const recordsList = document.getElementById('recordsList');
-      const milestoneBar = document.getElementById('milestoneBar');
       const toast = document.getElementById('toast');
       const soundBtn = document.getElementById('soundBtn');
+      try {
+        if (window.self === window.top) document.body.classList.add('standalone');
+      } catch (e) {}
 
       // Real Wallet Bridge (works from index.html Game Menu OR room.html)
       function getBridgeHost() {
@@ -702,7 +703,15 @@
         if (winAutoCloseTimer) { clearTimeout(winAutoCloseTimer); winAutoCloseTimer = null; }
         const wm = document.getElementById('winModal');
         if (wm) wm.classList.add('hidden');
+        if (!isResultOpen) return;
         isResultOpen = false;
+        isSpinning = false;
+        clearHighlight();
+        bets = {};
+        timeLeft = 30;
+        timerDisplay.textContent = '30';
+        statusLabel.textContent = 'BETTING TIME';
+        updateHUD();
       }
       function stopAllTimers() {
         stopSpinTimer();
@@ -824,8 +833,6 @@
         coinBalanceEl.textContent = balance.toLocaleString();
         todaysWinEl.textContent = todaysWin.toLocaleString();
         roundBetEl.textContent = `Bet: ${totalCurrentBet().toLocaleString()}`;
-        const pct = Math.min(100, Math.max(4, Math.round((todaysWin / 10000000) * 100)));
-        milestoneBar.style.width = pct + '%';
 
         document.querySelectorAll('.fruit-card').forEach(card => {
           const id = card.getAttribute('data-id');
@@ -910,17 +917,20 @@
       function startSpin() {
         if (isSpinning || isResultOpen) return;
         stopSpinTimer();
+        if (resultDelayTimer) { clearTimeout(resultDelayTimer); resultDelayTimer = null; }
         isSpinning = true;
+        timeLeft = 0;
+        timerDisplay.textContent = '00';
         statusLabel.textContent = 'DRAWING...';
 
         const winId = pickWeightedSlot();
         const winningIdx = SPIN_ORDER.indexOf(winId);
-        const fullLoops = 3;
+        const fullLoops = 1;
         const stepsToTarget = (winningIdx - currentHighlightIdx + SPIN_ORDER.length) % SPIN_ORDER.length;
         const totalSteps = fullLoops * SPIN_ORDER.length + stepsToTarget;
 
         let step = 0;
-        let delay = 65;
+        let delay = 42;
 
         function tick() {
           currentHighlightIdx = (currentHighlightIdx + 1) % SPIN_ORDER.length;
@@ -931,7 +941,6 @@
 
           if (step >= totalSteps) {
             stopSpinTimer();
-            isSpinning = false;
             const winningEl = setHighlight(activeSlotId);
             if (winningEl) winningEl.classList.add('winner-glow');
             const winMeta = FRUITS[activeSlotId];
@@ -941,12 +950,16 @@
                 if (gEl) gEl.classList.add('winner-glow');
               });
             }
-            resultDelayTimer = setTimeout(() => showResult(activeSlotId), 450);
+            if (resultDelayTimer) clearTimeout(resultDelayTimer);
+            resultDelayTimer = setTimeout(() => {
+              resultDelayTimer = null;
+              showResult(activeSlotId);
+            }, 200);
             return;
           }
 
-          if (totalSteps - step <= 10) delay += 38;
-          else if (totalSteps - step <= 18) delay += 12;
+          if (totalSteps - step <= 5) delay += 18;
+          else if (totalSteps - step <= 10) delay += 6;
 
           spinTimer = setTimeout(tick, delay);
         }
@@ -955,7 +968,10 @@
       }
 
       function showResult(winId) {
+        if (isResultOpen) return;
         isResultOpen = true;
+        isSpinning = false;
+        statusLabel.textContent = 'WIN LIST';
         const betSnapshot = { ...bets };
         const roundBetTotal = totalCurrentBet();
         const beforeBal = balance;
@@ -1041,7 +1057,7 @@
         `;
         document.getElementById('winModal').classList.remove('hidden');
         if (winAutoCloseTimer) clearTimeout(winAutoCloseTimer);
-        winAutoCloseTimer = setTimeout(closeWinModal, 4000);
+        winAutoCloseTimer = setTimeout(closeWinModal, 3000);
 
         if (totalWon > 0 || winId === 'lucky' || winId === 'super_lucky') {
           playWinSound(winId === 'lucky' || winId === 'super_lucky');
@@ -1049,11 +1065,10 @@
           playTone(320, 0.18, 'sine', 0.1);
         }
 
-        // Reset bets & timer for next round
+        // Clear placed bets right away; fresh 30s betting timer starts after 3s win list closes
         bets = {};
         timeLeft = 30;
-        timerDisplay.textContent = '30';
-        statusLabel.textContent = 'BETTING TIME';
+        timerDisplay.textContent = '03';
         updateHUD();
       }
 
@@ -1125,10 +1140,6 @@
       });
 
       // Controls
-      document.getElementById('fastSpinBtn').addEventListener('click', () => {
-        ensureAudioCtx();
-        if (!isSpinning && !isResultOpen) startSpin();
-      });
       document.getElementById('openWalletBtn').addEventListener('click', openRealWallet);
       document.getElementById('closeGameBtn').addEventListener('click', closeGameOverlay);
       soundBtn.addEventListener('click', () => {
