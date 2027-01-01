@@ -589,7 +589,7 @@
                     'Level reached: <b class="text-amber-300">' + (st.level || '-') + '</b>',
                     'Last week level: <b class="text-amber-300">' + (st.lastLevel || '-') + '</b>'
                 ];
-                if (st.received) lines.push('<b class="text-yellow-300">Reward mila: ' + fmt(st.received) + ' coins 🎉</b>');
+                if (st.past) lines.push('<b class="text-yellow-300">Pichhle hafte ka reward mila: ' + fmt(st.past) + ' coins 🎉</b>');
                 box.innerHTML = lines.join('<br>');
                 const pb = document.getElementById('partnerBox');
                 pb.classList.toggle('hidden', !st.lastLevel);

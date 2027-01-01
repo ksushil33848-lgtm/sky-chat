@@ -97,15 +97,85 @@
     return busy;
   }
 
+  // ---- Ek baar: pichhle 7 din (27 Dec - 2 Jan 2027) ka data ----
+  var PAST_END=Date.parse('2027-01-02T00:00:00Z')/DAY, PAST=range(PAST_END-6,PAST_END);
+  var TRACK_START=1798837863000; // is ke baad visitors ID se gine jaate hain
+  var PRICE={'New Year 2027':5000000,'SKY Rocket':100000,'Royal Throne':30000,'Wolf King':25000,'Mom Grace':5000,'Dancing Girl':1600,'Cannon Salute':2000,'Heart Balloon':500,'Rose':100,'Throne':10000,'White Castle':15000,'Castle':5000};
+  function giftCoins(m){
+    if(!m||!(m.type==='gift'||m.g))return 0;
+    var x=/ sent (.+?) x(\d+) to /.exec(String(m.text||m.t||''));
+    return x&&PRICE[x[1]]?PRICE[x[1]]*Number(x[2]):0;
+  }
+  // room chat ke gift records se har din ke coins (dobara chalne par double nahi hote)
+  var filling=null;
+  function backfill(){
+    if(filling)return filling;
+    var flag=ROOT+'Backfill/done';
+    filling=val(flag).then(function(done){
+      if(done)return;
+      return val('rooms').then(function(rooms){
+        var jobs=[];
+        Object.keys(rooms||{}).forEach(function(id){
+          var room=rooms[id]||{},sum={},seen={},meta=room.meta||{};
+          Object.keys(room.messages||{}).forEach(function(k){
+            var m=room.messages[k]||{},c=giftCoins(m),d=Math.floor((Number(m.time)+IST)/DAY);
+            // visitor: jisne us din room chat mein kuch bheja (owner aur system nahi)
+            var who=String(m.n||m.name||'');
+            if(PAST.indexOf(d)>=0&&Number(m.time)<TRACK_START&&who&&who!==String(meta.ownerName||'')&&m.type!=='system'&&m.type!=='rocket')
+              (seen[d]=seen[d]||{})['n_'+safe(who)]=true;
+            if(!c)return;
+            if(PAST.indexOf(d)>=0)sum[d]=(sum[d]||0)+c;
+          });
+          Object.keys(seen).forEach(function(d){
+            jobs.push(db.ref(ROOT+'/'+dayKey(Number(d))+'/'+safe(id)+'/v').update(seen[d]));
+          });
+          Object.keys(sum).forEach(function(d){
+            var ref=db.ref(ROOT+'/'+dayKey(Number(d))+'/'+safe(id));
+            jobs.push(ref.child('coins').transaction(function(c){return Math.max(Number(c)||0,sum[d]);}));
+            jobs.push(ref.update({name:String(meta.name||'SKY Room').slice(0,30),photo:skySafeImgUrl(meta.roomPhoto||meta.ownerPhoto)||''}));
+          });
+        });
+        return Promise.all(jobs).then(function(){return db.ref(flag).set(true);});
+      });
+    }).catch(function(e){filling=null;console.warn(e);});
+    return filling;
+  }
+  // pichhle data ka owner reward: sirf coins se level (purane visitors record nahi the)
+  var paying=null;
+  function claimPast(){
+    if(paying)return paying;
+    if(!signedIn())return Promise.resolve(0);
+    var me=myId(),flag=db.ref(ROOT+'Claims/past/'+me);
+    paying=backfill().then(function(){return flag.once('value');}).then(function(f){
+      if(f.exists())return 0;
+      return totals(PAST).then(function(t){
+        var n=t[me]?level(Infinity,t[me].coins):0;
+        if(!n)return 0;
+        var amt=L[n-1][2];
+        return flag.transaction(function(c){return c===null?amt:undefined;}).then(function(res){
+          if(!res.committed)return 0;
+          skyRoomAction({type:'addCoins',amount:amt,category:'Reward',label:'Room Support Lv.'+n+' (pichhla hafta)'});
+          // is hafte ka reward dobara na mile
+          db.ref(ROOT+'Claims/'+dayKey(monday(PAST_END))+'/'+me).set(amt);
+          showToast('🎉 Room Support Lv.'+n+': '+amt.toLocaleString('en-IN')+' coins');
+          return amt;
+        });
+      });
+    }).then(function(a){paying=null;return a;},function(e){paying=null;console.warn(e);return 0;});
+    return paying;
+  }
+
   window.skySupportState=function(){
     if(!signedIn())return Promise.resolve({ok:false,message:'Reward ke liye Google se sign in karein.'});
     var me=myId(),mon=monday(today()),last=mon-7;
-    return claim().then(function(got){
+    return claimPast().then(function(){return claim();}).then(function(){
+      return val(ROOT+'Claims/past/'+me);
+    }).then(function(past){
       return Promise.all([weekTotals(mon),weekTotals(last),val(ROOT+'Partners/'+dayKey(last)+'/'+me)]).then(function(a){
         var now=a[0][me]||{visitors:0,coins:0},old=a[1][me]||{visitors:0,coins:0};
         var n=level(now.visitors,now.coins),o=level(old.visitors,old.coins);
         return {ok:true,visitors:now.visitors,coins:now.coins,level:n,next:L[n]?{v:L[n][0],c:L[n][1]}:null,
-          lastLevel:o,maxPartners:o?L[o-1][4]:0,canFill:today()-mon<2,partners:Object.keys(a[2]||{}),received:got};
+          lastLevel:o,maxPartners:o?L[o-1][4]:0,canFill:today()-mon<2,partners:Object.keys(a[2]||{}),past:Number(past)||0};
       });
     });
   };
@@ -135,7 +205,7 @@
     var d=today(),from=d;
     if(period==='weekly')from=monday(d);
     if(period==='monthly')from=d-new Date(d*DAY).getUTCDate()+1;
-    return totals(range(from,d)).then(function(t){
+    return backfill().then(function(){return totals(range(from,d));}).then(function(t){
       var all=Object.keys(t).map(function(id){var r=t[id];return {id:id,name:r.name,photo:skySafeImgUrl(r.photo)||'',score:r.coins+r.visitors*1000};})
         .filter(function(r){return r.score>0;}).sort(function(a,b){return b.score-a.score;});
       var i=all.findIndex(function(r){return r.id===myId();});
@@ -146,7 +216,7 @@
   window.skyOpenRoomSupport=function(){
     window.skyCloseRoomSupport();
     var f=document.createElement('iframe');
-    f.id='skySupportFrame'; f.title='Room Support'; f.src='room-support.html?v=1';
+    f.id='skySupportFrame'; f.title='Room Support'; f.src='room-support.html?v=2';
     f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:100004;background:#010b08';
     document.body.appendChild(f);
   };
@@ -157,7 +227,7 @@
   openRoom=function(name,id,ownerUid){open0(name,id,ownerUid);setTimeout(function(){addVisit(String(id));},1500);};
   // app khulte hi bacha hua reward de do
   var tries=0,timer=setInterval(function(){
-    if(signedIn()){clearInterval(timer);setTimeout(claim,4000);}
+    if(signedIn()){clearInterval(timer);setTimeout(function(){claimPast().then(claim);},4000);}
     else if(++tries>30)clearInterval(timer);
   },2000);
 })();
