@@ -961,6 +961,9 @@
         handlePrimaryLeftAction();
         return;
       }
+      try {
+        if (window.top && typeof window.top.skyOpenChat === 'function') { window.top.skyOpenChat(profile.uid, profile.name); return; }
+      } catch (e) {}
       if (hasRoomParent) {
         try { window.parent.skyRoomProfileAction({ type: 'mention', name: profile.name, uid: profile.uid }); return; } catch (e) {}
       }

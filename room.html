@@ -1385,6 +1385,13 @@
         if (data.ownerUid !== undefined) roomOwnerUid = String(data.ownerUid || '');
         if (data.userUid) currentUserUid = String(data.userUid);
         if (data.userName) CURRENT_USER = String(data.userName);
+        if (data.announcement && data.announcement !== roomAnnouncementText) {
+          roomAnnouncementText = String(data.announcement);
+          document.getElementById('settingAnnouncementVal').textContent = roomAnnouncementText;
+          chatMessages[1] = { type: 'system', text: escapeHtml(roomAnnouncementText) };
+          renderChat();
+        }
+        if (data.roomPhoto && isSafeImgSrc(data.roomPhoto)) roomCustomPhoto = String(data.roomPhoto);
         if (data.userPhoto !== undefined) currentUserPhoto = isSafeImgSrc(data.userPhoto) ? String(data.userPhoto) : '';
         if (data.coins !== undefined && isFinite(Number(data.coins))) demoCoins = Math.max(0, Number(data.coins));
         if (data.seats && typeof data.seats === 'object') syncSeatsFromMap(data.seats);
@@ -1718,6 +1725,7 @@
 
     // Role Management
     function setRole(role, silent) {
+      if (role === 'Owner' && !isRealOwner()) role = 'User';
       if (!['Owner', 'Admin', 'User'].includes(role)) role = 'User';
       currentRole = role;
       const chip = document.getElementById('roleChip');
@@ -1983,6 +1991,7 @@
 
     // Room Name Edit
     function saveRoomName() {
+      if (!isRealOwner()) { showToast('Sirf room owner edit kar sakta hai'); return; }
       const val = document.getElementById('editRoomNameInput').value.trim() || 'ROOM';
       roomName = val;
       updateHeaderDisplay();
@@ -2784,7 +2793,12 @@
     let currentEditMode = null;
     let currentMicPerm = 'Everyone';
 
+    function isRealOwner() {
+      if (!hasParentBridge()) return true;
+      try { return !!window.parent.skyIsRoomOwner(); } catch (e) { return false; }
+    }
     function openRoomSettings() {
+      if (!isRealOwner()) { showToast('Sirf room owner edit kar sakta hai'); return; }
       document.getElementById('settingRoomNameVal').textContent = roomName;
       document.getElementById('settingAnnouncementVal').textContent = roomAnnouncementText;
       document.getElementById('roomSettingsPage').classList.remove('hidden');
@@ -2869,6 +2883,7 @@
         document.getElementById('settingAnnouncementVal').textContent = val;
         chatMessages[1] = { type: 'system', text: escapeHtml(val) };
         renderChat();
+        callParentAction({ type: 'announcement', text: val });
         showToast('Announcement updated!');
       }
       closeModal('editTextModal');
@@ -2917,6 +2932,22 @@
       knob.classList.toggle('translate-x-5', superMicOn);
       showToast(superMicOn ? 'Super Mic ON' : 'Super Mic OFF');
     }
+
+    // Gaana room me sabko sunane ke liye
+    (function () {
+      const audio = document.getElementById('localAudioPlayer');
+      let stream = null;
+      const send = t => { if (window.parent && typeof window.parent.skyRoomMusic === 'function') window.parent.skyRoomMusic(t); };
+      audio.addEventListener('playing', () => {
+        const capture = audio.captureStream || audio.mozCaptureStream;
+        if (!capture) { showToast('Is phone par gaana sirf aapko sunai dega'); return; }
+        stream = stream || capture.call(audio);
+        const live = stream.getAudioTracks().filter(t => t.readyState === 'live');
+        send(live[live.length - 1] || null);
+      });
+      audio.addEventListener('pause', () => send(null));
+      audio.addEventListener('emptied', () => send(null));
+    })();
 
     // Bind audio progress events once DOM loads
     document.addEventListener('DOMContentLoaded', () => {
