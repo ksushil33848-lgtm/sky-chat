@@ -3520,23 +3520,23 @@ let toastTimer = null;
             <button onclick="showToast('Search Families')" class="w-9 h-9 rounded-full glass-card flex items-center justify-center text-slate-200">
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
             </button>
-            <button onclick="showToast('Create Family form opened')" class="px-4 py-1.5 rounded-full bg-gradient-to-r from-[#7b2cbf] to-[#3a86ff] text-xs font-bold text-white shadow">
+            <button id="famTopCreate" onclick="skyOpenCreateFamily()" class="px-4 py-1.5 rounded-full bg-gradient-to-r from-[#7b2cbf] to-[#3a86ff] text-xs font-bold text-white shadow">
               Create
             </button>
           </div>
         </div>
 
         <!-- My Family Status Card (Reset State) -->
-        <div class="glass-card rounded-3xl p-6 text-center mb-5 border-purple-400/25">
+        <div id="famCard" class="glass-card rounded-3xl p-6 text-center mb-5 border-purple-400/25">
           <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-[#7b2cbf]/35 to-[#00bbf9]/30 border border-white/15 flex items-center justify-center mb-3">
             <svg class="w-7 h-7 text-cyan-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
             </svg>
           </div>
-          <h2 class="text-base font-bold text-white">You haven't joined a family yet</h2>
-          <p class="text-xs text-slate-400 mt-1 mb-4">Unite with friends, unlock exclusive tags &amp; weekly rewards.</p>
-          <div class="grid grid-cols-2 gap-2.5">
-            <button onclick="showToast('Create Family wizard opened')" class="py-2.5 rounded-full bg-gradient-to-r from-[#7b2cbf] to-[#3a86ff] text-xs font-bold text-white active:scale-95 transition">
+          <h2 id="famTitle" class="text-base font-bold text-white">You haven't joined a family yet</h2>
+          <p id="famSub" class="text-xs text-slate-400 mt-1 mb-4">Unite with friends, unlock exclusive tags &amp; weekly rewards.</p>
+          <div id="famButtons" class="grid grid-cols-2 gap-2.5">
+            <button onclick="skyOpenCreateFamily()" class="py-2.5 rounded-full bg-gradient-to-r from-[#7b2cbf] to-[#3a86ff] text-xs font-bold text-white active:scale-95 transition">
               Create Family
             </button>
             <button onclick="showToast('Exploring available families')" class="py-2.5 rounded-full glass-subtle text-xs font-semibold text-purple-100 active:scale-95 transition">
@@ -6996,6 +6996,56 @@ function skyHomeRankWatch(){
   });
 }
 setInterval(skyHomeRankWatch,3000);
+/* ===== FAMILY ===== */
+const SKY_FAMILY_COST=1000000;
+function skyFamilyBalance(){return Number(userData.coins||0);}
+function skyOpenCreateFamily(){
+  if(userData.familyId){showToast('Aapki Family pehle se hai: '+userData.familyName);return;}
+  skyCloseCreateFamily();
+  var f=document.createElement('iframe');
+  f.id='skyFamilyFrame'; f.title='Create Family'; f.src='create-family.html?v=1';
+  f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:100004;background:#06040f';
+  document.body.appendChild(f);
+}
+function skyCloseCreateFamily(){var f=$('skyFamilyFrame'); if(f)f.remove(); skyFamilyDraw(); skyMeRefresh();}
+function skyCreateFamily(d){
+  var fail=function(m){return Promise.resolve({ok:false,message:m});};
+  if(!db||!currentUser||currentUser.isGuest)return fail('Pehle Google se sign in karein');
+  ensureSixDigitId();
+  if(userData.familyId)return fail('Aapki Family pehle se hai');
+  if(Number(userData.coins||0)<SKY_FAMILY_COST)return fail('10 lakh coins chahiye');
+  var id=String(userData.uid).replace(/[.#$\[\]\/]/g,'_');
+  var fam={name:String(d.name||'').slice(0,20),plate:String(d.plate||'').slice(0,20),theme:String(d.theme||'emerald'),
+    emblem:skySafeImgUrl(d.emblem),approval:!!d.approval,levelReq:String(d.levelReq||'User Lv.1'),
+    leaderId:id,leaderName:String(userData.name||'SKY User'),createdAt:Date.now(),members:{}};
+  fam.members[id]={name:fam.leaderName,role:'leader',joinedAt:fam.createdAt};
+  return db.ref('families/'+id).transaction(function(v){return v===null?fam:undefined;},undefined,false).then(function(t){
+    var saved=t.snapshot.val();
+    if(!t.committed&&!saved)return {ok:false,message:'Family save nahi hui'};
+    if(t.committed){
+      var w=skyGetWalletData(),dt=skyRoomDateParts();
+      var hist=Array.isArray(w.coinHistory)?w.coinHistory.slice():[];
+      hist.unshift({amount:-SKY_FAMILY_COST,category:'Family',label:'Create Family',date:dt.date,time:dt.time});
+      userData.familyId=id; userData.familyName=saved.name;
+      skyApplyWalletAction({coins:Number(userData.coins)-SKY_FAMILY_COST,coinHistory:hist});
+    }else{userData.familyId=id; userData.familyName=saved.name;}
+    saveUserData(); updateUI(); skyFamilyDraw();
+    return t.committed?{ok:true,coins:Number(userData.coins)}:{ok:false,message:'Aapki Family pehle se hai'};
+  }).catch(function(e){return {ok:false,message:'Family save nahi hui: '+e.message};});
+}
+/* Family page par apni family dikhao */
+let _skyFamDefault=null;
+function skyFamilyDraw(){
+  var t=$('famTitle'),s=$('famSub'),b=$('famButtons'),c=$('famTopCreate');
+  if(!t||!s||!b)return;
+  if(!_skyFamDefault)_skyFamDefault={t:t.textContent,s:s.textContent};
+  var has=!!(userData.familyId&&userData.familyName);
+  t.textContent=has?userData.familyName:_skyFamDefault.t;
+  s.textContent=has?'Aap is Family ke Leader hain 👑':_skyFamDefault.s;
+  b.style.display=has?'none':'';
+  if(c)c.style.display=has?'none':'';
+}
+setInterval(skyFamilyDraw,1500);
 function skyOpenRanking(cat){
   ensureSixDigitId();
   var old=$('skyRankingFrame'); if(old)old.remove();
