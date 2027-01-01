@@ -239,6 +239,43 @@
       display: block;
     }
 
+    /* Full-Screen VIP Car Entry Overlay (16:9 uncropped original video + sound) */
+    .vip-entry-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 940;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 16px 0;
+      background: radial-gradient(circle at 50% 42%, #2a0f47 0%, #0d061c 58%, #04020a 100%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .vip-entry-overlay.show {
+      display: flex;
+      opacity: 1;
+    }
+    .vip-entry-overlay video {
+      width: 100%;
+      max-width: 640px;
+      max-height: 62dvh;
+      object-fit: contain;
+      display: block;
+      box-shadow: 0 0 42px rgba(168,85,247,0.45), 0 0 18px rgba(250,204,21,0.35);
+      border-top: 1px solid rgba(250,204,21,0.45);
+      border-bottom: 1px solid rgba(250,204,21,0.45);
+    }
+    @keyframes vipBadgeGlow {
+      0%, 100% { box-shadow: 0 0 18px rgba(250,204,21,0.55), 0 0 36px rgba(147,51,234,0.45); }
+      50% { box-shadow: 0 0 28px rgba(250,204,21,0.85), 0 0 52px rgba(168,85,247,0.7); }
+    }
+    .vip-entry-card {
+      animation: vipBadgeGlow 1.6s ease-in-out infinite;
+    }
+
     /* Emoji Popover */
     .emoji-popover {
       position: absolute;
@@ -314,6 +351,21 @@
       </div>
       <button id="videoGiftCloseBtn" type="button" onclick="stopVideoGift()" aria-label="Skip gift animation" class="absolute top-6 right-4 z-20 w-8 h-8 rounded-full bg-black/55 backdrop-blur-md border border-white/25 text-white text-xs font-black flex items-center justify-center active:scale-90 transition">✕</button>
       <button id="videoGiftUnmuteBtn" type="button" onclick="unmuteVideoGift()" class="hidden absolute bottom-8 left-1/2 -translate-x-1/2 z-20 px-4 py-2 rounded-full bg-gradient-to-r from-amber-400 to-yellow-500 text-[#1b1102] text-xs font-black shadow-[0_0_20px_rgba(251,191,36,0.7)] active:scale-95 transition">🔊 Sound On</button>
+    </div>
+
+    <!-- Full-Screen VIP Car Entry Overlay (Every User Entry) -->
+    <div id="vipEntryOverlay" class="vip-entry-overlay">
+      <button id="vipEntryCloseBtn" type="button" onclick="stopVipEntry()" aria-label="Skip entry animation" class="absolute top-6 right-4 z-20 w-8 h-8 rounded-full bg-black/60 backdrop-blur-md border border-white/25 text-white text-xs font-black flex items-center justify-center active:scale-90 transition">✕</button>
+      <div class="vip-entry-card mx-4 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-[#2b0f4a]/95 via-[#43146c]/95 to-[#2b0f4a]/95 border border-amber-400/80 flex items-center gap-3 max-w-[92%]">
+        <div id="vipEntryAvatar" class="w-11 h-11 rounded-full p-[2px] bg-gradient-to-br from-amber-300 via-yellow-500 to-purple-500 shrink-0 overflow-hidden flex items-center justify-center text-base font-black text-amber-100"></div>
+        <div class="min-w-0">
+          <div class="text-[9px] font-black uppercase tracking-[0.22em] text-amber-300 leading-none">👑 VIP CAR ENTRY</div>
+          <div id="vipEntryName" class="text-base font-black text-white truncate mt-0.5 leading-tight">User</div>
+          <div id="vipEntrySub" class="text-[10px] font-bold text-purple-200 truncate">Entered the room!</div>
+        </div>
+      </div>
+      <video id="vipEntryPlayer" playsinline webkit-playsinline preload="auto"></video>
+      <button id="vipEntryUnmuteBtn" type="button" onclick="unmuteVipEntry()" class="hidden px-4 py-2 rounded-full bg-gradient-to-r from-amber-400 to-yellow-500 text-[#1b1102] text-xs font-black shadow-[0_0_20px_rgba(251,191,36,0.7)] active:scale-95 transition">🔊 Sound On</button>
     </div>
 
     <!-- ===================== 1. TOP ROOM HEADER ===================== -->
@@ -1476,19 +1528,27 @@
         if (data.seats && typeof data.seats === 'object') syncSeatsFromMap(data.seats);
         if (data.message && typeof data.message === 'object') {
           const m = data.message;
-          const mType = m.type === 'gift' || m.g ? 'gift' : (m.type === 'system' ? 'system' : 'msg');
+          const mType = m.type === 'gift' || m.g ? 'gift' : (m.type === 'entry' ? 'join' : (m.type === 'system' ? 'system' : 'msg'));
           const mText = String(m.t || m.text || '');
+          const mUser = String(m.n || m.name || 'User');
           chatMessages.push({
             type: mType,
-            user: String(m.n || m.name || 'User'),
+            user: mUser,
             text: escapeHtml(mText),
             img: m.img || ''
           });
           if (chatMessages.length > 100) chatMessages.shift();
           renderChat();
+          const msgAge = m.time ? Math.abs(Date.now() - Number(m.time)) : 0;
+          if (m.type === 'entry' && msgAge < 15000 && typeof playVipEntry === 'function') {
+            const eKey = String(m.uid || mUser);
+            const isSelfEcho = lastLocalVipEntry.key === eKey && (Date.now() - lastLocalVipEntry.at) < 12000;
+            if (!isSelfEcho) {
+              playVipEntry(mUser, m.photo || '', m.uid || '');
+            }
+          }
           if (mType === 'gift' && typeof VIDEO_GIFTS === 'object') {
             const vGiftName = Object.keys(VIDEO_GIFTS).find(name => mText.includes('sent ' + name + ' x'));
-            const msgAge = m.time ? Math.abs(Date.now() - Number(m.time)) : 0;
             const isRecentEcho = lastLocalVideoGift.name === vGiftName && (Date.now() - lastLocalVideoGift.at) < 5000;
             if (vGiftName && msgAge < 15000 && !isRecentEcho) {
               playVideoGift(vGiftName, mText);
@@ -1530,7 +1590,7 @@
       if (Array.isArray(data.messages) && data.messages.length > 0) {
         data.messages.forEach(m => {
           if (!m) return;
-          const mType = m.type === 'gift' || m.g ? 'gift' : (m.type === 'system' ? 'system' : 'msg');
+          const mType = m.type === 'gift' || m.g ? 'gift' : (m.type === 'entry' ? 'join' : (m.type === 'system' ? 'system' : 'msg'));
           chatMessages.push({
             type: mType,
             user: String(m.n || m.name || 'User'),
@@ -1551,6 +1611,11 @@
       }
       updateHeaderDisplay();
       updateCoinsDisplay();
+      if (data.playSelfEntry && typeof playVipEntry === 'function') {
+        setTimeout(() => {
+          playVipEntry(CURRENT_USER, currentUserPhoto, currentUserUid);
+        }, 120);
+      }
     }
 
     function syncRoomStatusToParent() {
@@ -1662,6 +1727,84 @@
       videoGiftTimer = setTimeout(stopVideoGift, 20000);
     }
 
+    // Full-Screen VIP Car Entry (Exact original video & sound for every user)
+    const VIP_ENTRY_SRC = 'public/assets/aistudio/gemini_generated_video_b4d59d1b_8803fbfa.mp4';
+    let vipEntryTimer = null;
+    let lastLocalVipEntry = { key: '', at: 0 };
+
+    function stopVipEntry() {
+      if (vipEntryTimer) { clearTimeout(vipEntryTimer); vipEntryTimer = null; }
+      const overlay = document.getElementById('vipEntryOverlay');
+      const player = document.getElementById('vipEntryPlayer');
+      const unmuteBtn = document.getElementById('vipEntryUnmuteBtn');
+      if (unmuteBtn) unmuteBtn.classList.add('hidden');
+      if (player) {
+        try { player.pause(); player.currentTime = 0; } catch (e) {}
+      }
+      if (overlay) overlay.classList.remove('show');
+    }
+
+    function unmuteVipEntry() {
+      const player = document.getElementById('vipEntryPlayer');
+      const unmuteBtn = document.getElementById('vipEntryUnmuteBtn');
+      if (player) {
+        player.muted = false;
+        player.volume = 1;
+        const p = player.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      }
+      if (unmuteBtn) unmuteBtn.classList.add('hidden');
+    }
+
+    function playVipEntry(userName, userPhoto, userUid) {
+      if (!effectsOn) return;
+      const overlay = document.getElementById('vipEntryOverlay');
+      const player = document.getElementById('vipEntryPlayer');
+      const nameEl = document.getElementById('vipEntryName');
+      const subEl = document.getElementById('vipEntrySub');
+      const avEl = document.getElementById('vipEntryAvatar');
+      const unmuteBtn = document.getElementById('vipEntryUnmuteBtn');
+      if (!overlay || !player) return;
+
+      const safeName = String(userName || CURRENT_USER || 'User').trim() || 'User';
+      const safeUid = String(userUid || '').trim();
+      lastLocalVipEntry = { key: safeUid || safeName, at: Date.now() };
+
+      if (vipEntryTimer) { clearTimeout(vipEntryTimer); vipEntryTimer = null; }
+      if (unmuteBtn) unmuteBtn.classList.add('hidden');
+      if (nameEl) nameEl.textContent = safeName;
+      if (subEl) subEl.textContent = safeUid ? `ID: ${safeUid} • Entered the room!` : 'Entered the room!';
+      if (avEl) {
+        if (isSafeImgSrc(userPhoto)) {
+          avEl.innerHTML = `<img src="${escapeHtml(userPhoto)}" alt="" class="w-full h-full rounded-full object-cover" />`;
+        } else {
+          avEl.innerHTML = `<div class="w-full h-full rounded-full bg-gradient-to-br from-purple-700 to-indigo-900 flex items-center justify-center text-base font-black text-amber-200">${escapeHtml(safeName.charAt(0).toUpperCase())}</div>`;
+        }
+      }
+
+      if (player.getAttribute('data-src') !== VIP_ENTRY_SRC) {
+        player.src = VIP_ENTRY_SRC;
+        player.setAttribute('data-src', VIP_ENTRY_SRC);
+      }
+      player.currentTime = 0;
+      player.muted = false;
+      player.volume = 1;
+      player.onended = stopVipEntry;
+      player.onerror = stopVipEntry;
+
+      overlay.classList.add('show');
+      const playPromise = player.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          player.muted = true;
+          if (unmuteBtn) unmuteBtn.classList.remove('hidden');
+          const p2 = player.play();
+          if (p2 && typeof p2.catch === 'function') p2.catch(() => stopVipEntry());
+        });
+      }
+      vipEntryTimer = setTimeout(stopVipEntry, 16000);
+    }
+
     // Mic UI & Toggle
     function drawMicButton() {
       const btn = document.getElementById('micToggleBtn');
@@ -1703,6 +1846,7 @@
       try { closeLuckyWheel(); } catch (e) {}
       try { if (typeof closeLuckyFruit === 'function') closeLuckyFruit(); } catch (e) {}
       try { if (typeof stopVideoGift === 'function') stopVideoGift(); } catch (e) {}
+      try { if (typeof stopVipEntry === 'function') stopVipEntry(); } catch (e) {}
       closeModal('moreMenuModal');
       const myUid = String(currentUserUid || '').trim();
       seats.forEach((s, i) => {

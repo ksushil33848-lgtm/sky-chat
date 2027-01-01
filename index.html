@@ -4233,7 +4233,7 @@ let toastTimer = null;
   }
   function guestLogin(){currentUser={isGuest:true};try{const s=localStorage.getItem('skychat_guest');if(s)userData=JSON.parse(s)}catch(e){}if(!userData.createdAt)userData.createdAt=Date.now();if(!isPermanentNumericId(userData.uid)){let gId='';try{gId=localStorage.getItem('skychat_guest_uid')||'';}catch(e){}if(!isPermanentNumericId(gId)){gId=makeRandomSevenDigitId();try{localStorage.setItem('skychat_guest_uid',gId);}catch(e){}}userData.uid=gId;userData.skyId=gId;}else{userData.skyId=String(userData.uid);try{localStorage.setItem('skychat_guest_uid',userData.skyId);}catch(e){}}try{localStorage.setItem('skychat_guest',JSON.stringify(userData))}catch(e){}$('loginScreen').style.display='none';updateUI();if(typeof skyStartDiamondInboxListener==='function')skyStartDiamondInboxListener();if(typeof skyStartExpInboxListener==='function')skyStartExpInboxListener();}
   function logoutUser(){if(typeof skyStopDiamondInboxListener==='function')skyStopDiamondInboxListener();if(typeof skyStopExpInboxListener==='function')skyStopExpInboxListener();if(activeRoomId){try{closeRoom()}catch(e){}}['skySettingsFrame','skyWalletFrame','skyRoomFrame','skyEditFrame','skyProfileFrame','skyRankingFrame','skyLevelFrame','skyLuckyFruitFrame'].forEach(id=>{const f=$(id);if(f)f.remove();});if($('miniRoom'))$('miniRoom').style.display='none';if(currentUser&&!currentUser.isGuest&&auth)auth.signOut();currentUser=null;_skyAssignUidPromise=null;_skyAssignUidFor='';userData={name:"SKY User",uid:"100001",photo:"",coins:1000,level:1,checkinDay:0,lastCheckin:""};localStorage.removeItem('skychat_mode');$('loginScreen').style.display='flex';}
-if(auth){auth.onAuthStateChanged(u=>{if(u){currentUser=u;$('loginScreen').style.display='none';if(db){syncAuthUserProfile(u,false).then(()=>{updateUI();window._skyUserReady=true;if(activeRoomId){seatOwner();if(typeof skyPushRoomState==='function')skyPushRoomState();}}).catch(()=>updateUI());}else updateUI();}else if(localStorage.getItem('skychat_mode')==='guest'){guestLogin();}});}
+if(auth){auth.onAuthStateChanged(u=>{if(u){currentUser=u;$('loginScreen').style.display='none';if(db){syncAuthUserProfile(u,false).then(()=>{updateUI();window._skyUserReady=true;if(activeRoomId){seatOwner();if(typeof skyPushRoomState==='function')skyPushRoomState();if(typeof skyBroadcastRoomEntry==='function')skyBroadcastRoomEntry(activeRoomId);}}).catch(()=>updateUI());}else updateUI();}else if(localStorage.getItem('skychat_mode')==='guest'){guestLogin();}});}
 /* SPLASH: 1.8 second dikhao, phir login ya home */
 (function(){
   const isReload=(performance.getEntriesByType('navigation')[0]||{}).type==='reload';
@@ -4331,7 +4331,7 @@ function openRoom(name,id,ownerUid){
     try{if(roomMsgRef)roomMsgRef.off();if(roomSeatsRef)roomSeatsRef.off();}catch(e){}
     window._skyRoomMsgs=[];
     roomMsgRef=db.ref('rooms/'+activeRoomId+'/messages');
-    roomMsgRef.limitToLast(50).on('child_added',s=>{const m=s.val();if(!m)return;const n=m.n||m.name||'User',t=m.t||m.text||'',g=!!(m.g||m.type==='gift'),tp=m.type||(g?'gift':'text');window._skyRoomMsgs.push({n:n,t:t,g:g,type:tp});if(window._skyRoomMsgs.length>50)window._skyRoomMsgs.shift();appendMsg(n,t,g);if(typeof skyPushRoomMsg==='function')skyPushRoomMsg({n:n,t:t,g:g,type:tp});});
+    roomMsgRef.limitToLast(50).on('child_added',s=>{const m=s.val();if(!m)return;const n=m.n||m.name||'User',t=m.t||m.text||'',g=!!(m.g||m.type==='gift'),tp=m.type||(g?'gift':'text'),tm=Number(m.time)||0,mu=String(m.uid||''),mp=String(m.photo||'');window._skyRoomMsgs.push({n:n,t:t,g:g,type:tp,time:tm,uid:mu,photo:mp});if(window._skyRoomMsgs.length>50)window._skyRoomMsgs.shift();appendMsg(n,t,g);if(typeof skyPushRoomMsg==='function')skyPushRoomMsg({n:n,t:t,g:g,type:tp,time:tm,uid:mu,photo:mp});});
     roomSeatsRef=db.ref('rooms/'+activeRoomId+'/seats');
     let firstLoad=true;
     roomSeatsRef.on('value',s=>{
@@ -6512,6 +6512,8 @@ function skyGetRoomData(){
   var owner=String(activeRoomOwner||rId);
   var savedDp='';
   try{savedDp=localStorage.getItem('skychat_room_dp_'+rId)||'';}catch(e){}
+  var playEntry=false;
+  if(window._skyPendingEntry===rId){playEntry=true;window._skyPendingEntry=null;}
   return {
     roomId:rId,
     roomName:($('vrTitle')&&$('vrTitle').innerText)||'ROOM',
@@ -6525,7 +6527,8 @@ function skyGetRoomData(){
     announcement:(window._skyRoomInfo&&window._skyRoomInfo.announcement)||'',
     seats:currentSeats||{},
     messages:Array.isArray(window._skyRoomMsgs)?window._skyRoomMsgs.slice(-50):[],
-    micMuted:_skyRoomMuted
+    micMuted:_skyRoomMuted,
+    playSelfEntry:playEntry
   };
 }
 function skyPushRoomState(){
@@ -7234,7 +7237,11 @@ function skyUnpublishRoomLive(rId,ownerUid){
 }
 
 function skyMinimizeRoom(){
+  window._skyPendingEntry=null;
   var f=$('skyRoomFrame');
+  if(f&&f.contentWindow){
+    try{if(typeof f.contentWindow.stopVipEntry==='function')f.contentWindow.stopVipEntry();}catch(e){}
+  }
   if(f)f.style.display='none';
   if($('voiceRoom'))$('voiceRoom').style.display='none';
   if($('miniRoomTitle'))$('miniRoomTitle').innerText=($('vrTitle')&&$('vrTitle').innerText)||'Room';
@@ -7248,11 +7255,31 @@ var _skyBaseOpenRoom=openRoom;
 var _skyBaseCloseRoom=closeRoom;
 var _skyBaseRenderSeats=renderSeats;
 var _skyBaseToggleMic=toggleMic;
+var _skyEntrySentForRoom=null;
+function skyBroadcastRoomEntry(rId){
+  var roomKey=String(rId||activeRoomId||'');
+  if(!roomKey||_skyEntrySentForRoom===roomKey)return;
+  var me=typeof skyResolveMySeatIdentity==='function'?skyResolveMySeatIdentity():{uid:String((userData&&userData.uid)||''),name:String((userData&&userData.name)||'User'),photo:String((userData&&userData.photo)||'')};
+  if(!me.uid)return;
+  if(currentUser&&!currentUser.isGuest&&me.uid==='100001')return;
+  _skyEntrySentForRoom=roomKey;
+  if(db){
+    try{
+      db.ref('rooms/'+roomKey+'/messages').push({
+        name:me.name,n:me.name,uid:me.uid,photo:me.photo||'',
+        text:'entered the room',t:'entered the room',type:'entry',g:false,time:Date.now()
+      });
+    }catch(e){}
+  }
+}
 openRoom=function(name,id,ownerUid){
   window._skyRoomMsgs=[];
   _skyRoomMuted=false;
+  _skyEntrySentForRoom=null;
   _skyBaseOpenRoom(name,id,ownerUid);
+  window._skyPendingEntry=String(activeRoomId||'');
   skyPublishRoomLive(name,activeRoomId,activeRoomOwner);
+  skyBroadcastRoomEntry(activeRoomId);
   if($('voiceRoom'))$('voiceRoom').style.display='none';
   if($('miniRoom'))$('miniRoom').style.display='none';
   var old=$('skyRoomFrame'); if(old)old.remove();
@@ -7266,8 +7293,11 @@ closeRoom=function(){
   var closingId=activeRoomId;
   var closingOwner=activeRoomOwner;
   var closingUid=userData&&userData.uid;
+  _skyEntrySentForRoom=null;
+  window._skyPendingEntry=null;
   var f=$('skyRoomFrame');
   if(f&&f.contentWindow){
+    try{if(typeof f.contentWindow.stopVipEntry==='function')f.contentWindow.stopVipEntry();}catch(e){}
     try{if(typeof f.contentWindow.stopVideoGift==='function')f.contentWindow.stopVideoGift();}catch(e){}
     try{if(typeof f.contentWindow.skyCloseLuckyFruit==='function')f.contentWindow.skyCloseLuckyFruit();}catch(e){}
     try{if(typeof f.contentWindow.closeLuckyWheel==='function')f.contentWindow.closeLuckyWheel();}catch(e){}
