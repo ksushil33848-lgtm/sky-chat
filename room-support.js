@@ -16,7 +16,11 @@
   function monday(d){return d-((d+3)%7);}
   function dayKey(d){return new Date(d*DAY).toISOString().slice(0,10);}
   function range(from,to){var a=[];for(var d=from;d<=to;d++)a.push(d);return a;}
-  function level(v,c){var n=0;L.forEach(function(x,i){if(v>=x[0]&&c>=x[1])n=i+1;});return n;}
+  // sirf 28 Dec 2026 wale hafte mein har level ke liye 5 visitors
+  var EASY_WEEK=Date.parse('2026-12-28T00:00:00Z')/DAY;
+  function need(i,w){return w===EASY_WEEK?5:L[i][0];}
+  function level(v,c,w){var n=0;L.forEach(function(x,i){if(v>=need(i,w)&&c>=x[1])n=i+1;});return n;}
+  window.skySupportEasy=function(){return monday(today())===EASY_WEEK?5:0;};
   function val(path){return db.ref(path).once('value').then(function(s){return s.val();});}
 
   // kai din ka data jodkar: {roomId:{coins,visitors,name,photo}}
@@ -78,7 +82,7 @@
             var t=a[0],p=a[1]||{},best=0;
             Object.keys(p).forEach(function(roomId){
               var r=t[roomId]; if(!r)return;
-              var n=level(r.visitors,r.coins); if(!n)return;
+              var n=level(r.visitors,r.coins,w); if(!n)return;
               var ids=Object.keys(p[roomId]||{}).slice(0,L[n-1][4]);
               if(roomId===me&&ids.length)best=Math.max(best,L[n-1][2]);
               else if(ids.indexOf(me)>=0)best=Math.max(best,L[n-1][3]);
@@ -173,8 +177,8 @@
     }).then(function(past){
       return Promise.all([weekTotals(mon),weekTotals(last),val(ROOT+'Partners/'+dayKey(last)+'/'+me)]).then(function(a){
         var now=a[0][me]||{visitors:0,coins:0},old=a[1][me]||{visitors:0,coins:0};
-        var n=level(now.visitors,now.coins),o=level(old.visitors,old.coins);
-        return {ok:true,visitors:now.visitors,coins:now.coins,level:n,next:L[n]?{v:L[n][0],c:L[n][1]}:null,
+        var n=level(now.visitors,now.coins,mon),o=level(old.visitors,old.coins,last);
+        return {ok:true,visitors:now.visitors,coins:now.coins,level:n,next:L[n]?{v:need(n,mon),c:L[n][1]}:null,
           lastLevel:o,maxPartners:o?L[o-1][4]:0,canFill:today()-mon<2,partners:Object.keys(a[2]||{}),past:Number(past)||0};
       });
     });
@@ -188,7 +192,7 @@
     ids=ids.filter(function(x,i){return ids.indexOf(x)===i&&x!==me;});
     if(!ids.length)return no('Partner ki SKY ID likhein');
     return weekTotals(last).then(function(t){
-      var r=t[me],n=r?level(r.visitors,r.coins):0;
+      var r=t[me],n=r?level(r.visitors,r.coins,last):0;
       if(!n)return {ok:false,message:'Last week koi level pura nahi hua'};
       if(ids.length>L[n-1][4])return {ok:false,message:'Max '+L[n-1][4]+' partner'};
       return Promise.all(ids.map(function(id){return val('uidIndex/'+id);})).then(function(found){
@@ -216,7 +220,7 @@
   window.skyOpenRoomSupport=function(){
     window.skyCloseRoomSupport();
     var f=document.createElement('iframe');
-    f.id='skySupportFrame'; f.title='Room Support'; f.src='room-support.html?v=2';
+    f.id='skySupportFrame'; f.title='Room Support'; f.src='room-support.html?v=3';
     f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:100004;background:#010b08';
     document.body.appendChild(f);
   };
