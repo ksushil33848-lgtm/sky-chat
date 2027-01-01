@@ -5235,13 +5235,36 @@ const VOICE_TOKEN_URL = 'https://curly-bread-911d.ksushil33848.workers.dev/';
   let queue = Promise.resolve();
   const run = job => (queue = queue.then(job).catch(e => alert('Voice Error: ' + e.message)));
   const ready = () => !!window.AgoraRTC;
+  const remotes = new Map(); // doosron ki awaaz
+  let blocked = false;       // browser ne awaaz roki ho
+  function note(text) {
+    const old = $('skyVoiceNote'); if (old) old.remove();
+    const n = document.createElement('div'); n.id = 'skyVoiceNote'; n.textContent = text;
+    n.style.cssText = 'position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:100025;background:#1b1544;color:#fff;border:1px solid #7b2cbf;border-radius:999px;padding:8px 16px;font-size:12px;white-space:nowrap;pointer-events:none';
+    document.body.appendChild(n); setTimeout(() => n.remove(), 2500);
+  }
+  function hidePlayButton() { const b = $('skyPlaySound'); if (b) b.remove(); blocked = false; }
+  // screen chhute hi ruki hui awaaz dobara chalao
+  window.skyVoiceResume = () => {
+    const force = blocked; hidePlayButton();
+    remotes.forEach(t => { try { if (force || !t.isPlaying) { t.stop(); t.play(); } } catch (e) {} });
+  };
+  function showPlayButton() {
+    blocked = true;
+    if ($('skyPlaySound')) return;
+    const b = document.createElement('button'); b.id = 'skyPlaySound'; b.type = 'button';
+    b.textContent = '🔊 Awaaz sunne ke liye yahan dabayein';
+    b.style.cssText = 'position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:100025;background:linear-gradient(135deg,#7b2cbf,#3a86ff);color:#fff;border:0;border-radius:999px;padding:14px 22px;font-size:14px;font-weight:700;white-space:nowrap';
+    b.onclick = () => window.skyVoiceResume();
+    document.body.appendChild(b);
+  }
   async function getToken(id) {
     const res = await fetch(VOICE_TOKEN_URL + '?channel=' + encodeURIComponent('room_' + id));
     const data = await res.json().catch(() => ({}));
     if (!res.ok || !data.token) throw new Error(data.error || 'Token nahi mila (' + res.status + ')');
     return data;
   }
-  const seated = () => Object.values(currentSeats || {}).some(x => x && x.uid === userData.uid);
+  const seated = () => Object.values(currentSeats || {}).some(x => x && String(x.uid || x.id || '') === String(userData.uid));
   const micIcon = $('micBtn').innerHTML;
   const drawMic = () => { $('micBtn').innerHTML = muted ? '🔇' : micIcon; };
 
@@ -5251,6 +5274,7 @@ const VOICE_TOKEN_URL = 'https://curly-bread-911d.ksushil33848.workers.dev/';
     try { if (client) await client.unpublish(t); } finally { t.close(); }
   }
   async function leave() {
+    remotes.clear(); hidePlayButton();
     await dropMic();
     if (music) { const m = music; music = null; try { if (client) await client.unpublish(m); } finally { m.close(); } }
     if (client) { const c = client; client = null; channel = null; await c.leave(); }
@@ -5261,9 +5285,15 @@ const VOICE_TOKEN_URL = 'https://curly-bread-911d.ksushil33848.workers.dev/';
     const c = AgoraRTC.createClient({ mode: 'rtc', codec: 'vp8' });
     c.on('user-published', async (user, type) => {
       if (type !== 'audio') return;
-      await c.subscribe(user, type);
-      user.audioTrack.play();
+      try {
+        await c.subscribe(user, type);
+        remotes.set(user.uid, user.audioTrack);
+        user.audioTrack.play();
+        note('🔊 Saamne wale ki awaaz jud gayi');
+      } catch (e) { note('Awaaz judne me dikkat: ' + e.message); }
     });
+    c.on('user-unpublished', (user, type) => { if (type === 'audio') remotes.delete(user.uid); });
+    c.on('user-left', user => remotes.delete(user.uid));
     c.on('token-privilege-will-expire', () => run(async () => c.renewToken((await getToken(id)).token)));
     const { appId, token } = await getToken(id);
     await c.join(appId, 'room_' + id, token, null);
@@ -5296,7 +5326,7 @@ const VOICE_TOKEN_URL = 'https://curly-bread-911d.ksushil33848.workers.dev/';
     if (window.skyRoomSave) window.skyRoomSave();
   };
   window.skyVoiceSetMuted = m => { muted = !!m; drawMic(); if (client) run(sync); };
-  if (window.AgoraRTC) AgoraRTC.onAutoplayFailed = () => alert('Awaaz sunne ke liye OK dabayein.');
+  if (window.AgoraRTC) AgoraRTC.onAutoplayFailed = showPlayButton;
 })();
   /* ===== NEW HOME UI & ID SEARCH ===== */
 window.switchHomeTab = function(tab, btn) {
@@ -7382,6 +7412,8 @@ var skyAdd=addCoins; addCoins=function(a){skyAdd(a);skyMeRefresh();};
       if(win.__skyBackWatch)return;win.__skyBackWatch=true;
       // browser tabhi back rokne deta hai jab user ne screen chhui ho
       ['pointerup','touchend','keydown'].forEach(function(ev){win.document.addEventListener(ev,guard,true);});
+      // room screen alag frame hai, isliye wahan ka touch bhi awaaz chalu kare
+      win.document.addEventListener('click',function(){if(window.skyVoiceResume)window.skyVoiceResume();},true);
       win.document.addEventListener('load',function(e){if(e.target&&e.target.tagName==='IFRAME')watch(e.target.contentWindow);},true);
       [].forEach.call(win.document.querySelectorAll('iframe'),function(f){watch(f.contentWindow);});
     }catch(e){}
