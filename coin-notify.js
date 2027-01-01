@@ -7,6 +7,37 @@
   function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
   function listKey(){return 'sky_official_msgs_'+uid();}
   function row(){return document.getElementById('skyOfficialRow');}
+  // ---- account mein hamesha ke liye save (Google/Facebook login) ----
+  var cloudRef=null,cloudFor='';
+  function merge(a,b){
+    var by={};
+    a.concat(b).forEach(function(m){
+      if(!m||!m.time)return;
+      var id=m.id||m.time,o=by[id];
+      if(!o)by[id]={id:id,amount:Number(m.amount)||0,text:String(m.text||'Coins'),time:Number(m.time),read:!!m.read};
+      else{o.amount=Math.max(o.amount,Number(m.amount)||0);o.time=Math.max(o.time,Number(m.time));o.read=o.read||!!m.read;}
+    });
+    return Object.keys(by).map(function(k){return by[k];}).sort(function(x,y){return y.time-x.time;}).slice(0,100);
+  }
+  function store(list){
+    save(listKey(),list);badge();
+    if(cloudRef&&cloudFor===uid())cloudRef.set(list).catch(function(e){console.warn(e);});
+  }
+  function connect(){
+    if(cloudFor===uid())return;
+    if(cloudRef)cloudRef.off();
+    cloudRef=null;cloudFor='';
+    if(!db||currentUser.isGuest||!currentUser.uid)return;
+    cloudFor=uid();cloudRef=db.ref('users/'+currentUser.uid+'/officialMsgs');
+    var first=true,key=listKey();
+    cloudRef.on('value',function(s){
+      var v=s.val(),remote=v?Object.keys(v).map(function(k){return v[k];}):[];
+      var list=merge(load(key,[]),remote);
+      save(key,list);badge();
+      // is phone ke purane messages bhi account mein daal do
+      if(first){first=false;if(list.length>remote.length)cloudRef.set(list).catch(function(e){console.warn(e);});}
+    },function(e){console.warn(e);});
+  }
   function badge(){
     var r=row();if(!r)return;
     var n=load(listKey(),[]).filter(function(m){return !m.read;}).length;
@@ -20,13 +51,14 @@
     var list=load(listKey(),[]),now=Date.now(),text=reason(),top=list[0];
     // lagatar game jeetne par ek hi message mein jodo
     if(top&&!top.read&&top.text===text&&now-top.time<60000){top.amount+=amount;top.time=now;}
-    else list.unshift({amount:amount,text:text,time:now,read:false});
-    save(listKey(),list.slice(0,100));badge();
+    else list.unshift({id:now,amount:amount,text:text,time:now,read:false});
+    store(list.slice(0,100));
   }
   function check(){
-    if(!ready()){last=null;who='';return;}
+    if(!ready()){last=null;who='';if(cloudRef){cloudRef.off();cloudRef=null;cloudFor='';}return;}
     if(who!==uid()){who=uid();last=null;readyAt=Date.now()+5000;}
     if(Date.now()<readyAt)return; // account ka data load hone do
+    connect();
     var coins=Number(userData.coins||0),key='sky_coins_seen_'+who;
     if(last===null){var old=load(key,null);last=old===null?coins:Number(old);badge();}
     if(coins>last)add(coins-last);
@@ -58,7 +90,7 @@
       card.append(a,b,c);body.appendChild(card);
     });
     document.body.appendChild(box);
-    list.forEach(function(m){m.read=true;});save(listKey(),list);badge();
+    list.forEach(function(m){m.read=true;});store(list);
   };
   setInterval(check,1000);
 })();
