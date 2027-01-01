@@ -5274,7 +5274,7 @@ const VOICE_TOKEN_URL = 'https://curly-bread-911d.ksushil33848.workers.dev/';
     try { if (client) await client.unpublish(t); } finally { t.close(); }
   }
   async function leave() {
-    remotes.clear(); hidePlayButton();
+    remotes.clear(); hidePlayButton(); hideMicBox(); micLater = false;
     await dropMic();
     if (music) { const m = music; music = null; try { if (client) await client.unpublish(m); } finally { m.close(); } }
     if (client) { const c = client; client = null; channel = null; await c.leave(); }
@@ -5300,12 +5300,61 @@ const VOICE_TOKEN_URL = 'https://curly-bread-911d.ksushil33848.workers.dev/';
     client = c; channel = id;
     await syncMusic();
   }
+  /* ---- Mic permission: app ke andar hi maango ---- */
+  let micLater = false, micStatus = null;
+  function hideMicBox() { const b = $('skyMicBox'); if (b) b.remove(); }
+  window.skyCloseMicBox = () => { micLater = true; hideMicBox(); };
+  async function micState() {
+    try {
+      const st = await navigator.permissions.query({ name: 'microphone' });
+      if (!micStatus) { micStatus = st; st.onchange = () => { if (st.state === 'granted') { hideMicBox(); run(sync); } }; }
+      return st.state;
+    } catch (e) { return 'unknown'; }
+  }
+  function showMicBox(denied) {
+    if (micLater) return;
+    hideMicBox();
+    const box = document.createElement('div'); box.id = 'skyMicBox';
+    box.style.cssText = 'position:fixed;inset:0;z-index:100035;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:24px;font-family:Inter,system-ui,sans-serif';
+    box.innerHTML = '<div style="width:100%;max-width:320px;background:#1b1544;border:1px solid #7b2cbf;border-radius:24px;padding:22px;text-align:center;color:#fff">'
+      + '<div style="font-size:42px">🎤</div><b style="display:block;font-size:17px;margin:8px 0">Mic chalu karein</b>'
+      + '<p style="font-size:13px;color:#cbd5e1;margin:0 0 16px;line-height:1.5"></p>'
+      + '<button type="button" style="width:100%;border:0;border-radius:999px;padding:13px;font-size:15px;font-weight:700;color:#fff;background:linear-gradient(135deg,#7b2cbf,#3a86ff)"></button>'
+      + '<button type="button" style="width:100%;border:0;background:none;color:#94a3b8;font-size:13px;padding:12px 0 0">Abhi nahi</button></div>';
+    document.body.appendChild(box);
+    const text = box.querySelector('p'), btns = box.querySelectorAll('button');
+    const blockedHelp = () => {
+      text.textContent = 'Mic pehle Block ho chuka hai, isliye phone dobara nahi poochega. Sirf ek baar: upar website ke naam ke left wale icon par tap karein, Permissions me Microphone ko Allow karein.';
+      btns[0].textContent = 'Allow kar diya, ab chalu karein';
+    };
+    if (denied) blockedHelp();
+    else { text.textContent = 'Baat karne ke liye neeche dabayein, phir phone ke box me "Allow" chunein.'; btns[0].textContent = 'Mic Allow karein'; }
+    btns[1].onclick = window.skyCloseMicBox;
+    btns[0].onclick = async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach(t => t.stop());
+        hideMicBox(); run(sync);
+      } catch (e) {
+        if (await micState() === 'denied') blockedHelp();
+        else text.textContent = 'Mic chalu nahi hua. Phone ke box me "Allow" chunein aur dobara dabayein.';
+      }
+    };
+  }
   // seat par ho to mic chalu, warna sirf suno
   async function sync() {
     if (!client) return;
-    if (!seated()) return dropMic();
+    if (!seated()) { micLater = false; hideMicBox(); return dropMic(); }
     if (!track) {
-      const t = await AgoraRTC.createMicrophoneAudioTrack();
+      const state = await micState();
+      if (state === 'prompt' || state === 'denied') return showMicBox(state === 'denied');
+      let t;
+      try { t = await AgoraRTC.createMicrophoneAudioTrack(); }
+      catch (e) {
+        if (/PERMISSION_DENIED|NotAllowed/i.test(e.code + ' ' + e.message)) return showMicBox(true);
+        throw e;
+      }
+      hideMicBox();
       try { await client.publish(t); } catch (e) { t.close(); throw e; }
       track = t;
     }
@@ -5322,7 +5371,7 @@ const VOICE_TOKEN_URL = 'https://curly-bread-911d.ksushil33848.workers.dev/';
   toggleMic = function () {
     if (!ready()) return alert('Voice abhi chalu nahi hai.');
     if (!seated()) return alert('Bolne ke liye pehle kisi seat par baithein.');
-    muted = !muted; drawMic(); run(sync);
+    muted = !muted; micLater = false; drawMic(); run(sync);
     if (window.skyRoomSave) window.skyRoomSave();
   };
   window.skyVoiceSetMuted = m => { muted = !!m; drawMic(); if (client) run(sync); };
@@ -7383,6 +7432,7 @@ var skyAdd=addCoins; addCoins=function(a){skyAdd(a);skyMeRefresh();};
 
   /* ---- Back button ---- */
   function handleBack(){
+    if($('skyMicBox'))return skyCloseMicBox();
     if($('skyBackMenu'))return hideMenu();
     if($('skyDmBox'))return skyCloseChat();
     if($('skyProfileFrame'))return skyCloseProfile();
