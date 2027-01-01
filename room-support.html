@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SKY CHAT - Room Support Event</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cinzel Decorative, Plus Jakarta Sans & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        :root {
+            --emerald-deep: #021c14;
+            --emerald-dark: #042f22;
+            --emerald-card: rgba(6, 56, 40, 0.58);
+            --gold-light: #fef08a;
+            --gold-mid: #f59e0b;
+            --gold-rich: #d97706;
+            --gold-glow: rgba(245, 158, 11, 0.45);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #010b08;
+            color: #f8fafc;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+        }
+
+        /* Ambient Desktop Background */
+        .ambient-bg {
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(circle at 20% 15%, rgba(16, 185, 129, 0.2) 0%, transparent 45%),
+                radial-gradient(circle at 80% 85%, rgba(245, 158, 11, 0.16) 0%, transparent 45%),
+                #010a07;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* 9:16 Mobile Frame */
+        #phoneFrame {
+            position: relative;
+            width: 100%;
+            max-width: 430px;
+            height: 100dvh;
+            max-height: 920px;
+            background: linear-gradient(180deg, #03261b 0%, #021a13 45%, #01130e 100%);
+            border: 1px solid rgba(251, 191, 36, 0.22);
+            box-shadow: 0 28px 90px rgba(0, 0, 0, 0.9), 0 0 45px rgba(16, 185, 129, 0.18);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 10;
+        }
+
+        @media (min-width: 640px) {
+            #phoneFrame {
+                height: 92vh;
+                border-radius: 36px;
+            }
+        }
+
+        /* Glassmorphic Emerald Card */
+        .emerald-glass {
+            background: linear-gradient(145deg, rgba(10, 74, 53, 0.65) 0%, rgba(4, 38, 27, 0.72) 100%);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(251, 191, 36, 0.22);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        /* Ornate Hero Banner */
+        .hero-banner {
+            background:
+                radial-gradient(ellipse at 50% -10%, rgba(254, 240, 138, 0.42) 0%, rgba(245, 158, 11, 0.16) 35%, transparent 68%),
+                radial-gradient(circle at 12% 85%, rgba(16, 185, 129, 0.5) 0%, transparent 52%),
+                radial-gradient(circle at 88% 80%, rgba(5, 150, 105, 0.45) 0%, transparent 48%),
+                linear-gradient(165deg, #0c6b4b 0%, #053b29 48%, #021c14 100%);
+            border: 1.5px solid rgba(253, 224, 71, 0.72);
+            box-shadow:
+                0 18px 42px rgba(0, 0, 0, 0.6),
+                0 0 34px rgba(245, 158, 11, 0.28),
+                inset 0 1px 3px rgba(254, 249, 195, 0.65),
+                inset 0 -12px 28px rgba(2, 24, 17, 0.7);
+        }
+
+        .hero-title-font {
+            font-family: 'Cinzel Decorative', 'Plus Jakarta Sans', serif;
+            letter-spacing: 0.04em;
+        }
+
+        .gold-text-3d {
+            background: linear-gradient(180deg, #fffef0 0%, #fef08a 26%, #fbbf24 55%, #d97706 82%, #78350f 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            filter: drop-shadow(0 2px 0 rgba(69, 26, 3, 0.95)) drop-shadow(0 4px 0 rgba(45, 17, 2, 0.85)) drop-shadow(0 8px 18px rgba(245, 158, 11, 0.55));
+        }
+
+        .crest-plaque {
+            background: linear-gradient(180deg, rgba(6, 78, 59, 0.95) 0%, rgba(2, 44, 34, 0.98) 55%, rgba(1, 26, 20, 0.99) 100%);
+            border: 1.5px solid rgba(253, 224, 71, 0.88);
+            box-shadow:
+                0 8px 24px rgba(0, 0, 0, 0.55),
+                0 0 22px rgba(251, 191, 36, 0.35),
+                inset 0 1px 2px rgba(254, 249, 195, 0.6),
+                inset 0 -2px 6px rgba(0, 0, 0, 0.6);
+        }
+
+        .gold-text-3d {
+            background: linear-gradient(180deg, #fffbeb 0%, #fde047 38%, #f59e0b 75%, #b45309 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            filter: drop-shadow(0 3px 0 rgba(69, 26, 3, 0.9)) drop-shadow(0 6px 14px rgba(245, 158, 11, 0.45));
+        }
+
+        /* Floating Coins & Sparkles */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-9px) rotate(8deg); }
+        }
+        @keyframes floatReverse {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(8px) rotate(-10deg); }
+        }
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.25; transform: scale(0.75); }
+            50% { opacity: 1; transform: scale(1.25); }
+        }
+        .coin-float-1 { animation: floatSlow 3.4s ease-in-out infinite; }
+        .coin-float-2 { animation: floatReverse 4.1s ease-in-out infinite; }
+        .sparkle-1 { animation: twinkle 2.1s ease-in-out infinite; }
+        .sparkle-2 { animation: twinkle 2.8s ease-in-out infinite 0.7s; }
+        .sparkle-3 { animation: twinkle 2.4s ease-in-out infinite 1.2s; }
+
+        /* Shimmer effect */
+        @keyframes shimmerMove {
+            0% { transform: translateX(-120%) skewX(-18deg); }
+            100% { transform: translateX(220%) skewX(-18deg); }
+        }
+        .shimmer-sweep::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 45%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(254, 240, 138, 0.18), transparent);
+            animation: shimmerMove 4.2s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        /* Custom Scrollbar */
+        .scroll-area::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        .scroll-area::-webkit-scrollbar-track {
+            background: rgba(2, 28, 20, 0.5);
+        }
+        .scroll-area::-webkit-scrollbar-thumb {
+            background: rgba(251, 191, 36, 0.35);
+            border-radius: 999px;
+        }
+
+        /* Sticky Table Level Column */
+        .sticky-col {
+            position: sticky;
+            left: 0;
+            z-index: 5;
+            background: rgba(4, 42, 30, 0.96);
+            box-shadow: 2px 0 6px rgba(0, 0, 0, 0.25);
+        }
+        .reward-row {
+            transition: background 0.18s ease, box-shadow 0.18s ease;
+            cursor: pointer;
+        }
+        .reward-row.active-row {
+            background: rgba(245, 158, 11, 0.2) !important;
+            box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.65);
+        }
+        .reward-row.active-row .sticky-col {
+            background: #3d2c07 !important;
+            color: #fde047 !important;
+        }
+
+        /* Top 3 Ranking Cards */
+        .rank-card-1 {
+            background: linear-gradient(135deg, rgba(217, 119, 6, 0.88) 0%, rgba(251, 191, 36, 0.72) 55%, rgba(146, 64, 14, 0.9) 100%);
+            border: 1.5px solid #fef08a;
+            box-shadow: 0 8px 24px rgba(245, 158, 11, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+        }
+        .rank-card-2 {
+            background: linear-gradient(135deg, rgba(100, 116, 139, 0.85) 0%, rgba(203, 213, 225, 0.72) 55%, rgba(51, 65, 85, 0.9) 100%);
+            border: 1.5px solid #e2e8f0;
+            box-shadow: 0 8px 20px rgba(148, 163, 184, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+        }
+        .rank-card-3 {
+            background: linear-gradient(135deg, rgba(154, 52, 18, 0.88) 0%, rgba(217, 119, 6, 0.68) 55%, rgba(124, 45, 18, 0.92) 100%);
+            border: 1.5px solid #fdba74;
+            box-shadow: 0 8px 20px rgba(194, 65, 12, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+        }
+
+        /* Sticky User Rank Bar */
+        .user-sticky-bar {
+            background: linear-gradient(90deg, #065f46 0%, #047857 45%, #064e3b 100%);
+            border-top: 1.5px solid rgba(251, 191, 36, 0.55);
+            box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.65);
+        }
+
+        .gold-coin-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #fef08a 0%, #f59e0b 60%, #b45309 100%);
+            border: 1px solid #fef9c3;
+            color: #78350f;
+            font-size: 10px;
+            font-weight: 900;
+            box-shadow: 0 2px 6px rgba(245, 158, 11, 0.45);
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-bg"></div>
+
+    <!-- Centered 9:16 Mobile Frame -->
+    <div id="phoneFrame">
+
+        <!-- TOP NAVIGATION BAR -->
+        <header class="relative z-30 flex items-center px-3 pt-4 pb-2.5 bg-[#021e15]/90 backdrop-blur-md border-b border-amber-400/15">
+            <button onclick="parent.skyCloseRoomSupport()" aria-label="Back"
+                class="w-9 h-9 rounded-full flex items-center justify-center text-amber-200 hover:bg-white/10 active:scale-95 transition">
+                <i class="ph-bold ph-caret-left text-xl"></i>
+            </button>
+
+            <div class="relative flex-1 flex items-center justify-center gap-8">
+                <button id="tabBtnSupport" onclick="switchMainTab('support')"
+                    class="tab-btn py-1.5 text-[15px] font-extrabold tracking-wide text-amber-300 transition">
+                    Room Support
+                </button>
+                <button id="tabBtnRanking" onclick="switchMainTab('ranking')"
+                    class="tab-btn py-1.5 text-[15px] font-semibold tracking-wide text-emerald-100/65 hover:text-emerald-100 transition">
+                    Ranking
+                </button>
+            </div>
+
+            <button onclick="showToast('Event Info: SKY CHAT Weekly Room Support')"
+                class="w-9 h-9 rounded-full flex items-center justify-center text-emerald-200/80 hover:bg-white/10 active:scale-95 transition">
+                <i class="ph-bold ph-info text-lg"></i>
+            </button>
+        </header>
+
+        <!-- MAIN SCROLLABLE CONTENT -->
+        <main id="mainScroll" class="flex-1 overflow-y-auto scroll-area relative z-10">
+
+            <!-- ===================================================
+                 TAB 1: ROOM SUPPORT
+                 =================================================== -->
+            <section id="panelSupport" class="px-3.5 pt-3 pb-8 space-y-3.5">
+
+                <!-- 1. ORNATE HERO BANNER -->
+                <div class="hero-banner shimmer-sweep relative rounded-3xl px-4 pt-4 pb-4 text-center overflow-hidden">
+                    <!-- Subtle Light Rays Background -->
+                    <div class="absolute inset-0 opacity-20 pointer-events-none"
+                         style="background: repeating-conic-gradient(from 0deg at 50% 42%, rgba(254,240,138,0.4) 0deg 8deg, transparent 8deg 24deg);"></div>
+
+                    <!-- Decorative Sparkles -->
+                    <i class="ph-fill ph-sparkle sparkle-1 absolute top-3 left-5 text-amber-300 text-sm drop-shadow-[0_0_8px_rgba(251,191,36,0.9)]"></i>
+                    <i class="ph-fill ph-sparkle sparkle-2 absolute top-6 right-6 text-yellow-200 text-xs drop-shadow-[0_0_8px_rgba(254,240,138,0.9)]"></i>
+                    <i class="ph-fill ph-sparkle sparkle-3 absolute bottom-5 left-8 text-emerald-300 text-xs"></i>
+
+                    <!-- Floating Coins -->
+                    <div class="coin-float-1 absolute top-11 left-2.5 w-8 h-8 rounded-full bg-gradient-to-br from-yellow-100 via-amber-400 to-amber-700 border border-yellow-100 shadow-[0_0_18px_rgba(251,191,36,0.75)] flex items-center justify-center text-amber-950 font-black text-xs z-10">$</div>
+                    <div class="coin-float-2 absolute bottom-4 right-2.5 w-9 h-9 rounded-full bg-gradient-to-br from-yellow-100 via-amber-400 to-amber-700 border border-yellow-100 shadow-[0_0_18px_rgba(251,191,36,0.75)] flex items-center justify-center text-amber-950 font-black text-sm z-10">$</div>
+
+                    <!-- Top Live Badge -->
+                    <div class="relative z-10 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/45 border border-amber-300/55 text-[10px] font-bold tracking-wider text-amber-200 uppercase mb-2 shadow">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_#34d399]"></span>
+                        Event Active • Weekly Reset
+                    </div>
+
+                    <!-- Crown & Stars Crest -->
+                    <div class="relative z-10 flex items-center justify-center gap-1.5 mb-0.5">
+                        <i class="ph-fill ph-star text-sm text-amber-300 drop-shadow-[0_0_6px_rgba(251,191,36,0.8)]"></i>
+                        <i class="ph-fill ph-crown text-[26px] text-yellow-300 drop-shadow-[0_0_12px_rgba(250,204,21,0.9)]"></i>
+                        <i class="ph-fill ph-star text-sm text-amber-300 drop-shadow-[0_0_6px_rgba(251,191,36,0.8)]"></i>
+                    </div>
+
+                    <!-- Winged Crest Title Plaque -->
+                    <div class="relative z-10 flex items-center justify-center gap-1.5 my-1">
+                        <!-- Left Ornamental Wing -->
+                        <svg class="w-6 h-8 text-amber-300/90 drop-shadow-[0_0_8px_rgba(245,158,11,0.65)] shrink-0" viewBox="0 0 24 32" fill="currentColor">
+                            <path d="M22 4C14 5 6 10 2 16c6-1 12-1 18-3-6 4-11 7-15 11 5-1 10-2 15-5-4 4-8 7-12 9 6-1 11-4 14-9V4z"/>
+                        </svg>
+
+                        <div class="crest-plaque relative px-4 py-2 rounded-2xl">
+                            <h1 class="hero-title-font text-[23px] sm:text-[25px] font-black leading-none gold-text-3d whitespace-nowrap">
+                                Room Support
+                            </h1>
+                        </div>
+
+                        <!-- Right Ornamental Wing -->
+                        <svg class="w-6 h-8 text-amber-300/90 drop-shadow-[0_0_8px_rgba(245,158,11,0.65)] shrink-0 scale-x-[-1]" viewBox="0 0 24 32" fill="currentColor">
+                            <path d="M22 4C14 5 6 10 2 16c6-1 12-1 18-3-6 4-11 7-15 11 5-1 10-2 15-5-4 4-8 7-12 9 6-1 11-4 14-9V4z"/>
+                        </svg>
+                    </div>
+
+                    <!-- Subtitle Pill -->
+                    <div class="relative z-10 mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/75 border border-emerald-400/30 text-[11px] font-medium text-emerald-100/90">
+                        <span class="font-bold text-amber-300">SKY CHAT</span>
+                        <span>•</span>
+                        <span>Win up to <span class="text-yellow-300 font-extrabold">983.14M</span> coins</span>
+                    </div>
+                </div>
+
+                <!-- 2. MERA PROGRESS -->
+                <div class="emerald-glass rounded-2xl p-3.5 space-y-2.5">
+                    <h2 class="text-[13px] font-extrabold text-amber-300">My Room This Week</h2>
+                    <div id="myProgress" class="text-[11.5px] leading-relaxed text-emerald-100/90">Loading...</div>
+                    <div id="partnerBox" class="hidden space-y-2 border-t border-emerald-400/20 pt-2.5">
+                        <div id="partnerTitle" class="text-[11.5px] font-bold text-amber-200"></div>
+                        <input id="partnerInput" inputmode="numeric" placeholder="Partner SKY ID (comma se alag karein)"
+                            class="w-full rounded-lg bg-black/35 border border-amber-400/30 px-3 py-2 text-[12px] text-white outline-none">
+                        <button onclick="savePartners()" class="w-full py-2 rounded-xl text-xs font-extrabold text-emerald-950 bg-gradient-to-r from-amber-300 to-yellow-400">Save Partners</button>
+                    </div>
+                </div>
+
+                <!-- 3. REWARD SEND TIME COUNTDOWN CARD -->
+                <div class="emerald-glass rounded-2xl overflow-hidden">
+                    <div class="px-3.5 py-2.5 bg-gradient-to-r from-amber-200/95 via-amber-100/95 to-amber-200/95 flex items-center justify-between gap-2">
+                        <span class="text-[12px] font-extrabold text-emerald-950 flex items-center gap-1.5">
+                            <i class="ph-fill ph-gift text-amber-600 text-base"></i> Reward send time:
+                        </span>
+                        <span id="rewardCountdown" class="font-display text-[13px] font-extrabold tracking-wide text-orange-700 bg-white/60 px-2 py-0.5 rounded-lg border border-orange-300/60 tabular-nums">
+                            3Day 21:58:24
+                        </span>
+                    </div>
+                    <p class="p-3 text-[11px] leading-relaxed text-emerald-100/85">
+                        If you achieve Room Support Owner and multiple Room Partner rewards, you will get only one of the highest rewards.
+                    </p>
+                </div>
+
+                <!-- 4. TARGET & REWARD TABLE (LV 1 - 18) -->
+                <div class="emerald-glass rounded-2xl overflow-hidden">
+                    <div class="px-3.5 py-2.5 bg-gradient-to-r from-amber-300/95 via-yellow-200/95 to-amber-300/95 flex items-center justify-between">
+                        <h2 class="text-[14px] font-extrabold text-emerald-950 flex items-center gap-1.5">
+                            <i class="ph-fill ph-trophy text-amber-700"></i> Target &amp; Reward
+                        </h2>
+                        <span class="text-[10px] font-bold text-emerald-900/80">Tap row to highlight</span>
+                    </div>
+
+                    <div class="overflow-x-auto scroll-area">
+                        <table class="w-full text-center border-collapse min-w-[440px]">
+                            <thead>
+                                <tr class="bg-emerald-950/65 text-[10px] font-bold uppercase tracking-wider text-amber-200/90 border-b border-amber-400/20">
+                                    <th rowspan="2" class="sticky-col py-2 px-2 w-10">Lv.</th>
+                                    <th colspan="2" class="py-1.5 px-2 border-r border-emerald-400/20 text-emerald-300">Target</th>
+                                    <th colspan="4" class="py-1.5 px-2 text-amber-300">Reward</th>
+                                </tr>
+                                <tr class="bg-emerald-950/50 text-[10px] font-semibold text-emerald-100/80 border-b border-emerald-400/20">
+                                    <th class="py-2 px-2">Room<br>Visitors</th>
+                                    <th class="py-2 px-2 border-r border-emerald-400/20">Room<br>Coins</th>
+                                    <th class="py-2 px-2">Total<br>Coins</th>
+                                    <th class="py-2 px-2">Owner<br>Coins</th>
+                                    <th class="py-2 px-2">Partner<br>Coins</th>
+                                    <th class="py-2 px-2">Partners</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rewardTableBody" class="text-[11px] divide-y divide-emerald-400/10">
+                                <!-- Populated via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 5. THIS WEEK COUNTDOWN CARD -->
+                <div class="emerald-glass rounded-2xl overflow-hidden">
+                    <div class="px-3.5 py-2.5 bg-gradient-to-r from-amber-200/95 via-amber-100/95 to-amber-200/95 flex items-center justify-between gap-2">
+                        <span class="text-[12px] font-extrabold text-emerald-950 flex items-center gap-1.5">
+                            <i class="ph-fill ph-clock text-emerald-800 text-base"></i> This week countdown
+                        </span>
+                        <span id="weekCountdown" class="font-display text-[13px] font-extrabold tracking-wide text-orange-700 bg-white/60 px-2 py-0.5 rounded-lg border border-orange-300/60 tabular-nums">
+                            1Day 21:57:56
+                        </span>
+                    </div>
+                    <p class="p-3 text-[11px] leading-relaxed text-emerald-100/85">
+                        Room Partners for the previous week can be filled in every <span class="text-amber-300 font-semibold">Monday 00:00 to Tuesday 24:00 (UTC +5:30)</span>, and rewards will be sent out every <span class="text-amber-300 font-semibold">Wednesday</span>.
+                    </p>
+                </div>
+
+                <!-- 6. EVENT RULES CARD -->
+                <div class="emerald-glass rounded-2xl p-4 space-y-2.5">
+                    <h3 class="text-center text-base font-extrabold text-amber-300 tracking-wide flex items-center justify-center gap-2 pb-1">
+                        <span class="w-6 h-[1.5px] bg-gradient-to-r from-transparent to-amber-400"></span>
+                        Rules
+                        <span class="w-6 h-[1.5px] bg-gradient-to-l from-transparent to-amber-400"></span>
+                    </h3>
+                    <ol class="space-y-2 text-[11.5px] leading-relaxed text-emerald-100/85 list-none">
+                        <li><span class="text-amber-300 font-bold mr-1">1.</span> Weekly Room Visitors and Weekly Room Coins are counted from <strong class="text-amber-300">Monday 00:00 to Sunday 23:59 (UTC +5:30)</strong>.</li>
+                        <li><span class="text-amber-300 font-bold mr-1">2.</span> <strong class="text-amber-300">Reaching the Room Level requires meeting both the Room Visitors and Room Coins targets simultaneously.</strong></li>
+                        <li><span class="text-amber-300 font-bold mr-1">3.</span> Room Owners must fill in Room Partner information from <strong class="text-amber-300">Monday 00:00 to Tuesday 24:00 (UTC +5:30)</strong>; otherwise, the reward will expire.</li>
+                        <li><span class="text-amber-300 font-bold mr-1">4.</span> <strong class="text-amber-300">Rewards will be sent every Wednesday.</strong></li>
+                        <li><span class="text-amber-300 font-bold mr-1">5.</span> <strong class="text-amber-300">Each user can only receive 1 reward per week.</strong> The reward will be sent based on the highest target reached by the user, whether as an Owner or a Partner.</li>
+                        <li><span class="text-amber-300 font-bold mr-1">6.</span> Cheating and violations are strictly prohibited. Once discovered, all rewards will be cancelled.</li>
+                        <li><span class="text-amber-300 font-bold mr-1">7.</span> This activity has nothing to do with Google or Apple Inc.; all rights are reserved by <strong class="text-amber-300">SKY CHAT</strong>.</li>
+                    </ol>
+                </div>
+
+            </section>
+
+            <!-- ===================================================
+                 TAB 2: RANKING
+                 =================================================== -->
+            <section id="panelRanking" class="hidden px-3.5 pt-3 pb-24 space-y-3">
+
+                <!-- Formula Ticker Pill -->
+                <div class="rounded-full bg-emerald-950/75 border border-emerald-400/25 px-3 py-2 flex items-center justify-center gap-2 text-[11px] font-semibold text-amber-200 shadow-inner">
+                    <i class="ph-fill ph-speaker-high text-amber-300 text-sm shrink-0"></i>
+                    <span class="truncate">Room points = Room Coins + Room Visitors × 1000</span>
+                </div>
+
+                <!-- Sub-Tabs: Daily / Weekly / Monthly -->
+                <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-emerald-950/70 border border-emerald-400/20">
+                    <button onclick="switchRankPeriod('daily')" id="subTabDaily"
+                        class="sub-tab-btn py-2 rounded-xl text-xs font-extrabold text-emerald-950 bg-gradient-to-r from-amber-300 to-yellow-400 shadow transition">
+                        Daily
+                    </button>
+                    <button onclick="switchRankPeriod('weekly')" id="subTabWeekly"
+                        class="sub-tab-btn py-2 rounded-xl text-xs font-bold text-emerald-100/75 hover:text-white transition">
+                        Weekly
+                    </button>
+                    <button onclick="switchRankPeriod('monthly')" id="subTabMonthly"
+                        class="sub-tab-btn py-2 rounded-xl text-xs font-bold text-emerald-100/75 hover:text-white transition">
+                        Monthly
+                    </button>
+                </div>
+
+                <!-- Dynamic Leaderboard List -->
+                <div id="rankingList" class="space-y-2.5">
+                    <!-- Populated by JS -->
+                </div>
+
+            </section>
+        </main>
+
+        <!-- STICKY BOTTOM BAR (Visible on Ranking Tab) -->
+        <div id="userRankBar" class="hidden user-sticky-bar absolute bottom-0 inset-x-0 z-30 px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <span id="userRank" class="text-sm font-extrabold text-amber-200 w-9 text-center">-</span>
+                <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-emerald-800 to-teal-600 border-2 border-amber-300/60 flex items-center justify-center text-white shadow">
+                    <i class="ph-fill ph-user text-xl"></i>
+                </div>
+                <div>
+                    <div id="userName" class="text-sm font-extrabold text-white tracking-wide">USER</div>
+                    <div class="text-[10px] text-emerald-200/80">Your Room Rank</div>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <span id="userScoreVal" class="text-sm font-extrabold text-amber-200 tabular-nums">0</span>
+                <span class="gold-coin-icon">$</span>
+            </div>
+        </div>
+
+        <!-- Toast Feedback -->
+        <div id="toast" class="pointer-events-none opacity-0 transition-opacity duration-300 absolute bottom-20 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full bg-black/90 border border-amber-400/50 text-[11px] font-semibold text-amber-100 z-50 whitespace-nowrap shadow-xl">
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           1. TARGET & REWARD DATA (EXACT LV 1 - 18)
+           ========================================================= */
+        const REWARD_LEVELS = [
+            { lv: 1,  visitors: '≥20',    roomCoins: '≥13.5M', total: '1.61M',   owner: '1.27M',   partner: '340K',   partners: 1 },
+            { lv: 2,  visitors: '≥50',    roomCoins: '≥27M',   total: '3.09M',   owner: '2.27M',   partner: '410K',   partners: 2 },
+            { lv: 3,  visitors: '≥75',    roomCoins: '≥57M',   total: '6.4M',    owner: '4.66M',   partner: '580K',   partners: 3 },
+            { lv: 4,  visitors: '≥100',   roomCoins: '≥87M',   total: '9.58M',   owner: '6.97M',   partner: '870K',   partners: 3 },
+            { lv: 5,  visitors: '≥150',   roomCoins: '≥150M',  total: '16.49M',  owner: '11.89M',  partner: '1.15M',  partners: 4 },
+            { lv: 6,  visitors: '≥200',   roomCoins: '≥225M',  total: '24.68M',  owner: '17.64M',  partner: '1.76M',  partners: 4 },
+            { lv: 7,  visitors: '≥300',   roomCoins: '≥315M',  total: '33.6M',   owner: '23.65M',  partner: '1.99M',  partners: 5 },
+            { lv: 8,  visitors: '≥350',   roomCoins: '≥447M',  total: '47.64M',  owner: '35.04M',  partner: '2.52M',  partners: 5 },
+            { lv: 9,  visitors: '≥400',   roomCoins: '≥597M',  total: '62.16M',  owner: '45.78M',  partner: '2.73M',  partners: 6 },
+            { lv: 10, visitors: '≥450',   roomCoins: '≥915M',  total: '93.96M',  owner: '69.3M',   partner: '4.11M',  partners: 6 },
+            { lv: 11, visitors: '≥500',   roomCoins: '≥1.26B', total: '129.97M', owner: '92.1M',   partner: '5.41M',  partners: 7 },
+            { lv: 12, visitors: '≥600',   roomCoins: '≥1.65B', total: '169.94M', owner: '119.96M', partner: '7.14M',  partners: 7 },
+            { lv: 13, visitors: '≥750',   roomCoins: '≥2.1B',  total: '216.03M', owner: '152.4M',  partner: '9.09M',  partners: 7 },
+            { lv: 14, visitors: '≥1,000', roomCoins: '≥2.85B', total: '292.92M', owner: '193.24M', partner: '12.46M', partners: 8 },
+            { lv: 15, visitors: '≥1,500', roomCoins: '≥3.75B', total: '379.45M', owner: '231.49M', partner: '16.44M', partners: 9 },
+            { lv: 16, visitors: '≥2,000', roomCoins: '≥5.55B', total: '546.59M', owner: '318.89M', partner: '22.77M', partners: 10 },
+            { lv: 17, visitors: '≥3,000', roomCoins: '≥7.65B', total: '738.14M', owner: '402.2M',  partner: '30.54M', partners: 11 },
+            { lv: 18, visitors: '≥3,500', roomCoins: '≥10.35B',total: '983.14M', owner: '521.14M', partner: '38.5M',  partners: 12 }
+        ];
+
+        function renderRewardTable() {
+            const tbody = document.getElementById('rewardTableBody');
+            tbody.innerHTML = REWARD_LEVELS.map((r, idx) => `
+                <tr class="reward-row ${idx % 2 === 0 ? 'bg-emerald-900/15' : 'bg-emerald-950/25'} hover:bg-emerald-800/35"
+                    onclick="highlightRow(this, ${r.lv}, '${r.total}')">
+                    <td class="sticky-col py-2.5 px-2 font-extrabold text-amber-200">${r.lv}</td>
+                    <td class="py-2.5 px-2 text-emerald-100">${r.visitors}</td>
+                    <td class="py-2.5 px-2 border-r border-emerald-400/15 text-emerald-100">${r.roomCoins}</td>
+                    <td class="py-2.5 px-2 font-extrabold text-amber-300">${r.total}</td>
+                    <td class="py-2.5 px-2 font-semibold text-white">${r.owner}</td>
+                    <td class="py-2.5 px-2 font-semibold text-emerald-200">${r.partner}</td>
+                    <td class="py-2.5 px-2 text-amber-100">${r.partners}</td>
+                </tr>
+            `).join('');
+        }
+
+        function highlightRow(el, lv, total) {
+            document.querySelectorAll('.reward-row').forEach(r => r.classList.remove('active-row'));
+            el.classList.add('active-row');
+            showToast(`Lv.${lv} Selected • Total Reward: ${total} Coins`);
+        }
+
+        /* 2. RANKING - asli data */
+        let currentRankPeriod = 'daily';
+        const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+        const fmt = n => n >= 1e9 ? (n / 1e9).toFixed(2) + 'B' : n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'K' : String(n);
+
+        function renderRanking(period) {
+            const list = document.getElementById('rankingList');
+            const note = t => { list.innerHTML = '<div class="emerald-glass rounded-2xl p-4 text-center text-[12px] text-emerald-100/80">' + t + '</div>'; };
+            note('Loading...');
+            parent.skySupportRanking(period).then(data => {
+                if (period !== currentRankPeriod) return;
+                document.getElementById('userName').textContent = data.myName;
+                document.getElementById('userScoreVal').textContent = fmt(data.myScore);
+                document.getElementById('userRank').textContent = data.myRank ? (data.myRank > 99 ? '99+' : data.myRank) : '-';
+                if (!data.items.length) return note('Abhi koi room ranking mein nahi hai.');
+                list.innerHTML = data.items.map((item, i) => {
+                    const rank = i + 1, isTop3 = rank <= 3;
+                    const cardClass = isTop3 ? 'rank-card-' + rank : 'emerald-glass';
+                    const badge = isTop3 ? '<span class="text-2xl drop-shadow">' + ['🥇', '🥈', '🥉'][i] + '</span>'
+                        : '<span class="text-sm font-extrabold text-emerald-200/90 w-7 text-center">' + rank + '</span>';
+                    const face = item.photo ? '<img src="' + esc(item.photo) + '" alt="" class="w-full h-full object-cover">' : esc(item.name.charAt(0).toUpperCase());
+                    return `<div class="${cardClass} rounded-2xl px-3.5 py-2.5 flex items-center justify-between">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-7 flex items-center justify-center shrink-0">${badge}</div>
+                            <div class="w-11 h-11 rounded-full overflow-hidden bg-gradient-to-tr from-emerald-800 to-teal-600 border-2 ${isTop3 ? 'border-white/80' : 'border-emerald-400/35'} flex items-center justify-center text-xl shrink-0">${face}</div>
+                            <div class="min-w-0">
+                                <div class="text-[13px] font-extrabold text-white truncate">${esc(item.name)}</div>
+                                <div class="text-[10px] font-medium text-white/75">Room Points</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0 pl-2">
+                            <span class="text-[13px] font-extrabold ${isTop3 ? 'text-white' : 'text-amber-200'} tabular-nums">${fmt(item.score)}</span>
+                            <span class="gold-coin-icon">$</span>
+                        </div>
+                    </div>`;
+                }).join('');
+            }).catch(() => note('Ranking load nahi hui. Internet check karein.'));
+        }
+
+        /* Mera progress + partner */
+        function renderMine() {
+            const box = document.getElementById('myProgress');
+            parent.skySupportState().then(st => {
+                if (!st.ok) { box.textContent = st.message; return; }
+                const lines = [
+                    'Visitors: <b class="text-amber-300">' + st.visitors + '</b>' + (st.next ? ' / ' + st.next.v : ''),
+                    'Room Coins: <b class="text-amber-300">' + fmt(st.coins) + '</b>' + (st.next ? ' / ' + fmt(st.next.c) : ''),
+                    'Level reached: <b class="text-amber-300">' + (st.level || '-') + '</b>',
+                    'Last week level: <b class="text-amber-300">' + (st.lastLevel || '-') + '</b>'
+                ];
+                if (st.received) lines.push('<b class="text-yellow-300">Reward mila: ' + fmt(st.received) + ' coins 🎉</b>');
+                box.innerHTML = lines.join('<br>');
+                const pb = document.getElementById('partnerBox');
+                pb.classList.toggle('hidden', !st.lastLevel);
+                if (st.lastLevel) {
+                    document.getElementById('partnerTitle').textContent = 'Last week ke Room Partners (max ' + st.maxPartners + ')' + (st.canFill ? '' : ' - sirf Monday/Tuesday ko bhar sakte hain');
+                    const inp = document.getElementById('partnerInput');
+                    inp.value = st.partners.join(', ');
+                    inp.disabled = !st.canFill;
+                    inp.nextElementSibling.classList.toggle('hidden', !st.canFill);
+                }
+            }).catch(() => { box.textContent = 'Data load nahi hua. Internet check karein.'; });
+        }
+
+        function savePartners() {
+            const ids = document.getElementById('partnerInput').value.split(/[^0-9]+/).filter(Boolean);
+            parent.skySupportSavePartners(ids).then(r => { showToast(r.message); if (r.ok) renderMine(); })
+                .catch(() => showToast('Save nahi hua'));
+        }
+
+        function switchRankPeriod(period) {
+            currentRankPeriod = period;
+            const tabs = {
+                daily: document.getElementById('subTabDaily'),
+                weekly: document.getElementById('subTabWeekly'),
+                monthly: document.getElementById('subTabMonthly')
+            };
+
+            Object.entries(tabs).forEach(([key, btn]) => {
+                if (key === period) {
+                    btn.className = 'sub-tab-btn py-2 rounded-xl text-xs font-extrabold text-emerald-950 bg-gradient-to-r from-amber-300 to-yellow-400 shadow transition';
+                } else {
+                    btn.className = 'sub-tab-btn py-2 rounded-xl text-xs font-bold text-emerald-100/75 hover:text-white transition';
+                }
+            });
+
+            renderRanking(period);
+            const scrollEl = document.getElementById('mainScroll');
+            if (scrollEl) scrollEl.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* 5. TOAST NOTIFICATION & INIT */
+        let toastTimer;
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.style.opacity = '1';
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { t.style.opacity = '0'; }, 2200);
+        }
+
+        /* =========================================================
+           5B. MAIN TAB SWITCHING, INDICATOR & LIVE TIMERS
+           ========================================================= */
+        let currentMainTab = 'support';
+
+        function switchMainTab(tab) {
+            currentMainTab = tab;
+            const isSupport = tab === 'support';
+
+            const panelSupport = document.getElementById('panelSupport');
+            const panelRanking = document.getElementById('panelRanking');
+            const btnSupport = document.getElementById('tabBtnSupport');
+            const btnRanking = document.getElementById('tabBtnRanking');
+            const userBar = document.getElementById('userRankBar');
+
+            panelSupport.classList.toggle('hidden', !isSupport);
+            panelRanking.classList.toggle('hidden', isSupport);
+            userBar.classList.toggle('hidden', isSupport);
+
+            if (isSupport) {
+                btnSupport.className = 'tab-btn py-1.5 text-[15px] font-extrabold tracking-wide text-amber-300 transition';
+                btnRanking.className = 'tab-btn py-1.5 text-[15px] font-semibold tracking-wide text-emerald-100/65 hover:text-emerald-100 transition';
+            } else {
+                btnRanking.className = 'tab-btn py-1.5 text-[15px] font-extrabold tracking-wide text-amber-300 transition';
+                btnSupport.className = 'tab-btn py-1.5 text-[15px] font-semibold tracking-wide text-emerald-100/65 hover:text-emerald-100 transition';
+            }
+
+            const scrollEl = document.getElementById('mainScroll');
+            if (scrollEl) scrollEl.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function formatTimer(totalSeconds) {
+            const d = Math.floor(totalSeconds / 86400);
+            const h = Math.floor((totalSeconds % 86400) / 3600);
+            const m = Math.floor((totalSeconds % 3600) / 60);
+            const s = totalSeconds % 60;
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${d}Day ${pad(h)}:${pad(m)}:${pad(s)}`;
+        }
+
+        function startTimers() {
+            const rewardEl = document.getElementById('rewardCountdown');
+            const weekEl = document.getElementById('weekCountdown');
+            const tick = () => {
+                const t = parent.skySupportTimers();
+                rewardEl.textContent = formatTimer(t.reward);
+                weekEl.textContent = formatTimer(t.week);
+            };
+            tick();
+            setInterval(tick, 1000);
+        }
+
+        /* =========================================================
+           6. LEFT / RIGHT SWIPE NAVIGATION (Touch + Mouse)
+           ========================================================= */
+        let swipeStartX = 0;
+        let swipeStartY = 0;
+        let isDragging = false;
+
+        function handleSwipeEnd(endX, endY) {
+            const diffX = endX - swipeStartX;
+            const diffY = endY - swipeStartY;
+
+            // Only trigger if horizontal swipe is stronger than vertical scroll
+            if (Math.abs(diffX) > 65 && Math.abs(diffX) > Math.abs(diffY) * 1.4) {
+                if (diffX < 0 && currentMainTab === 'support') {
+                    // Swipe Left -> Go to Ranking
+                    switchMainTab('ranking');
+                } else if (diffX > 0 && currentMainTab === 'ranking') {
+                    // Swipe Right -> Go to Room Support
+                    switchMainTab('support');
+                }
+            }
+        }
+
+        const swipeArea = document.getElementById('mainScroll');
+
+        // Ignore swipes started inside the horizontally scrollable Target & Reward table
+        function isInsideScrollableTable(target) {
+            return target.closest('.overflow-x-auto') !== null;
+        }
+
+        // Touch Events (Mobile)
+        swipeArea.addEventListener('touchstart', (e) => {
+            if (isInsideScrollableTable(e.target)) return;
+            swipeStartX = e.touches[0].clientX;
+            swipeStartY = e.touches[0].clientY;
+            isDragging = true;
+        }, { passive: true });
+
+        swipeArea.addEventListener('touchend', (e) => {
+            if (!isDragging) return;
+            isDragging = false;
+            handleSwipeEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+        }, { passive: true });
+
+        // Mouse Drag Events (Desktop Preview)
+        swipeArea.addEventListener('mousedown', (e) => {
+            if (isInsideScrollableTable(e.target)) return;
+            swipeStartX = e.clientX;
+            swipeStartY = e.clientY;
+            isDragging = true;
+        });
+
+        swipeArea.addEventListener('mouseup', (e) => {
+            if (!isDragging) return;
+            isDragging = false;
+            handleSwipeEnd(e.clientX, e.clientY);
+        });
+
+        swipeArea.addEventListener('mouseleave', () => {
+            isDragging = false;
+        });
+
+        window.onload = function() {
+            renderRewardTable();
+            renderRanking('daily');
+            renderMine();
+            startTimers();
+        };
+    </script>
+</body>
+</html>

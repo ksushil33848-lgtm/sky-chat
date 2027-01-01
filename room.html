@@ -541,6 +541,11 @@
     <!-- Emoji Picker Popover -->
     <div id="emojiPopover" class="emoji-popover grid-cols-5 gap-2 p-2.5 rounded-2xl glass-card border border-purple-400/40 shadow-2xl">
       <button onclick="insertEmoji('cat')" aria-label="Billi emoji" class="hover:scale-125 transition flex items-center justify-center"><img src="emoji-cat.webp" alt="" class="w-8 h-8 object-contain" style="width:32px;height:32px" /></button>
+      <button onclick="insertEmoji('kitty')" aria-label="Dil wali billi emoji" class="hover:scale-125 transition flex items-center justify-center"><img src="emoji-kitty-icon.webp" alt="" class="w-8 h-8 object-contain"></button>
+      <button onclick="insertEmoji('chick')" aria-label="Dance chuza emoji" class="hover:scale-125 transition flex items-center justify-center"><img src="emoji-chick-icon.webp" alt="" class="w-8 h-8 object-contain"></button>
+      <button onclick="insertEmoji('orange')" aria-label="Orange billi emoji" class="hover:scale-125 transition flex items-center justify-center"><img src="emoji-orange-icon.webp" alt="" class="w-8 h-8 object-contain"></button>
+      <button onclick="insertEmoji('rabbit')" aria-label="Safed khargosh emoji" class="hover:scale-125 transition flex items-center justify-center"><img src="emoji-rabbit-icon.webp" alt="" class="w-8 h-8 object-contain"></button>
+      <button onclick="insertEmoji('bunny')" aria-label="Love bunny emoji" class="hover:scale-125 transition flex items-center justify-center"><img src="emoji-bunny-icon.webp" alt="" class="w-8 h-8 object-contain"></button>
       <button onclick="insertEmoji('🔥')" class="text-xl hover:scale-125 transition">🔥</button>
       <button onclick="insertEmoji('😍')" class="text-xl hover:scale-125 transition">😍</button>
       <button onclick="insertEmoji('🎉')" class="text-xl hover:scale-125 transition">🎉</button>
@@ -2377,7 +2382,7 @@
         if (!res || !res.broadcasted) skyPlayReaction(currentUserUid, CURRENT_USER, emoji);
         return;
       }
-      if (emoji === 'cat') { showToast('Pehle seat par baitho'); return; }
+      if (emoji === 'cat' || VIDEO_EMOJIS[emoji]) { showToast('Pehle seat par baitho'); return; }
       const input = document.getElementById('roomChatInput');
       input.value += emoji;
       input.focus();
@@ -2387,6 +2392,8 @@
     const catSound = new Audio('emoji-cat.mp3');
     catSound.preload = 'auto';
     const liveReactions = {};
+    // Video emoji: code -> kitni der chalega (ms), original video jitna
+    const VIDEO_EMOJIS = { kitty: 10200, chick: 13800, orange: 10100, rabbit: 7500, bunny: 7800 };
 
     function findReactionSeat(uid, name) {
       let i = seats.findIndex(s => s.occupant && uid && s.uid === uid);
@@ -2394,11 +2401,17 @@
       return i;
     }
 
+    function removeReaction(box) {
+      if (box.sound) box.sound.pause();
+      if (box.url) URL.revokeObjectURL(box.url);
+      box.remove();
+    }
+
     function skyPlayReaction(uid, name, code) {
       const idx = findReactionSeat(uid, name);
       if (idx < 0) return;
       const key = uid || name;
-      if (liveReactions[key]) liveReactions[key].remove();
+      if (liveReactions[key]) removeReaction(liveReactions[key]);
 
       const box = document.createElement('div');
       box.style.cssText = 'position:fixed;z-index:45;pointer-events:none;display:flex;align-items:center;justify-content:center';
@@ -2409,6 +2422,25 @@
         inner.style.cssText = 'width:100%;height:100%;object-fit:contain';
         const sound = catSound.cloneNode();
         sound.play().catch(() => {});
+      } else if (VIDEO_EMOJIS[code]) {
+        inner = document.createElement('img');
+        inner.style.cssText = 'width:100%;height:100%;object-fit:contain';
+        const sound = new Audio('emoji-' + code + '.mp3');
+        box.sound = sound;
+        // Har baar animation shuru se chale, aur image aate hi awaaz shuru ho
+        fetch('emoji-' + code + '.webp')
+          .then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); })
+          .then(b => {
+            if (liveReactions[key] !== box) return;
+            box.url = URL.createObjectURL(b);
+            inner.onload = () => {
+              if (liveReactions[key] !== box) return;
+              end = Date.now() + VIDEO_EMOJIS[code];
+              sound.play().catch(() => {});
+            };
+            inner.src = box.url;
+          })
+          .catch(() => showToast('Emoji load nahi hua'));
       } else {
         inner = document.createElement('span');
         inner.textContent = String(code).slice(0, 4);
@@ -2418,12 +2450,13 @@
       liveReactions[key] = box;
       inner.animate([{ transform: 'scale(.3)' }, { transform: 'scale(1.15)' }, { transform: 'scale(1)' }], { duration: 350 });
 
-      const end = Date.now() + (code === 'cat' ? 5000 : 3000);
+      // Video emoji load hone tak 20s wait, load hote hi asli time set hota hai
+      let end = Date.now() + (VIDEO_EMOJIS[code] ? 20000 : code === 'cat' ? 5000 : 3000);
       const follow = () => {
         const i = findReactionSeat(uid, name);
         const dp = i >= 0 && document.querySelector('[data-seat="' + seats[i].index + '"]');
         if (!dp || Date.now() > end || liveReactions[key] !== box) {
-          box.remove();
+          removeReaction(box);
           if (liveReactions[key] === box) delete liveReactions[key];
           return;
         }
