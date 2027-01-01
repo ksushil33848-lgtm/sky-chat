@@ -47,13 +47,29 @@
     var h=(userData.coinHistory||[])[0];
     return h&&Number(h.amount)>0?String(h.label||h.category||'Coins'):'Coins';
   }
-  function add(amount){
-    var list=load(listKey(),[]),now=Date.now(),text=reason(),top=list[0];
+  function add(amount,label){
+    var list=load(listKey(),[]),now=Date.now(),text=label||reason(),top=list[0];
     // lagatar game jeetne par ek hi message mein jodo
     if(top&&!top.read&&top.text===text&&now-top.time<60000){top.amount+=amount;top.time=now;}
     else list.unshift({id:now,amount:amount,text:text,time:now,read:false});
     store(list.slice(0,100));
   }
+  // Room Support reward: SKY CHAT Official ki taraf se har baar alag message
+  window.skyNotifyReward=function(amount,label){
+    if(!ready()||!(amount>0))return;
+    add(amount,label);
+    var key='sky_coins_seen_'+uid(),old=load(key,null);
+    if(old!==null)save(key,Number(old)+amount);
+    if(last!==null&&who===uid())last+=amount; // wahi coins dobara message na banayein
+  };
+  // notification shuru hone se pehle mila reward: ek hi baar message
+  window.skyNotifyOldReward=function(amount,label){
+    if(!ready()||!(amount>0))return;
+    var list=load(listKey(),[]);
+    if(list.some(function(m){return m.id==='past'||(m.amount===amount&&/^Room Support/.test(m.text));}))return;
+    list.unshift({id:'past',amount:amount,text:label,time:Date.now(),read:false});
+    store(list.slice(0,100));
+  };
   function check(){
     if(!ready()){last=null;who='';if(cloudRef){cloudRef.off();cloudRef=null;cloudFor='';}return;}
     if(who!==uid()){who=uid();last=null;readyAt=Date.now()+5000;}
@@ -83,8 +99,10 @@
       card.style.cssText='background:rgba(123,44,191,.18);border:1px solid rgba(168,85,247,.35);border-radius:16px;padding:12px 14px;margin-bottom:10px';
       var a=document.createElement('p'),b=document.createElement('p'),c=document.createElement('p');
       a.style.cssText='margin:0;font-weight:800;color:#fde047';
-      a.textContent='🪙 +'+Number(m.amount).toLocaleString('en-IN')+' coins aapke wallet mein aaye';
-      b.style.cssText='margin:4px 0 0;font-size:13px';b.textContent=m.text;
+      var n=Number(m.amount).toLocaleString('en-IN'),event=/^Room Support/.test(m.text);
+      a.textContent=event?'📢 SKY CHAT Official':'🪙 +'+n+' coins aapke wallet mein aaye';
+      b.style.cssText='margin:4px 0 0;font-size:13px';
+      b.textContent=event?'🎉 Badhai ho! Room Support Event ka reward +'+n+' coins aapke wallet mein bhej diya gaya hai. ('+m.text+') SKY CHAT ko support karne ke liye dhanyavaad.':m.text;
       c.style.cssText='margin:4px 0 0;font-size:11px;color:#94a3b8';
       c.textContent=new Date(m.time).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
       card.append(a,b,c);body.appendChild(card);

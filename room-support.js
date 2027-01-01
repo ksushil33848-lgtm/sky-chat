@@ -91,6 +91,7 @@
             return flag.transaction(function(c){return c===null?best:undefined;}).then(function(res){
               if(!res.committed)return;
               skyRoomAction({type:'addCoins',amount:best,category:'Reward',label:'Room Support Reward '+wk});
+              if(window.skyNotifyReward)skyNotifyReward(best,'Room Support Reward '+wk);
               total+=best;
               showToast('🎉 Room Support reward: '+best.toLocaleString('en-IN')+' coins');
             });
@@ -151,7 +152,7 @@
     if(!signedIn())return Promise.resolve(0);
     var me=myId(),flag=db.ref(ROOT+'Claims/past/'+me);
     paying=backfill().then(function(){return flag.once('value');}).then(function(f){
-      if(f.exists())return 0;
+      if(f.exists()){if(window.skyNotifyOldReward)skyNotifyOldReward(Number(f.val())||0,'Room Support (pichhla hafta)');return 0;}
       return totals(PAST).then(function(t){
         var n=t[me]?level(Infinity,t[me].coins):0;
         if(!n)return 0;
@@ -159,6 +160,7 @@
         return flag.transaction(function(c){return c===null?amt:undefined;}).then(function(res){
           if(!res.committed)return 0;
           skyRoomAction({type:'addCoins',amount:amt,category:'Reward',label:'Room Support Lv.'+n+' (pichhla hafta)'});
+          if(window.skyNotifyReward)skyNotifyReward(amt,'Room Support Lv.'+n+' (pichhla hafta)');
           // is hafte ka reward dobara na mile
           db.ref(ROOT+'Claims/'+dayKey(monday(PAST_END))+'/'+me).set(amt);
           showToast('🎉 Room Support Lv.'+n+': '+amt.toLocaleString('en-IN')+' coins');
