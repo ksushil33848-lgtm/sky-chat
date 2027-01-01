@@ -3342,7 +3342,7 @@ body:has(#message-screen.active-page)>nav{display:none}
                   <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 013 3h-15a3 3 0 013-3m9 0v-3.375c0-.621-.503-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.007 0H9.497m5.007 0a7.454 7.454 0 01-.982-3.172M9.497 14.25a7.454 7.454 0 00.981-3.172" />
                 </svg>
               </div>
-              <div class="flex items-center -space-x-1.5">
+              <div id="homeTopWealth" class="flex items-center -space-x-1.5">
                 <span class="w-5 h-5 rounded-full bg-white/15 border border-white/40"></span>
                 <span class="w-5 h-5 rounded-full bg-white/15 border border-white/40"></span>
                 <span class="w-5 h-5 rounded-full bg-white/15 border border-white/40"></span>
@@ -3359,7 +3359,7 @@ body:has(#message-screen.active-page)>nav{display:none}
                   <path stroke-linecap="round" stroke-linejoin="round" d="M21 11.25v8.25a1.5 1.5 0 01-1.5 1.5H5.25a1.5 1.5 0 01-1.5-1.5v-8.25M12 4.875A2.625 2.625 0 109.375 7.5H12m0-2.625V7.5m0-2.625A2.625 2.625 0 1114.625 7.5H12m0 0V21m-8.625-9.75h18c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125h-18c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
                 </svg>
               </div>
-              <div class="flex items-center -space-x-1.5">
+              <div id="homeTopCharm" class="flex items-center -space-x-1.5">
                 <span class="w-5 h-5 rounded-full bg-white/15 border border-white/40"></span>
                 <span class="w-5 h-5 rounded-full bg-white/15 border border-white/40"></span>
                 <span class="w-5 h-5 rounded-full bg-white/15 border border-white/40"></span>
@@ -6953,6 +6953,9 @@ function skyRecordRankingGift(senderUid, senderName, senderPhoto, senderLv, send
   var b=skyRankBuckets();
   var sMeta={name:String(senderName||'SKY User'),photo:senderPhoto||'',level:Math.max(1,Number(senderLv)||1),country:senderCountry||'IN',familyName:senderFam||''};
   var rMeta={name:String(recName||'Host')};
+  var rSeat=Object.values(currentSeats||{}).find(function(x){return x&&String(x.uid||'')===String(recUid);});
+  var rPhoto=String(recUid)===String(senderUid)?senderPhoto:(rSeat&&rSeat.photo);
+  if(rPhoto)rMeta.photo=rPhoto;
   ['Day','Week','Month'].forEach(function(p){
     skyBumpRankEntry('wealth',b[p],senderUid,amt,sMeta);
     skyBumpRankEntry('charm',b[p],recUid,amt,rMeta);
@@ -6964,6 +6967,33 @@ function skyRecordRankingGift(senderUid, senderName, senderPhoto, senderLv, send
     });
   }
 }
+/* Home page: aaj ke Wealth / Charm top 3 ki DP */
+let _skyHomeKey='',_skyHomeRefs=[];
+function skyHomeDraw(boxId,val){
+  var box=$(boxId); if(!box)return;
+  var rows=Object.values(val||{}).sort(function(a,b){return (b.score||0)-(a.score||0);}).slice(0,3);
+  Array.prototype.forEach.call(box.children,function(el,i){
+    var u=rows[i]; el.textContent=''; el.title=u?String(u.name||''):'';
+    el.style.cssText='display:inline-flex;align-items:center;justify-content:center;overflow:hidden;font-size:9px;font-weight:800;color:#fff';
+    if(!u)return;
+    var url=skySafeImgUrl(u.photo);
+    if(url){var img=document.createElement('img');img.alt='';img.src=url;img.style.cssText='width:100%;height:100%;object-fit:cover';el.appendChild(img);}
+    else el.textContent=String(u.name||'S').charAt(0).toUpperCase();
+  });
+}
+function skyHomeRankWatch(){
+  if(!db)return;
+  var day=skyRankBuckets().Day, key=day+'|'+((auth&&auth.currentUser&&auth.currentUser.uid)||'');
+  if(key===_skyHomeKey)return;
+  _skyHomeKey=key;
+  _skyHomeRefs.forEach(function(r){r.off();}); _skyHomeRefs=[];
+  [['wealth','homeTopWealth'],['charm','homeTopCharm']].forEach(function(c){
+    var ref=db.ref('rankings/'+c[0]+'/'+day).orderByChild('score').limitToLast(3);
+    ref.on('value',function(s){skyHomeDraw(c[1],s.val());},function(){});
+    _skyHomeRefs.push(ref);
+  });
+}
+setInterval(skyHomeRankWatch,3000);
 function skyOpenRanking(cat){
   ensureSixDigitId();
   var old=$('skyRankingFrame'); if(old)old.remove();
