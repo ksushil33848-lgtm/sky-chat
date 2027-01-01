@@ -1700,8 +1700,21 @@
     }
 
     function exitThisRoom() {
-      closeLuckyWheel();
+      try { closeLuckyWheel(); } catch (e) {}
+      try { if (typeof closeLuckyFruit === 'function') closeLuckyFruit(); } catch (e) {}
+      try { if (typeof stopVideoGift === 'function') stopVideoGift(); } catch (e) {}
       closeModal('moreMenuModal');
+      const myUid = String(currentUserUid || '').trim();
+      seats.forEach((s, i) => {
+        if ((myUid && s.uid === myUid) || (!s.uid && s.occupant === CURRENT_USER)) {
+          s.occupant = null;
+          s.uid = null;
+          s.photo = '';
+          pushSeatToParent(i);
+        }
+      });
+      renderSeats();
+      updateListenerCount();
       if (hasParentBridge() && typeof window.parent.skyCloseRoom === 'function') {
         window.parent.skyCloseRoom();
       } else {

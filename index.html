@@ -4336,11 +4336,207 @@ function openRoom(name,id,ownerUid){
     roomSeatsRef.on('value',s=>{
       currentSeats=s.val()||{};
       if(firstLoad){firstLoad=false;seatOwner();}
+      if(typeof skySweepGhostSeats==='function')skySweepGhostSeats(activeRoomId,currentSeats);
       renderSeats();
     });
+    if(typeof skyStartRoomPresence==='function')skyStartRoomPresence(activeRoomId);
   }else{
     seatOwner();
     renderSeats();
+  }
+}
+
+var _skySeatDiscRefs={};
+var _skyPresDiscRef=null;
+var _skyPresTimer=null;
+var _skySweepTimer=null;
+var _skyServerTimeOffset=0;
+var _skyConnWatchStarted=false;
+var _skyPresenceRoomId=null;
+
+function skyFbNow(){
+  try{
+    if(typeof firebase!=='undefined'&&firebase.database&&firebase.database.ServerValue&&firebase.database.ServerValue.TIMESTAMP){
+      return firebase.database.ServerValue.TIMESTAMP;
+    }
+  }catch(e){}
+  return Date.now()+_skyServerTimeOffset;
+}
+function skyServerNow(){return Date.now()+_skyServerTimeOffset;}
+function skyStartConnWatch(){
+  if(!db||_skyConnWatchStarted)return;
+  _skyConnWatchStarted=true;
+  try{
+    db.ref('.info/serverTimeOffset').on('value',function(s){
+      var v=Number(s.val());
+      if(isFinite(v))_skyServerTimeOffset=v;
+    });
+    db.ref('.info/connected').on('value',function(s){
+      if(s.val()===true&&activeRoomId){
+        skyArmAllRoomDisconnects(activeRoomId);
+        skyBeatRoomPresence(activeRoomId);
+      }
+    });
+    document.addEventListener('visibilitychange',function(){
+      if(!document.hidden&&activeRoomId){
+        skyArmAllRoomDisconnects(activeRoomId);
+        skyBeatRoomPresence(activeRoomId);
+        skySweepGhostSeats(activeRoomId,currentSeats);
+      }
+    });
+  }catch(e){}
+}
+function skyTrackSeatDisconnect(rId,key){
+  if(!db||!rId||!key)return;
+  try{
+    if(_skySeatDiscRefs[key]){_skySeatDiscRefs[key].cancel();delete _skySeatDiscRefs[key];}
+    var d=db.ref('rooms/'+rId+'/seats/'+key).onDisconnect();
+    d.remove();
+    _skySeatDiscRefs[key]=d;
+  }catch(e){}
+}
+function skyCancelSeatDisconnect(key){
+  if(!key||!_skySeatDiscRefs[key])return;
+  try{_skySeatDiscRefs[key].cancel();}catch(e){}
+  delete _skySeatDiscRefs[key];
+}
+function skyArmAllRoomDisconnects(rId){
+  if(!db||!rId)return;
+  var myUid=String((userData&&userData.uid)||'').trim();
+  if(!myUid)return;
+  try{
+    if(_skyPresDiscRef){try{_skyPresDiscRef.cancel();}catch(e){}}
+    _skyPresDiscRef=db.ref('rooms/'+rId+'/presence/'+myUid).onDisconnect();
+    _skyPresDiscRef.remove();
+  }catch(e){}
+  if(currentSeats&&typeof currentSeats==='object'){
+    Object.keys(currentSeats).forEach(function(k){
+      var s=currentSeats[k];
+      if(s&&String(s.uid||s.id||s.userId||'').trim()===myUid){
+        skyTrackSeatDisconnect(rId,k);
+      }
+    });
+  }
+  if(String(activeRoomOwner||rId)===myUid){
+    try{
+      if(typeof _skyLiveDiscRef!=='undefined'&&_skyLiveDiscRef){try{_skyLiveDiscRef.cancel();}catch(e){}}
+      _skyLiveDiscRef=db.ref('rooms/'+rId+'/meta/isLive').onDisconnect();
+      _skyLiveDiscRef.set(false);
+    }catch(e){}
+  }
+}
+function skyBeatRoomPresence(rId){
+  if(!db||!rId)return;
+  var myUid=String((userData&&userData.uid)||'').trim();
+  if(!myUid)return;
+  var nowVal=skyFbNow();
+  try{
+    db.ref('rooms/'+rId+'/presence/'+myUid).set({uid:myUid,name:String((userData&&userData.name)||'User'),ts:nowVal});
+  }catch(e){}
+  if(currentSeats&&typeof currentSeats==='object'){
+    Object.keys(currentSeats).forEach(function(k){
+      var s=currentSeats[k];
+      if(s&&String(s.uid||s.id||s.userId||'').trim()===myUid){
+        try{db.ref('rooms/'+rId+'/seats/'+k+'/hb').set(nowVal);}catch(e){}
+      }
+    });
+  }
+}
+function skySweepGhostSeats(rId,seatsObj){
+  if(!db||!rId||!seatsObj||typeof seatsObj!=='object')return;
+  var myUid=String((userData&&userData.uid)||'').trim();
+  var now=skyServerNow();
+  var staleMs=45000;
+  var removed=false;
+  Object.keys(seatsObj).forEach(function(k){
+    var s=seatsObj[k];
+    if(!s||typeof s!=='object')return;
+    var sUid=String(s.uid||s.id||s.userId||'').trim();
+    if(!sUid||sUid===myUid)return;
+    var hb=Number(s.hb);
+    if(isFinite(hb)&&hb>0&&(now-hb)>staleMs){
+      removed=true;
+      delete seatsObj[k];
+      try{db.ref('rooms/'+rId+'/seats/'+k).remove();}catch(e){}
+      try{db.ref('rooms/'+rId+'/presence/'+sUid).remove();}catch(e){}
+    }
+  });
+  if(removed){
+    var sc=typeof skyRoomSeatCount==='function'?skyRoomSeatCount(seatsObj):Object.keys(seatsObj).length;
+    try{db.ref('rooms/'+rId+'/meta').update({seatCount:sc,updatedAt:Date.now()}).catch(function(){});}catch(e){}
+  }
+}
+function skyStartRoomPresence(rId){
+  skyStopRoomPresence(true);
+  if(!db||!rId)return;
+  _skyPresenceRoomId=String(rId);
+  skyStartConnWatch();
+  skyArmAllRoomDisconnects(_skyPresenceRoomId);
+  skyBeatRoomPresence(_skyPresenceRoomId);
+  _skyPresTimer=setInterval(function(){
+    if(!activeRoomId||String(activeRoomId)!==_skyPresenceRoomId){skyStopRoomPresence(false);return;}
+    skyBeatRoomPresence(_skyPresenceRoomId);
+  },10000);
+  _skySweepTimer=setInterval(function(){
+    if(!activeRoomId||String(activeRoomId)!==_skyPresenceRoomId){skyStopRoomPresence(false);return;}
+    skySweepGhostSeats(_skyPresenceRoomId,currentSeats);
+  },15000);
+}
+function skyStopRoomPresence(keepNode){
+  if(_skyPresTimer){clearInterval(_skyPresTimer);_skyPresTimer=null;}
+  if(_skySweepTimer){clearInterval(_skySweepTimer);_skySweepTimer=null;}
+  var rId=_skyPresenceRoomId||activeRoomId;
+  _skyPresenceRoomId=null;
+  if(_skyPresDiscRef){try{_skyPresDiscRef.cancel();}catch(e){}_skyPresDiscRef=null;}
+  if(!keepNode&&db&&rId){
+    var myUid=String((userData&&userData.uid)||'').trim();
+    if(myUid){try{db.ref('rooms/'+rId+'/presence/'+myUid).remove();}catch(e){}}
+  }
+}
+function skyLeaveRoomSeats(rId,uid){
+  if(!rId)return;
+  var myUid=String(uid||(userData&&userData.uid)||'').trim();
+  var myName=String((userData&&userData.name)||'').trim();
+  skyStopRoomPresence(false);
+  Object.keys(_skySeatDiscRefs).forEach(function(k){skyCancelSeatDisconnect(k);});
+  if(db&&myUid){
+    try{db.ref('rooms/'+rId+'/presence/'+myUid).remove();}catch(e){}
+  }
+  var removedKeys=[];
+  if(currentSeats&&typeof currentSeats==='object'){
+    Object.keys(currentSeats).forEach(function(k){
+      var s=currentSeats[k];
+      if(!s)return;
+      var sUid=String(s.uid||s.id||s.userId||'').trim();
+      var sName=String(s.name||s.displayName||'').trim();
+      if((myUid&&sUid===myUid)||(!sUid&&myName&&sName===myName)){
+        removedKeys.push(k);
+        delete currentSeats[k];
+        if(db){try{db.ref('rooms/'+rId+'/seats/'+k).remove();}catch(e){}}
+      }
+    });
+  }
+  if(db&&myUid){
+    try{
+      db.ref('rooms/'+rId+'/seats').once('value').then(function(snap){
+        var all=snap.val()||{};
+        var changed=false;
+        Object.keys(all).forEach(function(k){
+          var s=all[k];
+          if(!s)return;
+          var sUid=String(s.uid||s.id||s.userId||'').trim();
+          if(sUid===myUid){
+            changed=true;
+            try{db.ref('rooms/'+rId+'/seats/'+k).remove();}catch(e){}
+            delete all[k];
+          }
+        });
+        if(changed||removedKeys.length){
+          var sc=typeof skyRoomSeatCount==='function'?skyRoomSeatCount(all):Object.keys(all).length;
+          try{db.ref('rooms/'+rId+'/meta').update({seatCount:sc,updatedAt:Date.now()}).catch(function(){});}catch(e){}
+        }
+      }).catch(function(){});
+    }catch(e){}
   }
 }
 
@@ -4348,13 +4544,31 @@ function openRoom(name,id,ownerUid){
 function seatOwner(){
   if(String(userData.uid)!==activeRoomOwner)return;
   for(const k in currentSeats){
-    if(k!=='owner'&&currentSeats[k]&&currentSeats[k].uid===userData.uid)return;
+    if(k!=='owner'&&currentSeats[k]&&String(currentSeats[k].uid||currentSeats[k].id||'')===String(userData.uid)){
+      skyTrackSeatDisconnect(activeRoomId,k);
+      if(db)try{db.ref('rooms/'+activeRoomId+'/seats/'+k+'/hb').set(skyFbNow());}catch(e){}
+      return;
+    }
   }
-  currentSeats['seat1']={uid:userData.uid,name:userData.name,photo:userData.photo||''};
-  if(db)db.ref('rooms/'+activeRoomId+'/seats/seat1').set(currentSeats['seat1']);
+  currentSeats['seat1']={uid:userData.uid,name:userData.name,photo:userData.photo||'',hb:skyServerNow()};
+  if(db){
+    var seatObj=Object.assign({},currentSeats['seat1'],{hb:skyFbNow()});
+    db.ref('rooms/'+activeRoomId+'/seats/seat1').set(seatObj);
+    skyTrackSeatDisconnect(activeRoomId,'seat1');
+  }
 }
 
-function closeRoom(){if(roomMsgRef)roomMsgRef.off();if(roomSeatsRef)roomSeatsRef.off();$('voiceRoom').style.display='none';activeRoomId=null;}
+function closeRoom(){
+  if(activeRoomId)skyLeaveRoomSeats(activeRoomId,userData&&userData.uid);
+  else skyStopRoomPresence(false);
+  if(roomMsgRef)roomMsgRef.off();
+  if(roomSeatsRef)roomSeatsRef.off();
+  currentSeats={};
+  window._skyRoomMsgs=[];
+  $('voiceRoom').style.display='none';
+  activeRoomId=null;
+  activeRoomOwner=null;
+}
 function toggleRoomMenu(){
   const m=$('roomMenu');
   if(m)m.style.display=m.style.display==='block'?'none':'block';
@@ -4429,6 +4643,7 @@ function renderSeats(){
       const oldKey = 'seat' + i;
       const oldSeat = currentSeats[oldKey];
       if (oldSeat && String(oldSeat.uid || oldSeat.id || oldSeat.userId) === myUserId) {
+        skyCancelSeatDisconnect(oldKey);
         await db.ref(`rooms/${activeRoomId}/seats/${oldKey}`).remove();
       }
     }
@@ -4439,8 +4654,10 @@ function renderSeats(){
         id: myUserId,
         uid: myUserId,
         name: (typeof userData !== 'undefined' && (userData.name || userData.displayName)) ? (userData.name || userData.displayName) : 'User',
-        photo: (typeof userData !== 'undefined' && userData.photo) ? userData.photo : ''
+        photo: (typeof userData !== 'undefined' && userData.photo) ? userData.photo : '',
+        hb: skyFbNow()
       });
+      skyTrackSeatDisconnect(activeRoomId, k);
     }
   }
 }
@@ -6381,9 +6598,18 @@ function skyRoomAction(p){
     if(!activeRoomId||!sn||sn<1||sn>10)return {ok:false};
     var key='seat'+sn;
     if(p.seat){
-      currentSeats[key]=p.seat;
-      if(db)db.ref('rooms/'+activeRoomId+'/seats/'+key).set(p.seat);
+      var isMySeat=String(p.seat.uid||p.seat.id||'')===String(userData.uid||'');
+      var localSeat=Object.assign({},p.seat);
+      if(isMySeat)localSeat.hb=skyServerNow();
+      currentSeats[key]=localSeat;
+      if(db){
+        var dbSeat=Object.assign({},p.seat);
+        if(isMySeat)dbSeat.hb=skyFbNow();
+        db.ref('rooms/'+activeRoomId+'/seats/'+key).set(dbSeat);
+      }
+      if(isMySeat)skyTrackSeatDisconnect(activeRoomId,key);
     }else{
+      skyCancelSeatDisconnect(key);
       delete currentSeats[key];
       if(db)db.ref('rooms/'+activeRoomId+'/seats/'+key).remove();
     }
@@ -6983,9 +7209,17 @@ openRoom=function(name,id,ownerUid){
 closeRoom=function(){
   var closingId=activeRoomId;
   var closingOwner=activeRoomOwner;
+  var closingUid=userData&&userData.uid;
+  var f=$('skyRoomFrame');
+  if(f&&f.contentWindow){
+    try{if(typeof f.contentWindow.stopVideoGift==='function')f.contentWindow.stopVideoGift();}catch(e){}
+    try{if(typeof f.contentWindow.skyCloseLuckyFruit==='function')f.contentWindow.skyCloseLuckyFruit();}catch(e){}
+    try{if(typeof f.contentWindow.closeLuckyWheel==='function')f.contentWindow.closeLuckyWheel();}catch(e){}
+  }
+  if(closingId)skyLeaveRoomSeats(closingId,closingUid);
   _skyBaseCloseRoom();
   skyUnpublishRoomLive(closingId,closingOwner);
-  var f=$('skyRoomFrame'); if(f)f.remove();
+  if(f)f.remove();
   if($('miniRoom'))$('miniRoom').style.display='none';
   updateUI(); skyMeRefresh();
 };
