@@ -726,7 +726,7 @@
             <span class="text-xs font-bold text-slate-300 shrink-0">To:</span>
             <div id="giftRecipientsList" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5"></div>
           </div>
-          <button id="giftAllBtn" onclick="selectGiftRecipient('All')"
+          <button id="giftAllBtn" onclick="selectAllGiftRecipients()"
                   class="px-4 py-1.5 rounded-full bg-teal-400 text-[#07151a] text-xs font-extrabold shrink-0 shadow-[0_0_12px_rgba(45,212,191,0.45)] active:scale-95 transition">
             All
           </button>
@@ -1383,6 +1383,11 @@
     let pkBlue = 0;
     let syncingFromParent = false;
 
+    // Gift "To:" me chune gaye log (uid ya naam)
+    var giftSelected = new Set();
+    var giftExtra = null; // profile card se chuna gaya user jo seat par nahi
+    var roomOwnerPhoto = '';
+
     // 10 Empty Reset Seats
     const seats = Array.from({ length: 10 }, (_, i) => ({
       index: i,
@@ -1520,6 +1525,7 @@
         if (data.roomId) roomId = String(data.roomId);
         if (data.roomName) roomName = String(data.roomName);
         if (data.ownerUid !== undefined) roomOwnerUid = String(data.ownerUid || '');
+        if (data.ownerPhoto !== undefined) roomOwnerPhoto = String(data.ownerPhoto || '');
         if (data.userUid) currentUserUid = String(data.userUid);
         if (data.userName) CURRENT_USER = String(data.userName);
         if (data.announcement && data.announcement !== roomAnnouncementText) {
@@ -1584,6 +1590,7 @@
       roomId = String(data.roomId || roomId);
       roomName = String(data.roomName || roomName);
       roomOwnerUid = String(data.ownerUid || '');
+      roomOwnerPhoto = String(data.ownerPhoto || '');
       currentUserUid = String(data.userUid || currentUserUid);
       CURRENT_USER = String(data.userName || CURRENT_USER);
       currentUserPhoto = isSafeImgSrc(data.userPhoto) ? String(data.userPhoto) : '';
@@ -2109,6 +2116,7 @@
 
       topRow.innerHTML = seats.slice(0, 2).map(s => buildSeat(s, true)).join('');
       lowerGrid.innerHTML = seats.slice(2).map(s => buildSeat(s, false)).join('');
+      renderGiftRecipients();
       updateListenerCount();
     }
 
@@ -2485,48 +2493,76 @@
     }
 
     // Gift & Rocket
-    let selectedGiftRecipient = 'All';
+    // Har seat wale user ki list (Host alag tabhi jab wo seat par nahi)
+    function giftRecipients() {
+      const ownerKey = String(roomOwnerUid || roomId);
+      const list = [];
+      seats.forEach(s => {
+        if (!s.occupant) return;
+        const key = String(s.uid || s.occupant);
+        if (list.some(r => r.key === key)) return;
+        const isHost = key === ownerKey || s.occupant === 'Host';
+        list.push({ key: key, uid: String(s.uid || ''), name: s.occupant, photo: s.photo || (key === currentUserUid ? currentUserPhoto : ''), badge: isHost ? 'Host' : String(s.number) });
+      });
+      if (!list.some(r => r.badge === 'Host')) {
+        const iAmOwner = currentUserUid === ownerKey;
+        list.unshift({ key: ownerKey, uid: ownerKey, name: iAmOwner ? CURRENT_USER : 'Host', photo: iAmOwner ? currentUserPhoto : roomOwnerPhoto, badge: 'Host' });
+      }
+      if (giftExtra && !list.some(r => r.key === giftExtra.key)) list.push(giftExtra);
+      return list;
+    }
 
     function renderGiftRecipients() {
       const list = document.getElementById('giftRecipientsList');
       if (!list) return;
-      const recipients = [{ name: 'Host', badge: 'Host', initial: 'H', grad: 'from-cyan-400 to-purple-500' }];
-      seats.forEach(s => {
-        if (s.occupant && s.occupant !== 'Host') {
-          recipients.push({
-            name: s.occupant,
-            badge: String(s.number),
-            initial: s.occupant.charAt(0).toUpperCase(),
-            grad: 'from-amber-400 to-pink-500'
-          });
-        }
-      });
+      const recipients = giftRecipients();
 
       list.innerHTML = recipients.map(r => {
-        const active = selectedGiftRecipient === r.name;
+        const active = giftSelected.has(r.key);
+        const dp = isSafeImgSrc(r.photo)
+          ? `<img src="${escapeHtml(r.photo)}" alt="" class="w-full h-full rounded-full object-cover" />`
+          : escapeHtml((Array.from(r.name)[0] || '?').toUpperCase());
         return `
-          <button onclick="selectGiftRecipient('${escapeJsStr(r.name)}')" class="relative flex flex-col items-center shrink-0 active:scale-95 transition">
-            <div class="w-9 h-9 rounded-full p-[2px] ${active ? 'bg-teal-400 shadow-[0_0_10px_rgba(45,212,191,0.65)]' : 'bg-white/20'}">
-              <div class="w-full h-full rounded-full bg-gradient-to-br ${r.grad} flex items-center justify-center text-xs font-black text-white">${escapeHtml(r.initial)}</div>
+          <button data-key="${escapeHtml(r.key)}" aria-pressed="${active}" onclick="toggleGiftRecipient(this.dataset.key)" class="relative flex flex-col items-center shrink-0 active:scale-95 transition">
+            <div class="w-10 h-10 rounded-full p-[3px] ${active ? 'bg-teal-400 shadow-[0_0_10px_rgba(45,212,191,0.75)]' : 'bg-white/10'}">
+              <div class="w-full h-full rounded-full overflow-hidden bg-gradient-to-br from-amber-400 to-pink-500 flex items-center justify-center text-xs font-black text-white">${dp}</div>
             </div>
-            <span class="mt-[-7px] px-1.5 py-[1px] rounded-full ${r.badge === 'Host' ? 'bg-teal-400 text-[#06181c]' : 'bg-slate-900 text-white border border-white/20'} text-[8px] font-black">${escapeHtml(r.badge)}</span>
+            <span class="relative mt-[-7px] px-1.5 py-[1px] rounded-full ${active ? 'bg-teal-400 text-[#06181c]' : 'bg-slate-900 text-white border border-white/20'} text-[8px] font-black">${escapeHtml(r.badge)}</span>
           </button>
         `;
       }).join('');
 
       const allBtn = document.getElementById('giftAllBtn');
       if (allBtn) {
-        const isAll = selectedGiftRecipient === 'All';
+        const isAll = recipients.every(r => giftSelected.has(r.key));
         allBtn.className = isAll
           ? 'px-4 py-1.5 rounded-full bg-teal-400 text-[#07151a] text-xs font-extrabold shrink-0 shadow-[0_0_12px_rgba(45,212,191,0.45)] active:scale-95 transition'
           : 'px-4 py-1.5 rounded-full bg-white/10 border border-white/20 text-slate-200 text-xs font-extrabold shrink-0 active:scale-95 transition';
       }
     }
 
-    function selectGiftRecipient(name) {
-      selectedGiftRecipient = name;
+    // DP tap: select / dobara tap: hatao
+    function toggleGiftRecipient(key) {
+      if (giftSelected.has(key)) giftSelected.delete(key);
+      else giftSelected.add(key);
       renderGiftRecipients();
-      showToast(`Recipient: ${name}`);
+    }
+
+    // All: sab select / dobara tap: sab hatao
+    function selectAllGiftRecipients() {
+      const keys = giftRecipients().map(r => r.key);
+      const isAll = keys.every(k => giftSelected.has(k));
+      giftSelected = new Set(isAll ? [] : keys);
+      renderGiftRecipients();
+    }
+
+    // Profile card ke Gift button se: sirf wahi user select
+    function selectOnlyGiftRecipient(uid, name) {
+      giftExtra = null;
+      let r = giftRecipients().find(x => (uid && x.uid === uid) || x.name === name);
+      if (!r) r = giftExtra = { key: uid || name, uid: uid, name: name, photo: '', badge: '★' };
+      giftSelected = new Set([r.key]);
+      renderGiftRecipients();
     }
 
     function switchGiftTab(tab, el) {
@@ -2589,30 +2625,18 @@
 
     function sendGiftAction() {
       const total = selectedGift.price * selectedCombo;
-      const target = selectedGiftRecipient === 'All' ? 'everyone on mic' : selectedGiftRecipient;
+      const list = giftRecipients();
+      const chosen = list.filter(r => giftSelected.has(r.key));
+      if (!chosen.length) { showToast('Pehle chuno kisko gift bhejna hai'); return; }
+      const target = (chosen.length > 1 && chosen.length === list.length) ? 'everyone on mic' : chosen.map(r => r.name).join(', ');
       if (!spendRoomCoins(total, `Gift: ${selectedGift.name} x${selectedCombo}`, 'Gift')) return;
 
       // Resolve real gift recipient UID(s) to credit Diamonds equal to gift coin value
       const recipientMap = {};
-      const addRec = (uid, name) => {
-        const cleanUid = String(uid || '').trim();
-        if (!cleanUid || recipientMap[cleanUid]) return;
-        recipientMap[cleanUid] = { uid: cleanUid, name: String(name || 'Host') };
-      };
-      if (selectedGiftRecipient === 'All') {
-        seats.forEach(s => {
-          if (s.occupant && s.uid) addRec(s.uid, s.occupant);
-        });
-        if (Object.keys(recipientMap).length === 0) {
-          addRec(roomOwnerUid || roomId, 'Host');
-        }
-      } else if (selectedGiftRecipient === 'Host') {
-        addRec(roomOwnerUid || roomId, 'Host');
-      } else {
-        const matchSeat = seats.find(s => s.occupant === selectedGiftRecipient && s.uid);
-        if (matchSeat) addRec(matchSeat.uid, matchSeat.occupant);
-        else addRec(roomOwnerUid || roomId, selectedGiftRecipient);
-      }
+      chosen.forEach(r => {
+        const cleanUid = String(r.uid || (r.badge === 'Host' ? (roomOwnerUid || roomId) : '')).trim();
+        if (cleanUid && !recipientMap[cleanUid]) recipientMap[cleanUid] = { uid: cleanUid, name: String(r.name || 'Host') };
+      });
       const recipients = Object.values(recipientMap);
       if (recipients.length > 0 && total > 0) {
         const baseShare = Math.floor(total / recipients.length);
@@ -2884,9 +2908,7 @@
       if (action.type === 'gift') {
         closeRoomProfileCard();
         openModal('giftModal');
-        if (action.name && typeof selectGiftRecipient === 'function') {
-          selectGiftRecipient(String(action.name));
-        }
+        if (action.name) selectOnlyGiftRecipient(String(action.uid || ''), String(action.name));
         return;
       }
       if (action.type === 'muteSeat') {

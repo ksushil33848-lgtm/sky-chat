@@ -4298,6 +4298,7 @@ function skyLoadRoomInfo(id,done){
     /* purane room: pehle se rakha naam bachao */
     if(!info.name&&v.meta&&v.meta.name)info.name=v.meta.name;
     if(!info.photo&&v.meta&&v.meta.roomPhoto)info.photo=v.meta.roomPhoto;
+    if(v.meta&&v.meta.ownerPhoto)info.ownerPhoto=v.meta.ownerPhoto;
     done(info);
   }).catch(function(){done(local);});
 }
@@ -6503,6 +6504,7 @@ function skyGetRoomData(){
     roomId:rId,
     roomName:($('vrTitle')&&$('vrTitle').innerText)||'ROOM',
     ownerUid:owner,
+    ownerPhoto:(window._skyRoomInfo&&window._skyRoomInfo.ownerPhoto)||'',
     userUid:myUid,
     userName:me.name||'User',
     userPhoto:me.photo||'',
@@ -6530,6 +6532,7 @@ function skyPushRoomState(){
       coins:Number(userData.coins||0),
       seats:currentSeats||{},
       announcement:(window._skyRoomInfo&&window._skyRoomInfo.announcement)||'',
+      ownerPhoto:(window._skyRoomInfo&&window._skyRoomInfo.ownerPhoto)||'',
       roomPhoto:(window._skyRoomInfo&&window._skyRoomInfo.photo)||'',
       micMuted:_skyRoomMuted
     });
