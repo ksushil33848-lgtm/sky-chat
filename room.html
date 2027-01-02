@@ -3188,11 +3188,18 @@
       closeModal('toolsModal');
     }
 
-    function toolClearChat() {
+    function wipeChat() {
       chatMessages.length = 0;
       chatMessages.push({ type: 'system', text: 'Chat cleared.' });
       renderChat();
-      showToast('Room chat cleared');
+    }
+    window.skyWipeChat = wipeChat;
+
+    function toolClearChat() {
+      let res = null;
+      if (hasParentBridge() && typeof window.parent.skyClearRoomChat === 'function') res = window.parent.skyClearRoomChat();
+      if (!res) wipeChat();
+      showToast(res && res.everyone ? 'Sab ke liye chat clear ho gayi' : 'Aapki chat clear ho gayi');
       closeModal('toolsModal');
     }
 
