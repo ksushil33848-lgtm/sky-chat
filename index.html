@@ -4318,9 +4318,19 @@ function skyWipeRoomChat(){
   var f=$('skyRoomFrame');
   if(f&&f.contentWindow&&f.contentWindow.skyWipeChat)f.contentWindow.skyWipeChat();
 }
+/* Admin wahi jo database me rooms/<id>/admins/<uid> = true hai */
+var _skyAdminRef=null,_skyIsRoomAdmin=false;
+function skyWatchRoomAdmin(){
+  if(_skyAdminRef){_skyAdminRef.off();_skyAdminRef=null;}
+  _skyIsRoomAdmin=false;
+  var uid=String((userData&&userData.uid)||'');
+  if(!db||!activeRoomId||!uid||/[.#$\[\]\/]/.test(uid))return;
+  _skyAdminRef=db.ref('rooms/'+activeRoomId+'/admins/'+uid);
+  _skyAdminRef.on('value',function(s){_skyIsRoomAdmin=s.val()===true;},function(){});
+}
 function skyClearRoomChat(){
   if(!activeRoomId)return {everyone:false};
-  if(db&&skyIsRoomOwner()){
+  if(db&&(skyIsRoomOwner()||_skyIsRoomAdmin)){
     db.ref('rooms/'+activeRoomId+'/messages').push({name:userData.name||'SKY User',n:userData.name||'SKY User',text:'clear',t:'clear',type:'clear',g:false,time:skyServerNow()});
     return {everyone:true};
   }
@@ -4341,6 +4351,7 @@ function openRoom(name,id,ownerUid){
   if(db){
     try{if(roomMsgRef)roomMsgRef.off();if(roomSeatsRef)roomSeatsRef.off();}catch(e){}
     window._skyRoomMsgs=[];
+    skyWatchRoomAdmin();
     roomMsgRef=db.ref('rooms/'+activeRoomId+'/messages');
     roomMsgRef.orderByKey().startAt(skyChatStartKey(false)).limitToLast(50).on('child_added',s=>{const m=s.val();if(!m)return;if(m.type==='clear'){skyWipeRoomChat();return;}const n=m.n||m.name||'User',t=m.t||m.text||'',g=!!(m.g||m.type==='gift'),tp=m.type||(g?'gift':'text'),tm=Number(m.time)||0,mu=String(m.uid||''),mp=String(m.photo||'');if(tp==='rocket'){const f=$('skyRoomFrame');if(Math.abs(skyServerNow()-tm)<15000&&f&&f.contentWindow&&f.contentWindow.skyPlayRocketLaunch)f.contentWindow.skyPlayRocketLaunch(n,mp);return;}if(tp==='reaction'){const f=$('skyRoomFrame');if(Math.abs(skyServerNow()-tm)<15000&&f&&f.contentWindow&&f.contentWindow.skyPlayReaction)f.contentWindow.skyPlayReaction(mu,n,t);return;}window._skyRoomMsgs.push({n:n,t:t,g:g,type:tp,time:tm,uid:mu,photo:mp});if(window._skyRoomMsgs.length>50)window._skyRoomMsgs.shift();appendMsg(n,t,g);if(typeof skyPushRoomMsg==='function')skyPushRoomMsg({n:n,t:t,g:g,type:tp,time:tm,uid:mu,photo:mp});});
     roomSeatsRef=db.ref('rooms/'+activeRoomId+'/seats');
