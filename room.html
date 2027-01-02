@@ -276,18 +276,42 @@
       animation: vipBadgeGlow 1.6s ease-in-out infinite;
     }
 
-    /* Emoji Popover */
+    /* Emoji Popup (bottom sheet) */
+    .emoji-backdrop { position: absolute; inset: 0; z-index: 49; display: none; }
+    .emoji-backdrop.open { display: block; }
     .emoji-popover {
       position: absolute;
-      bottom: 78px;
-      right: 14px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      max-height: 46%;
+      overflow-y: auto;
+      overscroll-behavior: contain;
       z-index: 50;
       display: none;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      align-content: start;
+      gap: 10px 4px;
+      padding: 16px 10px 28px;
+      background: rgba(22, 20, 34, 0.98);
+      border-radius: 26px 26px 0 0;
+      border-top: 1px solid rgba(192, 132, 252, 0.35);
+      box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.7);
     }
     .emoji-popover.open {
       display: grid;
       animation: slideUp 0.18s ease;
     }
+    .emoji-popover button {
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      line-height: 1;
+    }
+    .emoji-popover button:active { transform: scale(1.2); }
+    .emoji-popover button img { width: 46px !important; height: 46px !important; object-fit: contain; }
 
     /* Toast */
     .toast {
@@ -538,24 +562,15 @@
       </div>
     </section>
 
-    <!-- Emoji Picker Popover -->
-    <div id="emojiPopover" class="emoji-popover grid-cols-5 gap-2 p-2.5 rounded-2xl glass-card border border-purple-400/40 shadow-2xl">
+    <!-- Emoji Picker Popup -->
+    <div id="emojiBackdrop" class="emoji-backdrop" onclick="closeEmojiPopover()"></div>
+    <div id="emojiPopover" class="emoji-popover">
       <button onclick="insertEmoji('cat')" aria-label="Billi emoji" class="hover:scale-125 transition flex items-center justify-center"><img src="emoji-cat.webp" alt="" class="w-8 h-8 object-contain" style="width:32px;height:32px" /></button>
       <button onclick="insertEmoji('kitty')" aria-label="Dil wali billi emoji" class="hover:scale-125 transition flex items-center justify-center"><img src="emoji-kitty-icon.webp" alt="" class="w-8 h-8 object-contain"></button>
       <button onclick="insertEmoji('chick')" aria-label="Dance chuza emoji" class="hover:scale-125 transition flex items-center justify-center"><img src="emoji-chick-icon.webp" alt="" class="w-8 h-8 object-contain"></button>
       <button onclick="insertEmoji('orange')" aria-label="Orange billi emoji" class="hover:scale-125 transition flex items-center justify-center"><img src="emoji-orange-icon.webp" alt="" class="w-8 h-8 object-contain"></button>
       <button onclick="insertEmoji('rabbit')" aria-label="Safed khargosh emoji" class="hover:scale-125 transition flex items-center justify-center"><img src="emoji-rabbit-icon.webp" alt="" class="w-8 h-8 object-contain"></button>
       <button onclick="insertEmoji('bunny')" aria-label="Love bunny emoji" class="hover:scale-125 transition flex items-center justify-center"><img src="emoji-bunny-icon.webp" alt="" class="w-8 h-8 object-contain"></button>
-      <button onclick="insertEmoji('🔥')" class="text-xl hover:scale-125 transition">🔥</button>
-      <button onclick="insertEmoji('😍')" class="text-xl hover:scale-125 transition">😍</button>
-      <button onclick="insertEmoji('🎉')" class="text-xl hover:scale-125 transition">🎉</button>
-      <button onclick="insertEmoji('👑')" class="text-xl hover:scale-125 transition">👑</button>
-      <button onclick="insertEmoji('💎')" class="text-xl hover:scale-125 transition">💎</button>
-      <button onclick="insertEmoji('😂')" class="text-xl hover:scale-125 transition">😂</button>
-      <button onclick="insertEmoji('🚀')" class="text-xl hover:scale-125 transition">🚀</button>
-      <button onclick="insertEmoji('❤️')" class="text-xl hover:scale-125 transition">❤️</button>
-      <button onclick="insertEmoji('🌹')" class="text-xl hover:scale-125 transition">🌹</button>
-      <button onclick="insertEmoji('👏')" class="text-xl hover:scale-125 transition">👏</button>
     </div>
 
     <!-- ===================== 5. BOTTOM BAR (EXACT ORDER) ===================== -->
@@ -2381,9 +2396,27 @@
     }
 
     // Emoji Popover
-    function toggleEmojiPopover() { document.getElementById('emojiPopover').classList.toggle('open'); }
-    function insertEmoji(emoji) {
+    const SKY_EMOJIS = ['😀','😍','🥰','🤩','😘','🥳','😂','🤣','🥱','🥺','😁','🤪','🤮','🤫','😥','😰','😭','🤬','😏','🤯','😱','😜','😎','😉','😊','😇','🤔','😡','😴','🤗','🙄','😅','👏','👍','👎','🙏','🤝','✌️','👋','🫶','❤️','💔','💋','🌹','💐','🎂','🎁','🎉','🔥','👑','💎','🚀','🎵','🎲'];
+    (function () {
+      const pop = document.getElementById('emojiPopover');
+      SKY_EMOJIS.forEach(e => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = e;
+        b.onclick = () => insertEmoji(e);
+        pop.appendChild(b);
+      });
+    })();
+    function closeEmojiPopover() {
       document.getElementById('emojiPopover').classList.remove('open');
+      document.getElementById('emojiBackdrop').classList.remove('open');
+    }
+    function toggleEmojiPopover() {
+      const open = document.getElementById('emojiPopover').classList.toggle('open');
+      document.getElementById('emojiBackdrop').classList.toggle('open', open);
+    }
+    function insertEmoji(emoji) {
+      closeEmojiPopover();
       // Seat par ho to emoji apni DP par chalega, sabko dikhega
       if (findReactionSeat(currentUserUid, CURRENT_USER) >= 0) {
         const res = callParentAction({ type: 'sendMessage', text: emoji, msgType: 'reaction', uid: currentUserUid });
